@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Bot Crawl Recorder — @sahio2803</title>
+  <!-- Strictly Private: Never index or follow -->
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="theme-color" content="#09090B" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#09090B',
+            saffron: '#FF9933',
+            saffronLight: '#FB923C'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #09090B;
+      color: #F4F4F6;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .bento-card {
+      background-color: #121215;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Custom Obsidian & Saffron Theme Scrollbar */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 153, 51, 0.45) #09090B;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(255, 153, 51, 0.55), rgba(251, 146, 60, 0.45));
+      border-radius: 9999px;
+      border: 1px solid #09090B;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #FF9933, #FB923C);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-saffron selection:text-obsidian">
+
+  <!-- Private Passcode + Authenticator 2FA Gate -->
+  <div id="lockScreen" class="min-h-screen flex items-center justify-center px-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-7 shadow-2xl">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron/15 border border-saffron/30 text-xs font-mono text-saffronLight mb-4">
+        <span class="w-2 h-2 rounded-full bg-saffron"></span>
+        <span>PRIVATE DASHBOARD • NOINDEX</span>
+      </div>
+      <h1 class="font-display text-2xl font-extrabold text-white">Bot Crawl Recorder</h1>
+      <p class="font-sans text-xs sm:text-sm text-zinc-400 mt-1.5">
+        Verify your private passcode &amp; Authenticator app to view search engine, AI crawler &amp; human visits.
+      </p>
+
+      <form id="unlockForm" class="mt-5 space-y-3">
+        <div>
+          <label for="passcodeInput" class="block font-mono text-xs text-zinc-400 mb-1.5">Factor 1 — Private Passcode</label>
+          <input
+            id="passcodeInput"
+            type="password"
+            required
+            placeholder="Enter passcode..."
+            class="w-full px-4 py-2.5 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron text-sm font-mono text-white outline-none"
+          />
+        </div>
+        <div id="loginTotpFieldWrapper">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="loginTotpInput" class="block font-mono text-xs text-zinc-400">Factor 2 — 6-Digit Authenticator Code</label>
+            <span id="login2faBadge" class="font-mono text-[10px] text-zinc-500">Checking 2FA...</span>
+          </div>
+          <input
+            id="loginTotpInput"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            autocomplete="one-time-code"
+            placeholder="000000"
+            class="w-full px-4 py-2.5 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron text-sm font-mono tracking-[0.28em] text-center text-white outline-none"
+          />
+        </div>
+        <p id="lockError" class="hidden font-mono text-xs text-rose-400">Incorrect passcode or 2FA code. Try again.</p>
+        <button
+          type="submit"
+          id="unlockSubmitBtn"
+          class="w-full py-2.5 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-sm transition cursor-pointer"
+        >
+          Unlock Crawl Logs
+        </button>
+        <button
+          type="button"
+          id="loginFirstTime2faBtn"
+          class="hidden w-full py-2 rounded-xl bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer"
+        >
+          First-Time Setup: Link Authenticator App
+        </button>
+      </form>
+      <p class="font-mono text-[11px] text-zinc-500 mt-4">
+        Default passcode: <span class="text-zinc-300">sahio2803</span> (change <code class="text-saffronLight">PRIVATE_PASSCODE</code> in script anytime)
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Private Dashboard (Hidden Until Unlocked) -->
+  <main id="dashboard" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+    <!-- Header -->
+    <div class="bento-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
+      <div class="min-w-0">
+        <div class="inline-flex items-center gap-2 text-xs font-mono text-saffronLight mb-1">
+          <span id="connDot" class="w-2 h-2 rounded-full bg-zinc-500 shrink-0"></span>
+          <span id="connStatusText" class="truncate">CONNECTING TO BOT-CRAWLER-DD58C...</span>
+        </div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Bot Crawl Recorder</h1>
+        <p class="font-mono text-xs text-zinc-400 mt-1">100% authentic crawler &amp; visitor telemetry • Free Spark Tier</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex items-center gap-2 max-w-full">
+          <label for="siteSelector" class="sr-only">Select Connected Website</label>
+          <select
+            id="siteSelector"
+            aria-label="Select Connected Website"
+            class="h-9 px-3 rounded-xl bg-[#1A1A20] hover:border-saffron/45 border border-white/12 focus:border-saffron font-mono text-xs text-saffronLight outline-none cursor-pointer max-w-[230px] sm:max-w-[270px] truncate"
+          >
+            <option value="ALL">All Connected Sites (0)</option>
+          </select>
+          <span
+            id="siteConnBadge"
+            class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-[11px] text-amber-300 whitespace-nowrap shrink-0"
+          >
+            <span id="siteConnBadgeDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
+            <span id="siteConnBadgeText">Checking...</span>
+          </span>
+        </div>
+        <button
+          type="button"
+          id="toggleAddSiteBtn"
+          class="h-9 inline-flex items-center justify-center px-3.5 rounded-xl bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer whitespace-nowrap"
+        >
+          + Add Site
+        </button>
+        <button
+          type="button"
+          id="verifyConnBtn"
+          class="h-9 inline-flex items-center justify-center px-3.5 rounded-xl bg-[#1A1A20] hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-zinc-200 transition cursor-pointer whitespace-nowrap"
+        >
+          Verify Connection
+        </button>
+        <button
+          type="button"
+          id="lockBtn"
+          class="h-9 inline-flex items-center justify-center px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 font-mono text-xs text-zinc-400 hover:text-white transition cursor-pointer whitespace-nowrap"
+        >
+          Lock
+        </button>
+      </div>
+    </div>
+
+    <!-- Add New Website Drawer (Hidden Until + Add Site Clicked) -->
+    <div id="addSitePanel" class="hidden bento-card rounded-2xl p-4 sm:p-5 border-saffron/35 mb-4">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 class="font-display font-bold text-sm sm:text-base text-white">Connect a New Website</h2>
+          <p class="font-mono text-xs text-zinc-400 mt-0.5">Add a domain to track it in your dropdown and copy its ready-to-paste bot &amp; human beacon.</p>
+        </div>
+        <button
+          type="button"
+          id="closeAddSiteBtn"
+          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
+          aria-label="Close Add Site panel"
+        >✕</button>
+      </div>
+
+      <form id="addSiteForm" class="flex flex-col sm:flex-row gap-2.5">
+        <input
+          id="newSiteInput"
+          type="text"
+          required
+          placeholder="e.g. https://sahio2803.github.io or sahio2803.github.io"
+          class="flex-1 px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-xs text-white outline-none"
+        />
+        <button
+          type="submit"
+          class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer shrink-0"
+        >
+          Add Website
+        </button>
+        <button
+          type="button"
+          id="copyBeaconSnippetBtn"
+          class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 font-mono text-xs text-zinc-200 transition cursor-pointer shrink-0"
+        >
+          Copy Beacon Script
+        </button>
+      </form>
+      <p id="addSiteFeedback" class="hidden font-mono text-[11px] text-emerald-400 mt-2.5"></p>
+      <p class="font-mono text-[11px] text-zinc-500 mt-2">
+        Reminder: Also whitelist the domain in <span class="text-zinc-300">Firebase Console → Authentication → Settings → Authorized domains</span>.
+      </p>
+    </div>
+
+    <!-- Health Check Feedback Banner (Read-only verification, zero fake DB writes) -->
+    <div id="healthBanner" class="hidden bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p id="healthTitle" class="font-display font-bold text-sm text-emerald-400">Connection Verified</p>
+          <p id="healthDetail" class="font-mono text-xs text-zinc-300 mt-1 leading-relaxed"></p>
+        </div>
+        <button
+          type="button"
+          onclick="document.getElementById('healthBanner').classList.add('hidden')"
+          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
+        >✕</button>
+      </div>
+    </div>
+
+    <!-- Stat Cards (Separates Real Bot Crawls from Human Visitors) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-4">
+      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
+        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">REAL BOT CRAWLS</span>
+        <div id="statTotal" class="font-display text-2xl font-extrabold text-white mt-1.5">0</div>
+      </div>
+      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
+        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">BINGBOT</span>
+        <div id="statBing" class="font-display text-2xl font-extrabold text-saffron mt-1.5">0</div>
+      </div>
+      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
+        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">GOOGLEBOT</span>
+        <div id="statGoogle" class="font-display text-2xl font-extrabold text-emerald-400 mt-1.5">0</div>
+      </div>
+      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
+        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">AI BOTS</span>
+        <div id="statAi" class="font-display text-2xl font-extrabold text-saffronLight mt-1.5">0</div>
+      </div>
+      <div class="bento-card rounded-2xl p-4 col-span-2 sm:col-span-1 border-sky-500/25 flex flex-col justify-between">
+        <span class="font-mono text-[11px] text-sky-300 tracking-wide">HUMAN VISITORS</span>
+        <div id="statHuman" class="font-display text-2xl font-extrabold text-sky-400 mt-1.5">0</div>
+      </div>
+    </div>
+
+    <!-- Known Crawlers Box (Defaults to Visited Only, with Toggle for All Known Bots) -->
+    <section class="bento-card rounded-3xl p-6 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-white">Known Crawlers Directory</h2>
+          <p id="knownBotsSubtitle" class="font-mono text-xs text-zinc-400 mt-0.5">Showing only bots that have crawled your site</p>
+        </div>
+        <div class="inline-flex items-center p-1 rounded-xl bg-[#1A1A20] border border-white/10">
+          <button
+            type="button"
+            id="toggleVisitedOnlyBtn"
+            class="px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer"
+          >
+            Visited Only (<span id="visitedBotsCount">0</span>)
+          </button>
+          <button
+            type="button"
+            id="toggleAllKnownBtn"
+            class="px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer"
+          >
+            All Known Bots (13)
+          </button>
+        </div>
+      </div>
+
+      <div id="knownBotsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <!-- Populated dynamically by renderKnownBots() -->
+      </div>
+    </section>
+
+    <!-- Live Feed & Filter Controls -->
+    <section class="bento-card rounded-3xl p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
+        <div class="flex flex-wrap items-center gap-1.5" id="filterBar">
+          <button type="button" data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold cursor-pointer">All Traffic</button>
+          <button type="button" data-filter="BOTS_ONLY" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Bots Only</button>
+          <button type="button" data-filter="HUMAN" class="filter-pill px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-xs cursor-pointer">Human Visitors</button>
+          <button type="button" data-filter="Bingbot" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Bingbot</button>
+          <button type="button" data-filter="Googlebot" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Googlebot</button>
+          <button type="button" data-filter="AI" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">AI Crawlers</button>
+        </div>
+        <span id="lastUpdatedText" class="font-mono text-[11px] text-zinc-400 shrink-0">Waiting for logs...</span>
+      </div>
+
+      <!-- Visitor Tracking & 2FA Controls Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 py-3 mb-4 border-b border-white/[0.06]">
+        <span class="font-mono text-[11px] text-zinc-400">Visitor &amp; Security Controls:</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="toggleHumanGlobalBtn"
+            title="Globally enable or disable recording human visitors on all connected sites"
+            class="px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer"
+          >
+            Human Tracking: ON
+          </button>
+          <button
+            type="button"
+            id="toggleIgnoreSelfBtn"
+            title="Toggle whether your own visits to your site are ignored in this browser"
+            class="px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer"
+          >
+            Self-Visits: Ignored
+          </button>
+          <button
+            type="button"
+            id="open2faSetupBtn"
+            title="Link or re-verify your Authenticator app (Google Authenticator / Authy / Microsoft Authenticator)"
+            class="px-3 py-1 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
+          >
+            2FA App: Setup
+          </button>
+          <button
+            type="button"
+            id="openEraseHumanModalBtn"
+            title="Erase recorded human visitor entries (requires Passcode + Authenticator App 2FA)"
+            class="px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 font-mono text-[11px] text-rose-300 transition cursor-pointer"
+          >
+            Erase Human Logs
+          </button>
+        </div>
+      </div>
+
+      <div id="logsContainer" class="space-y-2.5">
+        <div class="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
+          <p class="font-display font-bold text-sm text-zinc-300">No authentic crawler or human visits recorded yet</p>
+          <p class="font-mono text-xs text-zinc-400 mt-1.5 max-w-md mx-auto leading-relaxed">
+            Real crawlers (Googlebot, Bingbot, GPTBot) &amp; human visitors automatically appear here in real time.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Authenticator App 2FA Setup / Protected Re-Setup Modal -->
+  <div id="setup2faModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 border-saffron/40 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 font-mono text-[10px] text-saffronLight mb-2">
+            TOTP AUTHENTICATOR SECURITY
+          </span>
+          <h2 id="setup2faModalTitle" class="font-display text-lg font-extrabold text-white">Link Authenticator App</h2>
+          <p id="setup2faModalSubtitle" class="font-mono text-xs text-zinc-400 mt-1">
+            Scan with Google Authenticator, Microsoft Authenticator, or Authy, then verify the 6-digit code.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="closeSetup2faBtn"
+          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
+          aria-label="Close 2FA setup modal"
+        >✕</button>
+      </div>
+
+      <!-- Step A: Required when 2FA is ALREADY linked (prevents unauthorized re-setup) -->
+      <form id="reauth2faForm" class="hidden space-y-3 mt-4">
+        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-200 leading-relaxed">
+          2FA is already active on this dashboard. Enter your <span class="text-white font-semibold">current 6-digit Authenticator code</span> to unlock QR / key rotation.
+        </div>
+        <div>
+          <label for="reauthPasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
+            Private Dashboard Passcode
+          </label>
+          <input
+            id="reauthPasscodeInput"
+            type="password"
+            required
+            placeholder="Enter passcode..."
+            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-xs text-white outline-none"
+          />
+        </div>
+        <div>
+          <label for="reauthCurrentTotpInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
+            Current 6-Digit Authenticator Code
+          </label>
+          <input
+            id="reauthCurrentTotpInput"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            required
+            autocomplete="one-time-code"
+            placeholder="000000"
+            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-sm tracking-[0.28em] text-center text-white outline-none"
+          />
+        </div>
+        <p id="reauth2faError" class="hidden font-mono text-xs text-rose-400"></p>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button
+            type="button"
+            id="cancelReauth2faBtn"
+            class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-mono text-xs text-zinc-300 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer"
+          >
+            Verify Current 2FA
+          </button>
+        </div>
+      </form>
+
+      <!-- Step B: QR Code & New Secret Verification (Shown on first setup OR after Step A passes) -->
+      <div id="setup2faQrSection">
+        <div class="mt-4 flex flex-col items-center p-4 rounded-2xl bg-[#1A1A20] border border-white/10">
+          <div class="p-2.5 rounded-2xl bg-white">
+            <img
+              id="totpQrImg"
+              alt="Authenticator QR Code"
+              class="w-40 h-40 object-contain"
+            />
+          </div>
+          <div class="mt-3 w-full">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="font-mono text-[10px] text-zinc-400">MANUAL SETUP KEY (BASE32)</span>
+              <button
+                type="button"
+                id="regenTotpSecretBtn"
+                class="font-mono text-[10px] text-saffronLight hover:underline cursor-pointer"
+              >
+                Generate New Key
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <code
+                id="totpSecretDisplay"
+                class="flex-1 px-3 py-1.5 rounded-xl bg-obsidian border border-white/10 font-mono text-xs text-saffronLight tracking-wider break-all select-all"
+              ></code>
+              <button
+                type="button"
+                id="copyTotpSecretBtn"
+                class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 font-mono text-[11px] text-zinc-200 cursor-pointer shrink-0"
+              >
+                Copy
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <form id="verifySetup2faForm" class="space-y-3 mt-4">
+          <div>
+            <label for="setupTotpCodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
+              Enter 6-Digit Code from Authenticator App to Activate
+            </label>
+            <input
+              id="setupTotpCodeInput"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]{6}"
+              maxlength="6"
+              required
+              autocomplete="one-time-code"
+              placeholder="000000"
+              class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-sm tracking-[0.28em] text-center text-white outline-none"
+            />
+          </div>
+          <p id="setup2faFeedback" class="hidden font-mono text-xs text-rose-400"></p>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              id="cancelSetup2faBtn"
+              class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-mono text-xs text-zinc-300 cursor-pointer"
+            >
+              Close
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer"
+            >
+              Verify &amp; Save 2FA
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2-Factor Authentication Modal for Erasing Human Visitor Records -->
+  <div id="eraseHumanModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 border-rose-500/40 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] text-rose-300 mb-2">
+            2-FACTOR AUTHENTICATOR REQUIRED
+          </span>
+          <h2 class="font-display text-lg font-extrabold text-white">Erase Human Visitor Records</h2>
+          <p id="eraseModalSubtitle" class="font-mono text-xs text-zinc-400 mt-1">
+            Permanently deletes human visit entries while keeping all Search &amp; AI bot logs untouched.
+          </p>
+        </div>
+        <button
+          type="button"
+          id="closeEraseHumanModalBtn"
+          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
+          aria-label="Close modal"
+        >✕</button>
+      </div>
+
+      <form id="eraseHumanForm" class="space-y-3 mt-4">
+        <div>
+          <label for="erasePasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
+            Factor 1 — Private Dashboard Passcode
+          </label>
+          <input
+            id="erasePasscodeInput"
+            type="password"
+            required
+            placeholder="Enter your passcode..."
+            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-rose-400 font-mono text-xs text-white outline-none"
+          />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="eraseTotpInput" class="block font-mono text-[11px] text-zinc-300">
+              Factor 2 — 6-Digit Authenticator App Code
+            </label>
+            <button
+              type="button"
+              id="switchTo2faSetupLink"
+              class="font-mono text-[10px] text-saffronLight hover:underline cursor-pointer"
+            >
+              Rotate / View Key
+            </button>
+          </div>
+          <input
+            id="eraseTotpInput"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]{6}"
+            maxlength="6"
+            required
+            autocomplete="one-time-code"
+            placeholder="000000"
+            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-rose-400 font-mono text-sm tracking-[0.28em] text-center text-white outline-none"
+          />
+        </div>
+        <p id="eraseErrorText" class="hidden font-mono text-xs text-rose-400"></p>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button
+            type="button"
+            id="cancelEraseBtn"
+            class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-mono text-xs text-zinc-300 cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            id="confirmEraseBtn"
+            class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-obsidian font-display font-bold text-xs transition cursor-pointer"
+          >
+            Verify &amp; Erase Records
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // Change this passcode anytime before uploading to Neocities
+    const PRIVATE_PASSCODE = 'sahio2803';
+
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0",
+      authDomain: "bot-crawler-dd58c.firebaseapp.com",
+      projectId: "bot-crawler-dd58c",
+      storageBucket: "bot-crawler-dd58c.firebasestorage.app",
+      messagingSenderId: "480962214314",
+      appId: "1:480962214314:web:9d719a2f5c216627cf93d3"
+    };
+
+    const lockScreen = document.getElementById('lockScreen');
+    const dashboard = document.getElementById('dashboard');
+    const unlockForm = document.getElementById('unlockForm');
+    const passcodeInput = document.getElementById('passcodeInput');
+    const loginTotpInput = document.getElementById('loginTotpInput');
+    const lockError = document.getElementById('lockError');
+
+    let allLogs = [];
+    let currentFilter = 'ALL';
+    let currentSiteFilter = 'ALL';
+    let showAllKnownBots = false;
+    let humanTrackingEnabled = true;
+    let db = null;
+    let authInstance = null;
+    let firebaseReadyPromise = null;
+    let unlockAfter2faSetup = false;
+    let appId = typeof __app_id !== 'undefined' ? __app_id : 'sahio2803-hub';
+
+    // =========================================================================
+    // RFC 6238 TOTP Authenticator App Helpers (Web Crypto HMAC-SHA1)
+    // =========================================================================
+    const TOTP_SECRET_STORAGE_KEY = 'sahio_totp_secret_v1';
+    const TOTP_VERIFIED_STORAGE_KEY = 'sahio_totp_verified_v1';
+    let cloudTotpSecret = '';
+
+    function generateBase32Secret(length = 20) {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const bytes = new Uint8Array(length);
+      crypto.getRandomValues(bytes);
+      let out = '';
+      for (let i = 0; i < length; i++) {
+        out += alphabet[bytes[i] % 32];
+      }
+      return out;
+    }
+
+    function base32ToBytes(base32) {
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+      const cleaned = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+      let bits = 0;
+      let value = 0;
+      const output = [];
+      for (let i = 0; i < cleaned.length; i++) {
+        const idx = alphabet.indexOf(cleaned[i]);
+        if (idx === -1) continue;
+        value = (value << 5) | idx;
+        bits += 5;
+        if (bits >= 8) {
+          output.push((value >>> (bits - 8)) & 255);
+          bits -= 8;
+        }
+      }
+      return new Uint8Array(output);
+    }
+
+    async function computeTotpCode(secret, counter) {
+      const keyBytes = base32ToBytes(secret);
+      const cryptoKey = await crypto.subtle.importKey(
+        'raw',
+        keyBytes,
+        { name: 'HMAC', hash: 'SHA-1' },
+        false,
+        ['sign']
+      );
+      const counterBuf = new ArrayBuffer(8);
+      const view = new DataView(counterBuf);
+      view.setUint32(0, Math.floor(counter / 0x100000000));
+      view.setUint32(4, counter >>> 0);
+      const hmac = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, counterBuf));
+      const offset = hmac[hmac.length - 1] & 0x0f;
+      const binCode =
+        ((hmac[offset] & 0x7f) << 24) |
+        ((hmac[offset + 1] & 0xff) << 16) |
+        ((hmac[offset + 2] & 0xff) << 8) |
+        (hmac[offset + 3] & 0xff);
+      return String(binCode % 1000000).padStart(6, '0');
+    }
+
+    async function verifyTotpToken(secret, userCode) {
+      const cleanCode = String(userCode || '').replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(cleanCode) || !secret) return false;
+      const step = Math.floor(Date.now() / 1000 / 30);
+      // Allow +/- 1 30-second window for minor phone clock drift
+      for (const delta of [-1, 0, 1]) {
+        const expected = await computeTotpCode(secret, step + delta);
+        if (expected === cleanCode) return true;
+      }
+      return false;
+    }
+
+    function getActiveTotpSecret() {
+      if (cloudTotpSecret) return cloudTotpSecret;
+      let local = localStorage.getItem(TOTP_SECRET_STORAGE_KEY);
+      if (!local) {
+        local = generateBase32Secret(20);
+        localStorage.setItem(TOTP_SECRET_STORAGE_KEY, local);
+      }
+      return local;
+    }
+
+    function isTotpLinked() {
+      return Boolean(cloudTotpSecret) || localStorage.getItem(TOTP_VERIFIED_STORAGE_KEY) === '1';
+    }
+
+    // Normalize any host/URL input into a canonical https://<domain> URL
+    function normalizeHost(raw) {
+      let cleaned = String(raw || '').trim().toLowerCase();
+      if (!cleaned) return '';
+      cleaned = cleaned.replace(/^[a-z]+:\/\//, '');
+      cleaned = cleaned.split('/')[0].split('?')[0].split('#')[0];
+      cleaned = cleaned.replace(/^www\./, '');
+      return cleaned ? `https://${cleaned}` : '';
+    }
+
+    // Saved custom sites (persisted in localStorage + merged with live Firestore hosts)
+    const DEFAULT_SITE = 'https://sahio2803.neocities.org';
+    const SAVED_SITES_KEY = 'sahio_bot_tracked_sites';
+    let savedSites = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem(SAVED_SITES_KEY) || '[]');
+      if (Array.isArray(parsed)) {
+        savedSites = [...new Set(parsed.map(normalizeHost).filter(Boolean))];
+      }
+    } catch (_) {}
+    if (!savedSites.includes(DEFAULT_SITE)) savedSites.unshift(DEFAULT_SITE);
+
+    function persistSavedSites() {
+      try {
+        localStorage.setItem(SAVED_SITES_KEY, JSON.stringify(savedSites));
+      } catch (_) {}
+    }
+
+    const KNOWN_BOTS = [
+      { name: 'Googlebot', vendor: 'Google Search', category: 'Search Engine' },
+      { name: 'Bingbot', vendor: 'Microsoft Bing', category: 'Search Engine' },
+      { name: 'OpenAI / GPTBot', vendor: 'OpenAI / ChatGPT', category: 'AI Search & LLM' },
+      { name: 'PerplexityBot', vendor: 'Perplexity AI', category: 'AI Answer Engine' },
+      { name: 'ClaudeBot', vendor: 'Anthropic Claude', category: 'AI Assistant' },
+      { name: 'Applebot', vendor: 'Apple / Siri / Spotlight', category: 'Search & AI' },
+      { name: 'DuckDuckBot', vendor: 'DuckDuckGo', category: 'Search Engine' },
+      { name: 'YandexBot', vendor: 'Yandex Search', category: 'Search Engine' },
+      { name: 'Bytespider', vendor: 'ByteDance / TikTok', category: 'AI & Web Index' },
+      { name: 'Meta / FacebookBot', vendor: 'Meta AI & Link Preview', category: 'Social & AI' },
+      { name: 'PetalBot', vendor: 'Huawei Petal Search', category: 'Search Engine' },
+      { name: 'Headless / Stealth Bot', vendor: 'Masked-UA / WebDriver Crawler', category: 'Stealth Crawler' },
+      { name: 'Other Crawler', vendor: 'Verified Spider / Indexer', category: 'Web Crawler' }
+    ];
+
+    function unlockDashboard() {
+      sessionStorage.setItem('sahio_bot_unlocked', '1');
+      if (localStorage.getItem('sahio_ignore_own_visits') === null) {
+        localStorage.setItem('sahio_ignore_own_visits', '1');
+      }
+      updateIgnoreSelfButton();
+      update2faStatusButton();
+      lockScreen.classList.add('hidden');
+      dashboard.classList.remove('hidden');
+      ensureFirebaseConnected();
+    }
+
+    function updateIgnoreSelfButton() {
+      const btn = document.getElementById('toggleIgnoreSelfBtn');
+      if (!btn) return;
+      const ignored = localStorage.getItem('sahio_ignore_own_visits') === '1';
+      if (ignored) {
+        btn.className = 'px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer';
+        btn.textContent = 'Self-Visits: Ignored';
+      } else {
+        btn.className = 'px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/35 font-mono text-[11px] text-amber-300 transition cursor-pointer';
+        btn.textContent = 'Self-Visits: Recorded';
+      }
+    }
+
+    function updateHumanGlobalButton() {
+      const btn = document.getElementById('toggleHumanGlobalBtn');
+      if (!btn) return;
+      if (humanTrackingEnabled) {
+        btn.className = 'px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer';
+        btn.textContent = 'Human Tracking: ON';
+      } else {
+        btn.className = 'px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 font-mono text-[11px] text-rose-300 transition cursor-pointer';
+        btn.textContent = 'Human Tracking: OFF';
+      }
+    }
+
+    function update2faStatusButton() {
+      const btn = document.getElementById('open2faSetupBtn');
+      const linked = isTotpLinked();
+      if (btn) {
+        if (linked) {
+          btn.className = 'px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer';
+          btn.textContent = '2FA App: Linked';
+        } else {
+          btn.className = 'px-3 py-1 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer';
+          btn.textContent = '2FA App: Setup';
+        }
+      }
+
+      // Sync Login Page 2FA State
+      const loginBadge = document.getElementById('login2faBadge');
+      const loginTotpWrapper = document.getElementById('loginTotpFieldWrapper');
+      const loginSetupBtn = document.getElementById('loginFirstTime2faBtn');
+      const unlockSubmitBtn = document.getElementById('unlockSubmitBtn');
+      if (loginBadge && loginTotpWrapper && loginSetupBtn && unlockSubmitBtn) {
+        if (linked) {
+          loginBadge.className = 'font-mono text-[10px] text-emerald-400';
+          loginBadge.textContent = '2FA Required';
+          loginTotpWrapper.classList.remove('hidden');
+          loginTotpInput.required = true;
+          loginSetupBtn.classList.add('hidden');
+          unlockSubmitBtn.textContent = 'Verify & Unlock Logs';
+        } else {
+          loginBadge.className = 'font-mono text-[10px] text-amber-300';
+          loginBadge.textContent = 'Not Linked Yet';
+          loginTotpWrapper.classList.add('hidden');
+          loginTotpInput.required = false;
+          loginSetupBtn.classList.remove('hidden');
+          unlockSubmitBtn.textContent = 'Setup 2FA & Unlock';
+        }
+      }
+    }
+
+    document.getElementById('toggleIgnoreSelfBtn').addEventListener('click', () => {
+      const currentlyIgnored = localStorage.getItem('sahio_ignore_own_visits') === '1';
+      localStorage.setItem('sahio_ignore_own_visits', currentlyIgnored ? '0' : '1');
+      updateIgnoreSelfButton();
+    });
+
+    document.getElementById('toggleHumanGlobalBtn').addEventListener('click', async () => {
+      if (!db || !authInstance || !authInstance.currentUser) return;
+      const nextState = !humanTrackingEnabled;
+      try {
+        const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
+        await setDoc(settingsDoc, {
+          humanTrackingEnabled: nextState,
+          updatedAt: Date.now()
+        }, { merge: true });
+        humanTrackingEnabled = nextState;
+        updateHumanGlobalButton();
+      } catch (err) {
+        const banner = document.getElementById('healthBanner');
+        const title = document.getElementById('healthTitle');
+        const detail = document.getElementById('healthDetail');
+        if (banner && title && detail) {
+          banner.className = 'bento-card rounded-2xl p-4 border-rose-500/35 bg-rose-500/10 mb-4';
+          title.className = 'font-display font-bold text-sm text-rose-400';
+          title.textContent = 'Firestore Permission Required';
+          detail.textContent = `Could not toggle Human Tracking (${err.message}). Make sure bot_settings rules are published in Firebase Console.`;
+          banner.classList.remove('hidden');
+        }
+      }
+    });
+
+    // Authenticator Setup & Protected Re-Setup Modal Handlers
+    const setup2faModal = document.getElementById('setup2faModal');
+    const reauth2faForm = document.getElementById('reauth2faForm');
+    const setup2faQrSection = document.getElementById('setup2faQrSection');
+    const setupTotpCodeInput = document.getElementById('setupTotpCodeInput');
+    const setup2faFeedback = document.getElementById('setup2faFeedback');
+    const reauth2faError = document.getElementById('reauth2faError');
+    let pendingSetupSecret = '';
+
+    function renderSetup2faQr(secret) {
+      pendingSetupSecret = secret;
+      document.getElementById('totpSecretDisplay').textContent = secret;
+      const issuer = encodeURIComponent('Sahio2803 Bot Recorder');
+      const account = encodeURIComponent('sahio2803@neocities');
+      const otpauthUri = `otpauth://totp/${issuer}:${account}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
+      document.getElementById('totpQrImg').src =
+        `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(otpauthUri)}`;
+    }
+
+    function openSetup2faModal({ autoUnlockOnComplete = false } = {}) {
+      unlockAfter2faSetup = autoUnlockOnComplete;
+      setup2faFeedback.classList.add('hidden');
+      reauth2faError.classList.add('hidden');
+      setupTotpCodeInput.value = '';
+      document.getElementById('reauthPasscodeInput').value = '';
+      document.getElementById('reauthCurrentTotpInput').value = '';
+
+      if (isTotpLinked()) {
+        // Lock QR/Secret behind current 2FA code to close re-setup loophole
+        document.getElementById('setup2faModalTitle').textContent = 'Re-Verify Current 2FA';
+        document.getElementById('setup2faModalSubtitle').textContent =
+          'Enter your current Authenticator code before viewing or rotating your 2FA secret.';
+        reauth2faForm.classList.remove('hidden');
+        setup2faQrSection.classList.add('hidden');
+        setup2faModal.classList.remove('hidden');
+        document.getElementById('reauthPasscodeInput').focus();
+      } else {
+        // First-time setup: show QR directly
+        document.getElementById('setup2faModalTitle').textContent = 'First-Time Authenticator Setup';
+        document.getElementById('setup2faModalSubtitle').textContent =
+          'Scan with Google Authenticator, Microsoft Authenticator, or Authy, then verify the 6-digit code.';
+        reauth2faForm.classList.add('hidden');
+        setup2faQrSection.classList.remove('hidden');
+        renderSetup2faQr(getActiveTotpSecret());
+        setup2faModal.classList.remove('hidden');
+        setupTotpCodeInput.focus();
+      }
+    }
+
+    function closeSetup2faModal() {
+      setup2faModal.classList.add('hidden');
+      setupTotpCodeInput.value = '';
+      document.getElementById('reauthPasscodeInput').value = '';
+      document.getElementById('reauthCurrentTotpInput').value = '';
+      setup2faFeedback.classList.add('hidden');
+      reauth2faError.classList.add('hidden');
+    }
+
+    document.getElementById('open2faSetupBtn').addEventListener('click', () => openSetup2faModal({ autoUnlockOnComplete: false }));
+    document.getElementById('closeSetup2faBtn').addEventListener('click', closeSetup2faModal);
+    document.getElementById('cancelSetup2faBtn').addEventListener('click', closeSetup2faModal);
+    document.getElementById('cancelReauth2faBtn').addEventListener('click', closeSetup2faModal);
+
+    // Step A: Verify current 2FA before allowing QR view / secret rotation
+    reauth2faForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('reauthPasscodeInput').value.trim();
+      const currCode = document.getElementById('reauthCurrentTotpInput').value.trim();
+
+      if (pass !== PRIVATE_PASSCODE) {
+        reauth2faError.textContent = 'Incorrect private passcode.';
+        reauth2faError.classList.remove('hidden');
+        return;
+      }
+
+      const valid = await verifyTotpToken(getActiveTotpSecret(), currCode);
+      if (!valid) {
+        reauth2faError.textContent = 'Invalid or expired current 6-digit Authenticator code.';
+        reauth2faError.classList.remove('hidden');
+        return;
+      }
+
+      reauth2faError.classList.add('hidden');
+      reauth2faForm.classList.add('hidden');
+      setup2faQrSection.classList.remove('hidden');
+      document.getElementById('setup2faModalTitle').textContent = 'Rotate / View Authenticator 2FA';
+      document.getElementById('setup2faModalSubtitle').textContent =
+        'Verified! You can view your current QR or click "Generate New Key" to replace it.';
+      renderSetup2faQr(getActiveTotpSecret());
+      setupTotpCodeInput.focus();
+    });
+
+    document.getElementById('regenTotpSecretBtn').addEventListener('click', () => {
+      const freshSecret = generateBase32Secret(20);
+      renderSetup2faQr(freshSecret);
+      setup2faFeedback.className = 'font-mono text-xs text-saffronLight';
+      setup2faFeedback.textContent = 'New secret generated. Scan the updated QR code and enter the 6-digit code below to save.';
+      setup2faFeedback.classList.remove('hidden');
+    });
+
+    document.getElementById('copyTotpSecretBtn').addEventListener('click', () => {
+      const ta = document.createElement('textarea');
+      ta.value = pendingSetupSecret;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        setup2faFeedback.className = 'font-mono text-xs text-emerald-400';
+        setup2faFeedback.textContent = 'Secret key copied! Paste it into your Authenticator app.';
+        setup2faFeedback.classList.remove('hidden');
+      } catch (_) {}
+      document.body.removeChild(ta);
+    });
+
+    document.getElementById('verifySetup2faForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const valid = await verifyTotpToken(pendingSetupSecret, setupTotpCodeInput.value);
+      if (!valid) {
+        setup2faFeedback.className = 'font-mono text-xs text-rose-400';
+        setup2faFeedback.textContent = 'Invalid 6-digit code. Make sure your device time is synced and try again.';
+        setup2faFeedback.classList.remove('hidden');
+        return;
+      }
+
+      localStorage.setItem(TOTP_SECRET_STORAGE_KEY, pendingSetupSecret);
+      localStorage.setItem(TOTP_VERIFIED_STORAGE_KEY, '1');
+      cloudTotpSecret = pendingSetupSecret;
+      update2faStatusButton();
+
+      await ensureFirebaseConnected();
+      if (db && authInstance && authInstance.currentUser) {
+        try {
+          const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
+          await setDoc(settingsDoc, {
+            totpSecret: pendingSetupSecret,
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {
+          console.warn('Could not sync 2FA secret to Firestore:', err);
+        }
+      }
+
+      const shouldUnlock = unlockAfter2faSetup;
+      unlockAfter2faSetup = false;
+      closeSetup2faModal();
+      if (shouldUnlock) {
+        unlockDashboard();
+      }
+    });
+
+    // 2-Factor Erase Human Visitor Logs Modal Handlers (Authenticator TOTP)
+    const eraseHumanModal = document.getElementById('eraseHumanModal');
+    const eraseHumanForm = document.getElementById('eraseHumanForm');
+    const erasePasscodeInput = document.getElementById('erasePasscodeInput');
+    const eraseTotpInput = document.getElementById('eraseTotpInput');
+    const eraseErrorText = document.getElementById('eraseErrorText');
+
+    function closeEraseModal() {
+      eraseHumanModal.classList.add('hidden');
+      erasePasscodeInput.value = '';
+      eraseTotpInput.value = '';
+      eraseErrorText.classList.add('hidden');
+    }
+
+    document.getElementById('openEraseHumanModalBtn').addEventListener('click', () => {
+      if (!isTotpLinked()) {
+        openSetup2faModal({ autoUnlockOnComplete: false });
+        setup2faFeedback.className = 'font-mono text-xs text-saffronLight';
+        setup2faFeedback.textContent = 'Scan this QR code in your Authenticator app first to enable 2FA deletion.';
+        setup2faFeedback.classList.remove('hidden');
+        return;
+      }
+      const targetLogs = getSiteFilteredLogs().filter((l) => isHumanLog(l));
+      const scopeLabel = currentSiteFilter === 'ALL' ? 'all connected sites' : currentSiteFilter;
+      document.getElementById('eraseModalSubtitle').textContent =
+        `Will permanently erase ${targetLogs.length} human visit record(s) for ${scopeLabel}. Bot logs will NOT be touched.`;
+      eraseErrorText.classList.add('hidden');
+      eraseHumanModal.classList.remove('hidden');
+      erasePasscodeInput.focus();
+    });
+
+    document.getElementById('switchTo2faSetupLink').addEventListener('click', () => {
+      closeEraseModal();
+      openSetup2faModal({ autoUnlockOnComplete: false });
+    });
+
+    document.getElementById('closeEraseHumanModalBtn').addEventListener('click', closeEraseModal);
+    document.getElementById('cancelEraseBtn').addEventListener('click', closeEraseModal);
+
+    eraseHumanForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = erasePasscodeInput.value.trim();
+      const totpCode = eraseTotpInput.value.trim();
+
+      if (pass !== PRIVATE_PASSCODE) {
+        eraseErrorText.textContent = 'Factor 1 failed: Incorrect private passcode.';
+        eraseErrorText.classList.remove('hidden');
+        return;
+      }
+      const validTotp = await verifyTotpToken(getActiveTotpSecret(), totpCode);
+      if (!validTotp) {
+        eraseErrorText.textContent = 'Factor 2 failed: Invalid or expired 6-digit Authenticator code.';
+        eraseErrorText.classList.remove('hidden');
+        return;
+      }
+
+      if (!db || !authInstance || !authInstance.currentUser) {
+        eraseErrorText.textContent = 'Not connected to Firestore yet.';
+        eraseErrorText.classList.remove('hidden');
+        return;
+      }
+
+      const confirmBtn = document.getElementById('confirmEraseBtn');
+      const prevLabel = confirmBtn.textContent;
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = 'Erasing...';
+
+      try {
+        const toDelete = getSiteFilteredLogs().filter((l) => isHumanLog(l) && l.id);
+        await Promise.all(
+          toDelete.map((item) =>
+            deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bot_crawls', item.id))
+          )
+        );
+        closeEraseModal();
+        const banner = document.getElementById('healthBanner');
+        const title = document.getElementById('healthTitle');
+        const detail = document.getElementById('healthDetail');
+        banner.className = 'bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4';
+        title.className = 'font-display font-bold text-sm text-emerald-400';
+        title.textContent = 'Human Visitor Logs Erased (2FA Verified)';
+        detail.textContent = `Permanently deleted ${toDelete.length} human visitor record(s). All Search & AI bot crawl logs remain intact.`;
+        banner.classList.remove('hidden');
+      } catch (err) {
+        eraseErrorText.textContent = `Firestore delete blocked (${err.message}). Make sure the human-delete rule is published in Firebase Console.`;
+        eraseErrorText.classList.remove('hidden');
+      } finally {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = prevLabel;
+      }
+    });
+
+    // Connect to Firebase early so Login screen knows if 2FA is already linked in Firestore
+    ensureFirebaseConnected();
+    update2faStatusButton();
+
+    if (sessionStorage.getItem('sahio_bot_unlocked') === '1') {
+      unlockDashboard();
+    }
+
+    document.getElementById('loginFirstTime2faBtn').addEventListener('click', () => {
+      if (passcodeInput.value.trim() !== PRIVATE_PASSCODE) {
+        lockError.textContent = 'Enter your Private Passcode first before linking your Authenticator app.';
+        lockError.classList.remove('hidden');
+        passcodeInput.focus();
+        return;
+      }
+      lockError.classList.add('hidden');
+      openSetup2faModal({ autoUnlockOnComplete: true });
+    });
+
+    unlockForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (passcodeInput.value.trim() !== PRIVATE_PASSCODE) {
+        lockError.textContent = 'Factor 1 failed: Incorrect private passcode.';
+        lockError.classList.remove('hidden');
+        return;
+      }
+
+      await ensureFirebaseConnected();
+
+      if (!isTotpLinked()) {
+        lockError.classList.add('hidden');
+        openSetup2faModal({ autoUnlockOnComplete: true });
+        return;
+      }
+
+      const enteredCode = loginTotpInput.value.trim();
+      const validTotp = await verifyTotpToken(getActiveTotpSecret(), enteredCode);
+      if (!validTotp) {
+        lockError.textContent = 'Factor 2 failed: Invalid or expired 6-digit Authenticator code.';
+        lockError.classList.remove('hidden');
+        loginTotpInput.focus();
+        return;
+      }
+
+      lockError.classList.add('hidden');
+      loginTotpInput.value = '';
+      unlockDashboard();
+    });
+
+    document.getElementById('lockBtn').addEventListener('click', () => {
+      sessionStorage.removeItem('sahio_bot_unlocked');
+      dashboard.classList.add('hidden');
+      lockScreen.classList.remove('hidden');
+      passcodeInput.value = '';
+      loginTotpInput.value = '';
+      update2faStatusButton();
+    });
+
+    // Website Selector Dropdown & Add Site Controls
+    const siteSelector = document.getElementById('siteSelector');
+    const addSitePanel = document.getElementById('addSitePanel');
+    const addSiteFeedback = document.getElementById('addSiteFeedback');
+
+    siteSelector.addEventListener('change', (e) => {
+      currentSiteFilter = e.target.value;
+      updateConnectionBadge();
+      renderStats();
+      renderKnownBots();
+      renderLogs();
+    });
+
+    document.getElementById('toggleAddSiteBtn').addEventListener('click', () => {
+      addSitePanel.classList.toggle('hidden');
+      if (!addSitePanel.classList.contains('hidden')) {
+        document.getElementById('newSiteInput').focus();
+      }
+    });
+
+    document.getElementById('closeAddSiteBtn').addEventListener('click', () => {
+      addSitePanel.classList.add('hidden');
+    });
+
+    document.getElementById('addSiteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputEl = document.getElementById('newSiteInput');
+      const cleanHost = normalizeHost(inputEl.value);
+      if (!cleanHost) return;
+
+      if (!savedSites.includes(cleanHost)) {
+        savedSites.push(cleanHost);
+        persistSavedSites();
+      }
+      currentSiteFilter = cleanHost;
+      inputEl.value = '';
+      updateSiteDropdown();
+      updateConnectionBadge();
+      renderStats();
+      renderKnownBots();
+      renderLogs();
+
+      addSiteFeedback.textContent = `Added ${cleanHost} and switched view! Paste the beacon script into its <head> to start receiving logs.`;
+      addSiteFeedback.classList.remove('hidden');
+    });
+
+    document.getElementById('copyBeaconSnippetBtn').addEventListener('click', () => {
+      const targetInput = normalizeHost(document.getElementById('newSiteInput').value);
+      const activeTarget = targetInput || (currentSiteFilter !== 'ALL' ? currentSiteFilter : 'your website');
+      const fallbackDomain = targetInput ? targetInput.replace(/^https?:\/\//, '') : 'sahio2803.github.io';
+
+      const snippet = [
+        '<!-- Universal Multi-Site Bot & Human Beacon (Paste inside <head>) -->',
+        '<script>',
+        '  (function recordUniversalSiteVisit() {',
+        '    try {',
+        '      var ua = navigator.userAgent || "";',
+        '      var botPatterns = [',
+        "        { name: 'Bingbot', regex: /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i },",
+        "        { name: 'Googlebot', regex: /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i },",
+        "        { name: 'OpenAI / GPTBot', regex: /gptbot|oai-searchbot|chatgpt-user/i },",
+        "        { name: 'PerplexityBot', regex: /perplexitybot|perplexity-user/i },",
+        "        { name: 'ClaudeBot', regex: /claudebot|claude-web|claude-user|anthropic-ai/i },",
+        "        { name: 'Applebot', regex: /applebot|applebot-extended/i },",
+        "        { name: 'DuckDuckBot', regex: /duckduckbot|duckassistbot/i },",
+        "        { name: 'YandexBot', regex: /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i },",
+        "        { name: 'Bytespider', regex: /bytespider|tiktokspider/i },",
+        "        { name: 'Meta / FacebookBot', regex: /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i },",
+        "        { name: 'PetalBot', regex: /petalbot/i },",
+        "        { name: 'Other Crawler', regex: /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i }",
+        '      ];',
+        '      var matched = null;',
+        '      for (var i = 0; i < botPatterns.length; i++) {',
+        '        if (botPatterns[i].regex.test(ua)) { matched = botPatterns[i]; break; }',
+        '      }',
+        '      var isStealthBot = !matched && (navigator.webdriver === true || (Array.isArray(navigator.languages) && navigator.languages.length === 0));',
+        '      var isHuman = !matched && !isStealthBot;',
+        '      try { if (isHuman && localStorage.getItem("sahio_ignore_own_visits") === "1") return; } catch (_) {}',
+        '      var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);',
+        "      var visitorLabel = matched ? matched.name : (isStealthBot ? 'Headless / Stealth Bot' : (isMobile ? 'Human • Mobile' : 'Human • Desktop'));",
+        `      var rawHost = (location.hostname || '${fallbackDomain}').toLowerCase().replace(/^www\\./, '');`,
+        "      var currentSiteUrl = ('https://' + rawHost).slice(0, 120);",
+        "      var pagePath = (location.pathname || '/').slice(0, 200);",
+        "      var dedupeKey = 'visit_logged_' + visitorLabel + '_' + currentSiteUrl + '_' + pagePath;",
+        '      window.__seenBotKeys = window.__seenBotKeys || {};',
+        '      if (window.__seenBotKeys[dedupeKey]) return;',
+        '      try { if (sessionStorage.getItem(dedupeKey)) return; } catch (_) {}',
+        "      window.__seenBotKeys[dedupeKey] = 'pending';",
+        '      var apiKey = "AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0";',
+        '      var projectId = "bot-crawler-dd58c";',
+        '      var appId = "sahio2803-hub";',
+        '      fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + apiKey, {',
+        '        method: "POST",',
+        '        headers: { "Content-Type": "application/json" },',
+        '        body: JSON.stringify({ returnSecureToken: true }),',
+        '        keepalive: true',
+        '      })',
+        '        .then(function (r) { return r.ok ? r.json() : null; })',
+        '        .then(function (authData) {',
+        '          if (!authData || !authData.idToken) { delete window.__seenBotKeys[dedupeKey]; return null; }',
+        '          var baseDoc = "https://firestore.googleapis.com/v1/projects/" + projectId + "/databases/(default)/documents/artifacts/" + appId + "/public/data";',
+        '          var gate = isHuman',
+        '            ? fetch(baseDoc + "/bot_settings/config", { headers: { "Authorization": "Bearer " + authData.idToken }, keepalive: true })',
+        '                .then(function (cr) { return cr.ok ? cr.json() : null; })',
+        '                .then(function (cj) { return !(cj && cj.fields && cj.fields.humanTrackingEnabled && cj.fields.humanTrackingEnabled.booleanValue === false); })',
+        '                .catch(function () { return true; })',
+        '            : Promise.resolve(true);',
+        '          return gate.then(function (allowed) {',
+        '            if (!allowed) { delete window.__seenBotKeys[dedupeKey]; return null; }',
+        '            return fetch(baseDoc + "/bot_crawls", {',
+        '              method: "POST",',
+        '              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authData.idToken },',
+        '              keepalive: true,',
+        '              body: JSON.stringify({',
+        '                fields: {',
+        '                  botName: { stringValue: visitorLabel },',
+        '                  host: { stringValue: currentSiteUrl },',
+        '                  userAgent: { stringValue: ua.slice(0, 500) },',
+        '                  path: { stringValue: pagePath },',
+        '                  referrer: { stringValue: (document.referrer || "").slice(0, 300) },',
+        '                  timestamp: { integerValue: String(Date.now()) }',
+        '                }',
+        '              })',
+        '            });',
+        '          });',
+        '        })',
+        '        .then(function (res) {',
+        '          if (res && res.ok) {',
+        "            window.__seenBotKeys[dedupeKey] = '1';",
+        "            try { sessionStorage.setItem(dedupeKey, '1'); } catch (_) {}",
+        '          } else {',
+        '            delete window.__seenBotKeys[dedupeKey];',
+        '          }',
+        '        })',
+        '        .catch(function () { delete window.__seenBotKeys[dedupeKey]; });',
+        '    } catch (_) {}',
+        '  })();',
+        '<\\/script>'
+      ].join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = snippet;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        addSiteFeedback.textContent = `Copied universal <head> beacon! Automatically detects location.hostname (works for ${activeTarget} and all your sites).`;
+        addSiteFeedback.classList.remove('hidden');
+      } catch (_) {}
+      document.body.removeChild(ta);
+    });
+
+    // Known Crawlers Toggle Buttons
+    const toggleVisitedOnlyBtn = document.getElementById('toggleVisitedOnlyBtn');
+    const toggleAllKnownBtn = document.getElementById('toggleAllKnownBtn');
+    const knownBotsSubtitle = document.getElementById('knownBotsSubtitle');
+
+    toggleVisitedOnlyBtn.addEventListener('click', () => {
+      showAllKnownBots = false;
+      toggleVisitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
+      toggleAllKnownBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
+      knownBotsSubtitle.textContent = 'Showing only bots that have crawled your site';
+      renderKnownBots();
+    });
+
+    toggleAllKnownBtn.addEventListener('click', () => {
+      showAllKnownBots = true;
+      toggleAllKnownBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
+      toggleVisitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
+      knownBotsSubtitle.textContent = 'Full directory of search engines & AI crawlers monitored by your beacon';
+      renderKnownBots();
+    });
+
+    // Filter Pills
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-pill').forEach((b) => {
+          b.className = b.dataset.filter === 'HUMAN'
+            ? 'filter-pill px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-xs cursor-pointer'
+            : 'filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer';
+        });
+        btn.className = btn.dataset.filter === 'HUMAN'
+          ? 'filter-pill px-3 py-1.5 rounded-full bg-sky-400 text-obsidian font-mono text-xs font-semibold cursor-pointer'
+          : 'filter-pill px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold cursor-pointer';
+        renderLogs();
+      });
+    });
+
+    // Read-Only Connection Verification (Never writes fake test records to Firestore)
+    document.getElementById('verifyConnBtn').addEventListener('click', () => {
+      const banner = document.getElementById('healthBanner');
+      const title = document.getElementById('healthTitle');
+      const detail = document.getElementById('healthDetail');
+      const isConnected = Boolean(db && authInstance && authInstance.currentUser);
+      const siteScope = currentSiteFilter === 'ALL' ? 'all connected sites' : currentSiteFilter;
+      const scopedCount = getSiteFilteredLogs().length;
+
+      if (isConnected) {
+        banner.className = 'bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4';
+        title.className = 'font-display font-bold text-sm text-emerald-400';
+        title.textContent = 'Connected to bot-crawler-dd58c (Read-Only Check)';
+        detail.textContent = `Auth UID: ${authInstance.currentUser.uid.slice(0, 12)}... • Viewing ${siteScope} (${scopedCount} authentic record(s) loaded). Zero synthetic test entries written.`;
+      } else {
+        banner.className = 'bento-card rounded-2xl p-4 border-rose-500/35 bg-rose-500/10 mb-4';
+        title.className = 'font-display font-bold text-sm text-rose-400';
+        title.textContent = 'Disconnected from Firebase';
+        detail.textContent = 'Check your internet connection or Firebase Authorized Domains for sahio2803.neocities.org.';
+      }
+      banner.classList.remove('hidden');
+    });
+
+    function setConnStatus(ok, text) {
+      const dot = document.getElementById('connDot');
+      const label = document.getElementById('connStatusText');
+      dot.className = ok ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-rose-400';
+      label.textContent = text;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function isHumanLog(log) {
+      return /^Human/i.test(String(log.botName || ''));
+    }
+
+    function getSiteFilteredLogs() {
+      if (currentSiteFilter === 'ALL') return allLogs;
+      return allLogs.filter((l) => (l.host || DEFAULT_SITE) === currentSiteFilter);
+    }
+
+    function updateConnectionBadge() {
+      const badge = document.getElementById('siteConnBadge');
+      const dot = document.getElementById('siteConnBadgeDot');
+      const text = document.getElementById('siteConnBadgeText');
+      if (!badge || !dot || !text) return;
+
+      const isFirebaseOnline = Boolean(db && authInstance && authInstance.currentUser);
+      if (!isFirebaseOnline) {
+        badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 font-mono text-[11px] text-rose-300 whitespace-nowrap shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0';
+        text.textContent = 'Not Connected';
+        return;
+      }
+
+      if (currentSiteFilter === 'ALL') {
+        const activeHosts = new Set(allLogs.map((l) => l.host || DEFAULT_SITE));
+        const connectedCount = savedSites.filter((s) => activeHosts.has(s)).length;
+        if (connectedCount > 0) {
+          badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] text-emerald-300 whitespace-nowrap shrink-0';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+          text.textContent = `${connectedCount}/${savedSites.length} Connected`;
+        } else {
+          badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-[11px] text-amber-300 whitespace-nowrap shrink-0';
+          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
+          text.textContent = 'Awaiting Beacon';
+        }
+        return;
+      }
+
+      const siteHits = allLogs.filter((l) => (l.host || DEFAULT_SITE) === currentSiteFilter).length;
+      if (siteHits > 0) {
+        badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] text-emerald-300 whitespace-nowrap shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
+        text.textContent = 'Connected';
+      } else {
+        badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 font-mono text-[11px] text-rose-300 whitespace-nowrap shrink-0';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0';
+        text.textContent = 'Not Connected';
+      }
+    }
+
+    function updateSiteDropdown() {
+      const discovered = allLogs.map((l) => l.host).filter(Boolean);
+      let addedNew = false;
+      discovered.forEach((h) => {
+        if (!savedSites.includes(h)) {
+          savedSites.push(h);
+          addedNew = true;
+        }
+      });
+      if (addedNew) persistSavedSites();
+
+      const countsByHost = {};
+      allLogs.forEach((l) => {
+        const h = l.host || DEFAULT_SITE;
+        countsByHost[h] = (countsByHost[h] || 0) + 1;
+      });
+
+      const optionsHtml = [
+        `<option value="ALL">All Connected Sites (${savedSites.length}) — ${allLogs.length} hits</option>`,
+        ...savedSites.map((site) => {
+          const cnt = countsByHost[site] || 0;
+          return `<option value="${escapeHtml(site)}">${escapeHtml(site)} (${cnt})</option>`;
+        })
+      ].join('');
+
+      siteSelector.innerHTML = optionsHtml;
+      if (currentSiteFilter !== 'ALL' && !savedSites.includes(currentSiteFilter)) {
+        currentSiteFilter = 'ALL';
+      }
+      siteSelector.value = currentSiteFilter;
+      updateConnectionBadge();
+    }
+
+    function renderStats() {
+      const scopedLogs = getSiteFilteredLogs();
+      const botLogs = scopedLogs.filter((l) => !isHumanLog(l));
+      const humanLogs = scopedLogs.filter((l) => isHumanLog(l));
+
+      document.getElementById('statTotal').textContent = botLogs.length;
+      document.getElementById('statBing').textContent = botLogs.filter((l) => l.botName === 'Bingbot').length;
+      document.getElementById('statGoogle').textContent = botLogs.filter((l) => l.botName === 'Googlebot').length;
+      document.getElementById('statAi').textContent = botLogs.filter((l) =>
+        ['OpenAI / GPTBot', 'PerplexityBot', 'ClaudeBot', 'Bytespider'].includes(l.botName)
+      ).length;
+      document.getElementById('statHuman').textContent = humanLogs.length;
+    }
+
+    function renderKnownBots() {
+      const grid = document.getElementById('knownBotsGrid');
+      const scopedLogs = getSiteFilteredLogs();
+      const botStats = {};
+
+      scopedLogs.forEach((l) => {
+        if (isHumanLog(l)) return;
+        const key = l.botName || 'Other Crawler';
+        if (!botStats[key]) {
+          botStats[key] = { count: 0, lastSeen: 0 };
+        }
+        botStats[key].count += 1;
+        if ((l.timestamp || 0) > botStats[key].lastSeen) {
+          botStats[key].lastSeen = l.timestamp || 0;
+        }
+      });
+
+      const visitedBots = KNOWN_BOTS.filter((b) => (botStats[b.name]?.count || 0) > 0);
+      document.getElementById('visitedBotsCount').textContent = visitedBots.length;
+
+      const listToRender = showAllKnownBots ? KNOWN_BOTS : visitedBots;
+
+      if (!listToRender.length) {
+        grid.innerHTML = `
+          <div class="col-span-full p-6 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
+            <p class="font-display font-bold text-sm text-zinc-300">No search or AI bots have crawled this site yet</p>
+            <p class="font-mono text-xs text-zinc-400 mt-1">
+              Click <span class="text-saffronLight">All Known Bots (13)</span> above to preview all monitored crawlers.
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = listToRender.map((bot) => {
+        const info = botStats[bot.name] || { count: 0, lastSeen: 0 };
+        const hasVisited = info.count > 0;
+        const lastTime = hasVisited
+          ? new Date(info.lastSeen).toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: true
+            })
+          : 'Not visited yet';
+
+        return `
+          <div class="p-3.5 rounded-2xl ${hasVisited ? 'bg-white/[0.04] border-saffron/30' : 'bg-white/[0.02] border-white/[0.06]'} border flex flex-col justify-between gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(bot.name)}</div>
+                <div class="font-mono text-[11px] text-zinc-400 truncate">${escapeHtml(bot.vendor)}</div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full font-mono text-[11px] shrink-0 ${
+                hasVisited
+                  ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                  : 'bg-white/[0.04] border border-white/[0.08] text-zinc-500'
+              }">
+                ${hasVisited ? `${info.count} hit${info.count === 1 ? '' : 's'}` : '0 hits'}
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-white/[0.05] font-mono text-[10px]">
+              <span class="text-saffronLight">${escapeHtml(bot.category)}</span>
+              <span class="text-zinc-400">${escapeHtml(lastTime)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLogs() {
+      const container = document.getElementById('logsContainer');
+      const scopedLogs = getSiteFilteredLogs();
+
+      const filtered = scopedLogs.filter((item) => {
+        const human = isHumanLog(item);
+        if (currentFilter === 'ALL') return true;
+        if (currentFilter === 'BOTS_ONLY') return !human;
+        if (currentFilter === 'HUMAN') return human;
+        if (currentFilter === 'AI') {
+          return ['OpenAI / GPTBot', 'PerplexityBot', 'ClaudeBot', 'Bytespider'].includes(item.botName);
+        }
+        return item.botName === currentFilter;
+      });
+
+      if (!filtered.length) {
+        container.innerHTML = `
+          <div class="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
+            <p class="font-display font-bold text-sm text-zinc-300">No entries match this filter yet</p>
+            <p class="font-mono text-xs text-zinc-400 mt-1">Only authentic crawler &amp; human visits are displayed here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.slice(0, 100).map((log) => {
+        const dt = log.timestamp
+          ? new Date(log.timestamp).toLocaleString('en-IN', {
+              timeZone: 'Asia/Kolkata',
+              day: '2-digit',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit',
+              hour12: true
+            })
+          : 'Unknown time';
+
+        const human = isHumanLog(log);
+        const badgeClass = human
+          ? 'bg-sky-500/15 border-sky-500/35 text-sky-300'
+          : log.botName === 'Bingbot'
+            ? 'bg-saffron/15 border-saffron/35 text-saffronLight'
+            : log.botName === 'Googlebot'
+              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
+              : 'bg-white/[0.05] border-white/15 text-zinc-200';
+
+        const siteBadge = log.host
+          ? `<span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] text-zinc-300">${escapeHtml(log.host.replace(/^https?:\/\//, ''))}</span>`
+          : '';
+
+        return `
+          <article class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/30 transition">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full border text-xs font-mono font-semibold ${badgeClass}">
+                  ${escapeHtml(log.botName || 'Unknown')}
+                </span>
+                ${siteBadge}
+                <span class="font-mono text-xs text-zinc-400">${escapeHtml(log.path || '/')}</span>
+              </div>
+              <span class="font-mono text-[11px] text-zinc-400">${escapeHtml(dt)} IST</span>
+            </div>
+            <p class="font-mono text-[11px] text-zinc-400 mt-2 break-all leading-relaxed">
+              ${escapeHtml(log.userAgent || 'No User-Agent reported')}
+            </p>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function ensureFirebaseConnected() {
+      if (firebaseReadyPromise) return firebaseReadyPromise;
+      firebaseReadyPromise = initFirebaseDashboard();
+      return firebaseReadyPromise;
+    }
+
+    async function initFirebaseDashboard() {
+      try {
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : (window.FIREBASE_CONFIG || MANUAL_FIREBASE_CONFIG);
+
+        if (!firebaseConfig || !firebaseConfig.apiKey) {
+          setConnStatus(false, 'MISSING FIREBASE CONFIG');
+          return;
+        }
+
+        const app = initializeApp(firebaseConfig, 'bot-dashboard');
+        authInstance = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(authInstance, __initial_auth_token);
+        } else {
+          await signInAnonymously(authInstance);
+        }
+
+        setConnStatus(true, `LIVE • ${firebaseConfig.projectId.toUpperCase()}`);
+        updateSiteDropdown();
+
+        // Sync global settings (Human Tracking ON/OFF + cloud 2FA secret)
+        const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
+        onSnapshot(settingsDoc, (snap) => {
+          if (snap.exists()) {
+            const data = snap.data();
+            if (typeof data.humanTrackingEnabled === 'boolean') {
+              humanTrackingEnabled = data.humanTrackingEnabled;
+            }
+            if (typeof data.totpSecret === 'string' && data.totpSecret.trim()) {
+              cloudTotpSecret = data.totpSecret.trim();
+              localStorage.setItem(TOTP_SECRET_STORAGE_KEY, cloudTotpSecret);
+              localStorage.setItem(TOTP_VERIFIED_STORAGE_KEY, '1');
+            }
+          }
+          updateHumanGlobalButton();
+          update2faStatusButton();
+        }, (err) => {
+          console.warn('Settings sync error:', err);
+          updateHumanGlobalButton();
+          update2faStatusButton();
+        });
+
+        const crawlsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bot_crawls');
+        onSnapshot(crawlsCol, (snapshot) => {
+          allLogs = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+          updateSiteDropdown();
+          renderStats();
+          renderKnownBots();
+          renderLogs();
+          document.getElementById('lastUpdatedText').textContent =
+            `Synced ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        }, (err) => {
+          console.error('Snapshot error:', err);
+          setConnStatus(false, 'FIRESTORE READ BLOCKED — CHECK RULES');
+        });
+      } catch (err) {
+        console.error('Init error:', err);
+        setConnStatus(false, `ERROR: ${err.message}`);
+      }
+    }
+  </script>
+</body>
+</html>

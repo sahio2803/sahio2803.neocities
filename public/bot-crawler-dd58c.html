@@ -3,13 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Private Bot Crawl Recorder — @sahio2803</title>
-  <!-- Strictly Private: Never index or follow -->
+  <title>Bot Crawler Dashboard — (@sahio2803)</title>
   <meta name="robots" content="noindex, nofollow, noarchive" />
   <meta name="theme-color" content="#09090B" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2309090B'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='%23FF9933' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Plus Jakarta Sans, Inter, sans-serif' font-weight='800' font-size='26' fill='%23FB923C'%3EBC%3C/text%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -18,6 +22,8 @@
         extend: {
           colors: {
             obsidian: '#09090B',
+            card: '#121215',
+            surface: '#1A1A20',
             saffron: '#FF9933',
             saffronLight: '#FB923C'
           },
@@ -30,200 +36,350 @@
       }
     };
   </script>
+
+  <!-- Client-Side QR Code Generator (100% Local — TOTP Secret Never Leaves Browser) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+
   <style>
-    body {
-      background-color: #09090B;
-      color: #F4F4F6;
-      -webkit-tap-highlight-color: transparent;
-    }
-    .bento-card {
-      background-color: #121215;
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    :root {
+      --bg-obsidian: #09090B;
+      --bg-card: #121215;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-primary: #FF9933;
+      --accent-glow: rgba(255, 153, 51, 0.16);
+      --accent-border-hover: rgba(255, 153, 51, 0.42);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* Custom Obsidian & Saffron Theme Scrollbar */
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: #F4F4F6;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
     * {
-      scrollbar-width: thin;
-      scrollbar-color: rgba(255, 153, 51, 0.45) #09090B;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
     }
-    ::-webkit-scrollbar-track {
-      background: #09090B;
+
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, rgba(255, 153, 51, 0.55), rgba(251, 146, 60, 0.45));
-      border-radius: 9999px;
-      border: 1px solid #09090B;
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(180deg, #FF9933, #FB923C);
+
+    .saffron-ambient {
+      background: radial-gradient(circle at 50% 0%, rgba(255, 153, 51, 0.12), transparent 65%);
+    }
+
+    .bento-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: border-color 0.25s var(--ease-smooth),
+                  box-shadow 0.25s var(--ease-smooth),
+                  background-color 0.25s var(--ease-smooth);
+    }
+
+    @keyframes newRowHighlight {
+      0% {
+        border-color: rgba(255, 153, 51, 0.85);
+        box-shadow: 0 0 22px rgba(255, 153, 51, 0.28);
+        background-color: rgba(255, 153, 51, 0.09);
+      }
+      100% {
+        border-color: rgba(255, 255, 255, 0.06);
+        box-shadow: none;
+        background-color: rgba(255, 255, 255, 0.03);
+      }
+    }
+    .anim-new-row {
+      animation: newRowHighlight 3.2s var(--ease-smooth) forwards;
+    }
+
+    /* Clean QR Code frame styling */
+    #setupQrCanvas img,
+    #setupQrCanvas canvas {
+      margin: 0 auto;
+      border-radius: 10px;
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-saffron selection:text-obsidian">
+<body class="min-h-screen antialiased selection:bg-saffron selection:text-obsidian relative">
 
-  <!-- Private Passcode + Authenticator 2FA Gate -->
-  <div id="lockScreen" class="min-h-screen flex items-center justify-center px-4">
-    <div class="bento-card w-full max-w-md rounded-3xl p-7 shadow-2xl">
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-saffron/15 border border-saffron/30 text-xs font-mono text-saffronLight mb-4">
-        <span class="w-2 h-2 rounded-full bg-saffron"></span>
-        <span>PRIVATE DASHBOARD • NOINDEX</span>
+  <!-- Ambient Top Radial Glow -->
+  <div class="pointer-events-none fixed inset-0 saffron-ambient z-0" aria-hidden="true"></div>
+
+  <!-- =========================================================================
+       LOGIN GATE (PASSCODE + AES-256-GCM ENCRYPTED RFC 6238 TOTP 2FA)
+       ========================================================================= -->
+  <section id="loginGate" class="relative z-10 min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/70">
+      <div class="flex items-center justify-between gap-3 mb-5">
+        <div class="inline-flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-saffron/15 border border-saffron/30 flex items-center justify-center text-saffron shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="10" rx="2.5"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
+            </svg>
+          </div>
+          <div>
+            <h1 class="font-display text-lg sm:text-xl font-extrabold text-white">Bot Crawler Vault</h1>
+            <p class="font-mono text-[11px] text-zinc-400">bot-crawler-dd58c • @sahio2803</p>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/30 font-mono text-[10px] text-saffronLight">
+          PRIVATE
+        </span>
       </div>
-      <h1 class="font-display text-2xl font-extrabold text-white">Bot Crawl Recorder</h1>
-      <p class="font-sans text-xs sm:text-sm text-zinc-400 mt-1.5">
-        Verify your private passcode &amp; Authenticator app to view search engine, AI crawler &amp; human visits.
-      </p>
 
-      <form id="unlockForm" class="mt-5 space-y-3">
+      <form id="loginForm" class="space-y-4">
         <div>
-          <label for="passcodeInput" class="block font-mono text-xs text-zinc-400 mb-1.5">Factor 1 — Private Passcode</label>
+          <label for="loginPasscodeInput" class="block font-mono text-xs text-zinc-400 mb-1.5">
+            Factor 1 — Private Passcode
+          </label>
           <input
-            id="passcodeInput"
+            id="loginPasscodeInput"
             type="password"
+            autocomplete="current-password"
+            placeholder="Enter dashboard passcode"
             required
-            placeholder="Enter passcode..."
-            class="w-full px-4 py-2.5 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron text-sm font-mono text-white outline-none"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-sm text-white placeholder-zinc-500 outline-none transition"
           />
         </div>
+
         <div id="loginTotpFieldWrapper">
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="loginTotpInput" class="block font-mono text-xs text-zinc-400">Factor 2 — 6-Digit Authenticator Code</label>
-            <span id="login2faBadge" class="font-mono text-[10px] text-zinc-500">Checking 2FA...</span>
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="loginTotpInput" class="block font-mono text-xs text-zinc-400">
+              Factor 2 — 6-Digit Authenticator Code
+            </label>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="totp-countdown-label font-mono text-[10px] text-zinc-400"></span>
+              <span id="login2faBadge" class="font-mono text-[10px] text-zinc-500">Checking 2FA...</span>
+            </div>
           </div>
           <input
             id="loginTotpInput"
             type="text"
             inputmode="numeric"
-            pattern="[0-9]{6}"
+            pattern="[0-9]*"
             maxlength="6"
             autocomplete="one-time-code"
-            placeholder="000000"
-            class="w-full px-4 py-2.5 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron text-sm font-mono tracking-[0.28em] text-center text-white outline-none"
+            placeholder="000000 (if 2FA enabled)"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-sm tracking-[0.25em] text-white placeholder-zinc-500 outline-none transition"
           />
         </div>
-        <p id="lockError" class="hidden font-mono text-xs text-rose-400">Incorrect passcode or 2FA code. Try again.</p>
+
+        <p id="loginErrorMsg" class="hidden font-mono text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+
         <button
           type="submit"
-          id="unlockSubmitBtn"
-          class="w-full py-2.5 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-sm transition cursor-pointer"
+          id="loginSubmitBtn"
+          class="w-full py-2.5 px-4 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-sm transition cursor-pointer"
         >
-          Unlock Crawl Logs
-        </button>
-        <button
-          type="button"
-          id="loginFirstTime2faBtn"
-          class="hidden w-full py-2 rounded-xl bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer"
-        >
-          First-Time Setup: Link Authenticator App
+          Unlock Telemetry Dashboard
         </button>
       </form>
-      <p class="font-mono text-[11px] text-zinc-500 mt-4">
-        Default passcode: <span class="text-zinc-300">sahio2803</span> (change <code class="text-saffronLight">PRIVATE_PASSCODE</code> in script anytime)
-      </p>
-    </div>
-  </div>
 
-  <!-- Main Private Dashboard (Hidden Until Unlocked) -->
-  <main id="dashboard" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
-    <!-- Header -->
-    <div class="bento-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-4">
-      <div class="min-w-0">
-        <div class="inline-flex items-center gap-2 text-xs font-mono text-saffronLight mb-1">
-          <span id="connDot" class="w-2 h-2 rounded-full bg-zinc-500 shrink-0"></span>
-          <span id="connStatusText" class="truncate">CONNECTING TO BOT-CRAWLER-DD58C...</span>
-        </div>
-        <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Bot Crawl Recorder</h1>
-        <p class="font-mono text-xs text-zinc-400 mt-1">100% authentic crawler &amp; visitor telemetry • Free Spark Tier</p>
+      <div class="mt-5 pt-4 border-t border-white/[0.07] flex items-center justify-between gap-2 font-mono text-[11px] text-zinc-500">
+        <span>Zero-Knowledge AES-GCM 2FA</span>
+        <a href="index.html" class="text-saffronLight hover:underline">← Portfolio Hub</a>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="inline-flex items-center gap-2 max-w-full">
-          <label for="siteSelector" class="sr-only">Select Connected Website</label>
-          <select
-            id="siteSelector"
-            aria-label="Select Connected Website"
-            class="h-9 px-3 rounded-xl bg-[#1A1A20] hover:border-saffron/45 border border-white/12 focus:border-saffron font-mono text-xs text-saffronLight outline-none cursor-pointer max-w-[230px] sm:max-w-[270px] truncate"
-          >
-            <option value="ALL">All Connected Sites (0)</option>
-          </select>
-          <span
-            id="siteConnBadge"
-            class="h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-[11px] text-amber-300 whitespace-nowrap shrink-0"
-          >
-            <span id="siteConnBadgeDot" class="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"></span>
-            <span id="siteConnBadgeText">Checking...</span>
-          </span>
+    </div>
+  </section>
+
+  <!-- =========================================================================
+       MAIN TELEMETRY DASHBOARD (UNLOCKED VIEW)
+       ========================================================================= -->
+  <main id="dashboard" class="hidden relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+
+    <!-- Top Header & Action Toolbar -->
+    <header class="bento-card rounded-3xl p-4 sm:p-5 mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-2xl bg-saffron/15 border border-saffron/30 flex items-center justify-center text-saffron shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
+              <circle cx="12" cy="12" r="2.2" fill="#FF9933" stroke="none"></circle>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="font-display text-base sm:text-lg font-extrabold text-white truncate">Bot Crawler Telemetry</h1>
+              <span id="connStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span>CONNECTING...</span>
+              </span>
+            </div>
+            <p id="activeSiteSubtitle" class="font-mono text-[11px] text-zinc-400 truncate mt-0.5">
+              bot-crawler-dd58c • All Connected Sites
+            </p>
+          </div>
         </div>
+      </div>
+
+      <!-- Compact Responsive Action Controls -->
+      <div class="flex flex-wrap items-center gap-2">
+        <label for="siteSelector" class="sr-only">Filter by connected website</label>
+        <select
+          id="siteSelector"
+          class="h-9 px-3 rounded-xl bg-surface border border-white/12 focus:border-saffron font-mono text-xs text-zinc-200 outline-none cursor-pointer max-w-full"
+        >
+          <option value="ALL">All Connected Sites</option>
+        </select>
+
         <button
           type="button"
           id="toggleAddSiteBtn"
+          aria-expanded="false"
+          aria-controls="addSitePanel"
           class="h-9 inline-flex items-center justify-center px-3.5 rounded-xl bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer whitespace-nowrap"
         >
           + Add Site
         </button>
+
+        <button
+          type="button"
+          id="toggleControlsBtn"
+          aria-expanded="false"
+          aria-controls="controlsPanel"
+          class="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-surface hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-zinc-200 transition cursor-pointer whitespace-nowrap"
+        >
+          <span aria-hidden="true">⚙</span>
+          <span>Controls</span>
+        </button>
+
         <button
           type="button"
           id="verifyConnBtn"
-          class="h-9 inline-flex items-center justify-center px-3.5 rounded-xl bg-[#1A1A20] hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-zinc-200 transition cursor-pointer whitespace-nowrap"
+          class="h-9 inline-flex items-center justify-center px-3 rounded-xl bg-surface hover:bg-emerald-500/15 border border-white/12 hover:border-emerald-500/40 font-mono text-xs text-zinc-200 hover:text-emerald-300 transition cursor-pointer whitespace-nowrap"
         >
-          Verify Connection
+          Verify Conn
         </button>
+
         <button
           type="button"
-          id="lockBtn"
-          class="h-9 inline-flex items-center justify-center px-3.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 font-mono text-xs text-zinc-400 hover:text-white transition cursor-pointer whitespace-nowrap"
+          id="copyBeaconBtn"
+          class="h-9 inline-flex items-center justify-center px-3 rounded-xl bg-surface hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-saffronLight transition cursor-pointer whitespace-nowrap"
+        >
+          Copy Beacon
+        </button>
+
+        <button
+          type="button"
+          id="lockDashboardBtn"
+          title="Lock dashboard"
+          class="h-9 inline-flex items-center justify-center px-3 rounded-xl bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/35 font-mono text-xs text-zinc-300 hover:text-rose-300 transition cursor-pointer whitespace-nowrap"
         >
           Lock
         </button>
       </div>
-    </div>
+    </header>
 
-    <!-- Add New Website Drawer (Hidden Until + Add Site Clicked) -->
-    <div id="addSitePanel" class="hidden bento-card rounded-2xl p-4 sm:p-5 border-saffron/35 mb-4">
+    <!-- Collapsible + Add Site & Domain Manager Drawer (Upgrade F) -->
+    <div id="addSitePanel" class="hidden bento-card rounded-2xl p-4 sm:p-5 border-saffron/30 mb-4">
       <div class="flex items-start justify-between gap-3 mb-3">
         <div>
-          <h2 class="font-display font-bold text-sm sm:text-base text-white">Connect a New Website</h2>
-          <p class="font-mono text-xs text-zinc-400 mt-0.5">Add a domain to track it in your dropdown and copy its ready-to-paste bot &amp; human beacon.</p>
+          <h2 class="font-display font-bold text-sm sm:text-base text-white">Connect &amp; Manage Websites</h2>
+          <p class="font-mono text-xs text-zinc-400 mt-0.5">Add any Neocities, GitHub Pages, or custom domain to track crawlers in one place.</p>
         </div>
         <button
           type="button"
           id="closeAddSiteBtn"
-          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
+          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
           aria-label="Close Add Site panel"
         >✕</button>
       </div>
 
       <form id="addSiteForm" class="flex flex-col sm:flex-row gap-2.5">
+        <label for="newSiteInput" class="sr-only">Website domain or URL</label>
         <input
           id="newSiteInput"
           type="text"
+          placeholder="e.g. sahio2803.github.io"
           required
-          placeholder="e.g. https://sahio2803.github.io or sahio2803.github.io"
-          class="flex-1 px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-xs text-white outline-none"
+          class="flex-1 px-3.5 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white placeholder-zinc-500 outline-none transition"
         />
         <button
           type="submit"
-          class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer shrink-0"
+          class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer whitespace-nowrap"
         >
-          Add Website
-        </button>
-        <button
-          type="button"
-          id="copyBeaconSnippetBtn"
-          class="px-3.5 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 font-mono text-xs text-zinc-200 transition cursor-pointer shrink-0"
-        >
-          Copy Beacon Script
+          Save &amp; Switch Site
         </button>
       </form>
+
       <p id="addSiteFeedback" class="hidden font-mono text-[11px] text-emerald-400 mt-2.5"></p>
-      <p class="font-mono text-[11px] text-zinc-500 mt-2">
-        Reminder: Also whitelist the domain in <span class="text-zinc-300">Firebase Console → Authentication → Settings → Authorized domains</span>.
+
+      <!-- Removable Saved Sites List -->
+      <div class="mt-3.5 pt-3 border-t border-white/[0.06]">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="font-mono text-[11px] text-zinc-400">Saved Domains (click × to remove custom sites):</span>
+          <span id="savedSitesCountLabel" class="font-mono text-[10px] text-zinc-500">1 site</span>
+        </div>
+        <div id="savedSitesList" class="flex flex-wrap items-center gap-2"></div>
+      </div>
+
+      <p class="font-mono text-[11px] text-zinc-500 mt-3">
+        Reminder: Also whitelist any new domain in <span class="text-zinc-300">Firebase Console → Authentication → Settings → Authorized domains</span>.
       </p>
     </div>
 
-    <!-- Health Check Feedback Banner (Read-only verification, zero fake DB writes) -->
+    <!-- Collapsible Security & Visitor Controls Drawer (Upgrade B) -->
+    <div id="controlsPanel" class="hidden bento-card rounded-2xl p-4 sm:p-5 border-saffron/30 mb-4">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h2 class="font-display font-bold text-sm sm:text-base text-white">Security &amp; Tracking Controls</h2>
+          <p class="font-mono text-xs text-zinc-400 mt-0.5">Manage global human tracking, self-visit filtering, AES-256-GCM 2FA, and human log cleanup.</p>
+        </div>
+        <button
+          type="button"
+          id="closeControlsBtn"
+          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
+          aria-label="Close Controls panel"
+        >✕</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          id="toggleHumanGlobalBtn"
+          title="Globally enable or disable recording human visitors on all connected sites"
+          class="px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-xs text-emerald-300 transition cursor-pointer"
+        >
+          Human Tracking: ON
+        </button>
+        <button
+          type="button"
+          id="open2faSetupBtn"
+          title="Link or rotate your Authenticator app (AES-256-GCM Encrypted)"
+          class="px-3.5 py-2 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer"
+        >
+          2FA App: Setup
+        </button>
+        <button
+          type="button"
+          id="openEraseHumanModalBtn"
+          title="Erase recorded human visitor entries (requires Passcode + Authenticator App 2FA if active)"
+          class="px-3.5 py-2 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 font-mono text-xs text-rose-300 transition cursor-pointer"
+        >
+          Erase Human Logs
+        </button>
+      </div>
+    </div>
+
+    <!-- Read-Only Health Check Feedback Banner -->
     <div id="healthBanner" class="hidden bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4">
       <div class="flex items-start justify-between gap-3">
         <div>
@@ -232,13 +388,25 @@
         </div>
         <button
           type="button"
-          onclick="document.getElementById('healthBanner').classList.add('hidden')"
-          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
+          id="closeHealthBannerBtn"
+          aria-label="Close health banner"
+          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
         >✕</button>
       </div>
     </div>
 
-    <!-- Stat Cards (Separates Real Bot Crawls from Human Visitors) -->
+    <!-- Time-Range Switcher Bar (Upgrade G) -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <span id="timeRangeSummary" class="font-mono text-[11px] text-zinc-400">Showing All-Time metrics</span>
+      <div class="inline-flex items-center p-1 rounded-xl bg-card border border-white/[0.08]" role="group" aria-label="Time range filter">
+        <button type="button" data-range="24H" class="range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer">24h</button>
+        <button type="button" data-range="7D" class="range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer">7d</button>
+        <button type="button" data-range="30D" class="range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer">30d</button>
+        <button type="button" data-range="ALL" class="range-pill px-2.5 py-1 rounded-lg bg-saffron text-obsidian font-mono text-[11px] font-semibold transition cursor-pointer">All</button>
+      </div>
+    </div>
+
+    <!-- 5 Stat Cards (Real Bot Crawls vs. Human Visitors) -->
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-4">
       <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
         <span class="font-mono text-[11px] text-zinc-400 tracking-wide">REAL BOT CRAWLS</span>
@@ -262,14 +430,37 @@
       </div>
     </div>
 
-    <!-- Known Crawlers Box (Defaults to Visited Only, with Toggle for All Known Bots) -->
-    <section class="bento-card rounded-3xl p-6 mb-4">
+    <!-- Compact 7-Day Activity Bar Chart (Upgrade A • Zero-Dependency) -->
+    <section class="bento-card rounded-3xl p-5 sm:p-6 mb-4" aria-label="7-Day Traffic Activity Chart">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-display text-base font-bold text-white">7-Day Activity Trend</h2>
+          <p id="chartHoverDetail" class="font-mono text-[11px] text-zinc-400 mt-0.5">Daily Bot vs. Human hits (IST) • Hover or tap a day for details</p>
+        </div>
+        <div class="flex items-center gap-3 font-mono text-[11px]">
+          <span class="inline-flex items-center gap-1.5 text-saffronLight">
+            <span class="w-2.5 h-2.5 rounded-sm bg-saffron"></span>
+            <span>Bots (<span id="chart7dBotsTotal">0</span>)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-sky-300">
+            <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
+            <span>Humans (<span id="chart7dHumansTotal">0</span>)</span>
+          </span>
+        </div>
+      </div>
+      <div id="activityChartBars" class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-36 pt-4 px-1 border-b border-white/[0.06]">
+        <!-- Populated dynamically by renderActivityChart() -->
+      </div>
+    </section>
+
+    <!-- Known Crawlers Directory (Upgrade E • Clickable 1-Tap Bot Filter) -->
+    <section class="bento-card rounded-3xl p-5 sm:p-6 mb-4">
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 class="font-display text-base sm:text-lg font-bold text-white">Known Crawlers Directory</h2>
-          <p id="knownBotsSubtitle" class="font-mono text-xs text-zinc-400 mt-0.5">Showing only bots that have crawled your site</p>
+          <p id="knownBotsSubtitle" class="font-mono text-xs text-zinc-400 mt-0.5">Showing only bots that have crawled your site • Click any bot to filter feed</p>
         </div>
-        <div class="inline-flex items-center p-1 rounded-xl bg-[#1A1A20] border border-white/10">
+        <div class="inline-flex items-center p-1 rounded-xl bg-surface border border-white/10">
           <button
             type="button"
             id="toggleVisitedOnlyBtn"
@@ -287,14 +478,14 @@
         </div>
       </div>
 
-      <div id="knownBotsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      <div id="knownBotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         <!-- Populated dynamically by renderKnownBots() -->
       </div>
     </section>
 
-    <!-- Live Feed & Filter Controls -->
-    <section class="bento-card rounded-3xl p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
+    <!-- Live Feed, Instant Search, Compact UA Toggle, Pagination & CSV Export (Upgrades C, D, G, H) -->
+    <section id="liveFeedSection" class="bento-card rounded-3xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-white/[0.08]">
         <div class="flex flex-wrap items-center gap-1.5" id="filterBar">
           <button type="button" data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold cursor-pointer">All Traffic</button>
           <button type="button" data-filter="BOTS_ONLY" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Bots Only</button>
@@ -302,49 +493,49 @@
           <button type="button" data-filter="Bingbot" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Bingbot</button>
           <button type="button" data-filter="Googlebot" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Googlebot</button>
           <button type="button" data-filter="AI" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">AI Crawlers</button>
+          <button
+            type="button"
+            id="activeCustomBotChip"
+            class="hidden px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            title="Clear selected crawler filter"
+          >
+            <span id="activeCustomBotLabel">Bot</span>
+            <span aria-hidden="true">✕</span>
+          </button>
         </div>
         <span id="lastUpdatedText" class="font-mono text-[11px] text-zinc-400 shrink-0">Waiting for logs...</span>
       </div>
 
-      <!-- Visitor Tracking & 2FA Controls Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 py-3 mb-4 border-b border-white/[0.06]">
-        <span class="font-mono text-[11px] text-zinc-400">Visitor &amp; Security Controls:</span>
-        <div class="flex flex-wrap items-center gap-2">
+      <!-- Instant Search & CSV Export Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3.5 mb-4 border-b border-white/[0.06]">
+        <div class="relative flex-1">
+          <label for="logSearchInput" class="sr-only">Search logs by bot, path, referrer, host, or user agent</label>
+          <input
+            id="logSearchInput"
+            type="text"
+            placeholder="Search bot, path, referrer, host, or User-Agent..."
+            class="w-full pl-3.5 pr-9 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white placeholder-zinc-500 outline-none transition"
+          />
           <button
             type="button"
-            id="toggleHumanGlobalBtn"
-            title="Globally enable or disable recording human visitors on all connected sites"
-            class="px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer"
-          >
-            Human Tracking: ON
-          </button>
+            id="clearSearchBtn"
+            aria-label="Clear search"
+            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
+          >✕</button>
+        </div>
+        <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+          <span id="feedMatchCount" class="font-mono text-[11px] text-zinc-400">0 entries</span>
           <button
             type="button"
-            id="toggleIgnoreSelfBtn"
-            title="Toggle whether your own visits to your site are ignored in this browser"
-            class="px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer"
+            id="exportCsvBtn"
+            class="px-3.5 py-2 rounded-xl bg-surface hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-saffronLight transition cursor-pointer whitespace-nowrap"
           >
-            Self-Visits: Ignored
-          </button>
-          <button
-            type="button"
-            id="open2faSetupBtn"
-            title="Link or re-verify your Authenticator app (Google Authenticator / Authy / Microsoft Authenticator)"
-            class="px-3 py-1 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
-          >
-            2FA App: Setup
-          </button>
-          <button
-            type="button"
-            id="openEraseHumanModalBtn"
-            title="Erase recorded human visitor entries (requires Passcode + Authenticator App 2FA)"
-            class="px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 font-mono text-[11px] text-rose-300 transition cursor-pointer"
-          >
-            Erase Human Logs
+            Export CSV ↓
           </button>
         </div>
       </div>
 
+      <!-- Logs Container -->
       <div id="logsContainer" class="space-y-2.5">
         <div class="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
           <p class="font-display font-bold text-sm text-zinc-300">No authentic crawler or human visits recorded yet</p>
@@ -353,310 +544,415 @@
           </p>
         </div>
       </div>
-    </section>
-  </main>
 
-  <!-- Authenticator App 2FA Setup / Protected Re-Setup Modal -->
-  <div id="setup2faModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bento-card w-full max-w-md rounded-3xl p-6 border-saffron/40 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 font-mono text-[10px] text-saffronLight mb-2">
-            TOTP AUTHENTICATOR SECURITY
-          </span>
-          <h2 id="setup2faModalTitle" class="font-display text-lg font-extrabold text-white">Link Authenticator App</h2>
-          <p id="setup2faModalSubtitle" class="font-mono text-xs text-zinc-400 mt-1">
-            Scan with Google Authenticator, Microsoft Authenticator, or Authy, then verify the 6-digit code.
-          </p>
-        </div>
+      <!-- Pagination / Show More Controls -->
+      <div id="logsPaginationWrap" class="hidden mt-4 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2.5">
+        <span id="logsPaginationSummary" class="font-mono text-xs text-zinc-400">Showing 50 of 0 entries</span>
         <button
           type="button"
-          id="closeSetup2faBtn"
-          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
-          aria-label="Close 2FA setup modal"
-        >✕</button>
+          id="showMoreLogsBtn"
+          class="px-4 py-2 rounded-xl bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-xs font-semibold text-saffronLight transition cursor-pointer"
+        >
+          Show More (+50)
+        </button>
+      </div>
+    </section>
+
+    <footer class="mt-8 pt-4 border-t border-white/[0.06] text-center font-mono text-[11px] text-zinc-500">
+      bot-crawler-dd58c • Sahil Gupta (@sahio2803) • Private Real-Time Crawler Telemetry
+    </footer>
+  </main>
+
+  <!-- =========================================================================
+       MODAL 1: AES-256-GCM AUTHENTICATOR 2FA SETUP / ROTATION
+       ========================================================================= -->
+  <div id="modal2faSetup" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <h2 class="font-display font-bold text-base sm:text-lg text-white">Authenticator App 2FA (AES-256-GCM)</h2>
+          <p class="font-mono text-[11px] text-zinc-400 mt-0.5">Secret is encrypted client-side before saving to Firestore.</p>
+        </div>
+        <button type="button" id="close2faModalBtn" class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1" aria-label="Close 2FA modal">✕</button>
       </div>
 
-      <!-- Step A: Required when 2FA is ALREADY linked (prevents unauthorized re-setup) -->
-      <form id="reauth2faForm" class="hidden space-y-3 mt-4">
-        <div class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30 font-mono text-xs text-amber-200 leading-relaxed">
-          2FA is already active on this dashboard. Enter your <span class="text-white font-semibold">current 6-digit Authenticator code</span> to unlock QR / key rotation.
-        </div>
+      <!-- Step 1: Re-Auth Gate (Shown only when rotating an existing 2FA key) -->
+      <form id="reauth2faForm" class="hidden space-y-3">
+        <p class="font-mono text-xs text-saffronLight bg-saffron/10 border border-saffron/30 rounded-xl p-3">
+          2FA is already active. Verify your current Passcode + Authenticator code to rotate your secret key.
+        </p>
         <div>
-          <label for="reauthPasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
-            Private Dashboard Passcode
-          </label>
+          <label for="reauthPasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">Private Passcode</label>
           <input
             id="reauthPasscodeInput"
             type="password"
             required
-            placeholder="Enter passcode..."
-            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-xs text-white outline-none"
+            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white outline-none"
           />
         </div>
         <div>
-          <label for="reauthCurrentTotpInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
-            Current 6-Digit Authenticator Code
-          </label>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="reauthCurrentTotpInput" class="block font-mono text-[11px] text-zinc-300">Current 6-Digit Authenticator Code</label>
+            <span class="totp-countdown-label font-mono text-[10px] text-zinc-400"></span>
+          </div>
           <input
             id="reauthCurrentTotpInput"
             type="text"
             inputmode="numeric"
-            pattern="[0-9]{6}"
             maxlength="6"
             required
-            autocomplete="one-time-code"
             placeholder="000000"
-            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-sm tracking-[0.28em] text-center text-white outline-none"
+            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs tracking-[0.2em] text-white outline-none"
           />
         </div>
-        <p id="reauth2faError" class="hidden font-mono text-xs text-rose-400"></p>
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button
-            type="button"
-            id="cancelReauth2faBtn"
-            class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-mono text-xs text-zinc-300 cursor-pointer"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer"
-          >
-            Verify Current 2FA
-          </button>
-        </div>
+        <p id="reauthErrorMsg" class="hidden font-mono text-xs text-rose-400"></p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs cursor-pointer">
+          Verify &amp; Generate New 2FA Key
+        </button>
       </form>
 
-      <!-- Step B: QR Code & New Secret Verification (Shown on first setup OR after Step A passes) -->
-      <div id="setup2faQrSection">
-        <div class="mt-4 flex flex-col items-center p-4 rounded-2xl bg-[#1A1A20] border border-white/10">
-          <div class="p-2.5 rounded-2xl bg-white">
-            <img
-              id="totpQrImg"
-              alt="Authenticator QR Code"
-              class="w-40 h-40 object-contain"
-            />
+      <!-- Step 2: Scan QR & Verify New Secret -->
+      <div id="setup2faStepContent" class="hidden">
+        <div class="p-4 rounded-2xl bg-white text-center mb-3">
+          <div id="setupQrCanvas" class="inline-block"></div>
+        </div>
+        <div class="p-3 rounded-xl bg-surface border border-white/10 flex items-center justify-between gap-2 mb-3">
+          <div class="min-w-0">
+            <span class="block font-mono text-[10px] text-zinc-400">Manual Setup Key (Base32)</span>
+            <code id="setupSecretDisplay" class="font-mono text-xs text-saffronLight break-all"></code>
           </div>
-          <div class="mt-3 w-full">
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <span class="font-mono text-[10px] text-zinc-400">MANUAL SETUP KEY (BASE32)</span>
-              <button
-                type="button"
-                id="regenTotpSecretBtn"
-                class="font-mono text-[10px] text-saffronLight hover:underline cursor-pointer"
-              >
-                Generate New Key
-              </button>
-            </div>
-            <div class="flex items-center gap-2">
-              <code
-                id="totpSecretDisplay"
-                class="flex-1 px-3 py-1.5 rounded-xl bg-obsidian border border-white/10 font-mono text-xs text-saffronLight tracking-wider break-all select-all"
-              ></code>
-              <button
-                type="button"
-                id="copyTotpSecretBtn"
-                class="px-3 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 font-mono text-[11px] text-zinc-200 cursor-pointer shrink-0"
-              >
-                Copy
-              </button>
-            </div>
-          </div>
+          <button type="button" id="copySetupSecretBtn" class="px-2.5 py-1.5 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight shrink-0 cursor-pointer">
+            Copy
+          </button>
         </div>
 
         <form id="verifySetup2faForm" class="space-y-3 mt-4">
           <div>
-            <label for="setupTotpCodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
-              Enter 6-Digit Code from Authenticator App to Activate
-            </label>
+            <label for="setupPasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">Confirm Passcode (Used as Encryption Key)</label>
+            <input
+              id="setupPasscodeInput"
+              type="password"
+              required
+              placeholder="Enter dashboard passcode"
+              class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white outline-none"
+            />
+          </div>
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <label for="setupTotpCodeInput" class="block font-mono text-[11px] text-zinc-300">Enter 6-Digit Code from Authenticator App</label>
+              <span class="totp-countdown-label font-mono text-[10px] text-zinc-400 shrink-0"></span>
+            </div>
             <input
               id="setupTotpCodeInput"
               type="text"
               inputmode="numeric"
-              pattern="[0-9]{6}"
               maxlength="6"
               required
-              autocomplete="one-time-code"
               placeholder="000000"
-              class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-saffron font-mono text-sm tracking-[0.28em] text-center text-white outline-none"
+              class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs tracking-[0.2em] text-white outline-none"
             />
           </div>
-          <p id="setup2faFeedback" class="hidden font-mono text-xs text-rose-400"></p>
-          <div class="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              id="cancelSetup2faBtn"
-              class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-mono text-xs text-zinc-300 cursor-pointer"
-            >
-              Close
-            </button>
-            <button
-              type="submit"
-              class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer"
-            >
-              Verify &amp; Save 2FA
-            </button>
-          </div>
+          <p id="setup2faErrorMsg" class="hidden font-mono text-xs text-rose-400"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs cursor-pointer">
+            Encrypt &amp; Activate 2FA
+          </button>
         </form>
       </div>
     </div>
   </div>
 
-  <!-- 2-Factor Authentication Modal for Erasing Human Visitor Records -->
-  <div id="eraseHumanModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bento-card w-full max-w-md rounded-3xl p-6 border-rose-500/40 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 mb-3">
+  <!-- =========================================================================
+       MODAL 2: ERASE HUMAN VISITOR LOGS (PROTECTED ACTION)
+       ========================================================================= -->
+  <div id="modalEraseHuman" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bento-card w-full max-w-md rounded-3xl p-6 border-rose-500/35 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 mb-4">
         <div>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] text-rose-300 mb-2">
-            2-FACTOR AUTHENTICATOR REQUIRED
-          </span>
-          <h2 class="font-display text-lg font-extrabold text-white">Erase Human Visitor Records</h2>
-          <p id="eraseModalSubtitle" class="font-mono text-xs text-zinc-400 mt-1">
-            Permanently deletes human visit entries while keeping all Search &amp; AI bot logs untouched.
-          </p>
+          <h2 class="font-display font-bold text-base sm:text-lg text-rose-300">Erase Human Visitor Logs</h2>
+          <p class="font-mono text-[11px] text-zinc-400 mt-0.5">Deletes only Human entries. Search &amp; AI Bot logs are strictly preserved.</p>
         </div>
-        <button
-          type="button"
-          id="closeEraseHumanModalBtn"
-          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer"
-          aria-label="Close modal"
-        >✕</button>
+        <button type="button" id="closeEraseModalBtn" class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1" aria-label="Close Erase modal">✕</button>
       </div>
 
-      <form id="eraseHumanForm" class="space-y-3 mt-4">
+      <form id="eraseHumanForm" class="space-y-3.5">
         <div>
-          <label for="erasePasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">
-            Factor 1 — Private Dashboard Passcode
-          </label>
+          <label for="erasePasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">Factor 1 — Private Passcode</label>
           <input
             id="erasePasscodeInput"
             type="password"
             required
-            placeholder="Enter your passcode..."
-            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-rose-400 font-mono text-xs text-white outline-none"
+            placeholder="Enter dashboard passcode"
+            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-rose-400 font-mono text-xs text-white outline-none"
           />
         </div>
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <label for="eraseTotpInput" class="block font-mono text-[11px] text-zinc-300">
-              Factor 2 — 6-Digit Authenticator App Code
-            </label>
-            <button
-              type="button"
-              id="switchTo2faSetupLink"
-              class="font-mono text-[10px] text-saffronLight hover:underline cursor-pointer"
-            >
-              Rotate / View Key
-            </button>
+
+        <div id="eraseTotpWrapper">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="eraseTotpInput" class="block font-mono text-[11px] text-zinc-300">Factor 2 — 6-Digit Authenticator Code</label>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="totp-countdown-label font-mono text-[10px] text-zinc-400"></span>
+              <button type="button" id="switchTo2faSetupLink" class="font-mono text-[10px] text-saffronLight hover:underline cursor-pointer">
+                Rotate / Setup
+              </button>
+            </div>
           </div>
           <input
             id="eraseTotpInput"
             type="text"
             inputmode="numeric"
-            pattern="[0-9]{6}"
             maxlength="6"
-            required
-            autocomplete="one-time-code"
-            placeholder="000000"
-            class="w-full px-3.5 py-2 rounded-xl bg-[#1A1A20] border border-white/12 focus:border-rose-400 font-mono text-sm tracking-[0.28em] text-center text-white outline-none"
+            placeholder="000000 (if 2FA active)"
+            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-rose-400 font-mono text-xs tracking-[0.2em] text-white outline-none"
           />
         </div>
-        <p id="eraseErrorText" class="hidden font-mono text-xs text-rose-400"></p>
-        <div class="flex items-center justify-end gap-2 pt-2">
-          <button
-            type="button"
-            id="cancelEraseBtn"
-            class="px-4 py-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 font-mono text-xs text-zinc-300 cursor-pointer"
-          >
+
+        <p id="eraseHumanStatus" class="hidden font-mono text-xs rounded-xl px-3 py-2"></p>
+
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button type="button" id="cancelEraseBtn" class="px-4 py-2 rounded-xl bg-surface border border-white/10 font-mono text-xs text-zinc-300 hover:text-white cursor-pointer">
             Cancel
           </button>
-          <button
-            type="submit"
-            id="confirmEraseBtn"
-            class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-obsidian font-display font-bold text-xs transition cursor-pointer"
-          >
-            Verify &amp; Erase Records
+          <button type="submit" id="confirmEraseHumanBtn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-obsidian font-display font-bold text-xs cursor-pointer">
+            Erase Human Logs
           </button>
         </div>
       </form>
     </div>
   </div>
 
+  <!-- Floating Live Crawl & Status Toast (Upgrade I) -->
+  <div
+    id="liveCrawlToast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-[92vw]"
+  >
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1A1A22] border border-saffron/45 shadow-2xl shadow-black/80 font-mono text-xs text-white">
+      <span id="liveCrawlToastDot" class="w-2 h-2 rounded-full bg-saffron animate-pulse shrink-0"></span>
+      <span id="liveCrawlToastText" class="truncate">Ready</span>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       DASHBOARD ENGINE (FIREBASE V11, CRYPTO TOTP/AES-GCM, CHARTS & LIVE FEED)
+       ========================================================================= -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-    // Change this passcode anytime before uploading to Neocities
+    // =========================================================================
+    // 1. CONFIGURATION & CONSTANTS
+    // =========================================================================
     const PRIVATE_PASSCODE = 'sahio2803';
+    const DEFAULT_SITE = 'https://sahio2803.neocities.org';
+    const STATIC_FILTERS = ['ALL', 'BOTS_ONLY', 'HUMAN', 'Bingbot', 'Googlebot', 'AI'];
 
     const MANUAL_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0",
-      authDomain: "bot-crawler-dd58c.firebaseapp.com",
-      projectId: "bot-crawler-dd58c",
-      storageBucket: "bot-crawler-dd58c.firebasestorage.app",
-      messagingSenderId: "480962214314",
-      appId: "1:480962214314:web:9d719a2f5c216627cf93d3"
+      apiKey: 'AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0',
+      authDomain: 'bot-crawler-dd58c.firebaseapp.com',
+      projectId: 'bot-crawler-dd58c',
+      storageBucket: 'bot-crawler-dd58c.firebasestorage.app',
+      messagingSenderId: '480962214314',
+      appId: '1:480962214314:web:9d719a2f5c216627cf93d3'
     };
 
-    const lockScreen = document.getElementById('lockScreen');
-    const dashboard = document.getElementById('dashboard');
-    const unlockForm = document.getElementById('unlockForm');
-    const passcodeInput = document.getElementById('passcodeInput');
-    const loginTotpInput = document.getElementById('loginTotpInput');
-    const lockError = document.getElementById('lockError');
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : MANUAL_FIREBASE_CONFIG;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sahio2803-hub';
 
-    let allLogs = [];
-    let currentFilter = 'ALL';
-    let currentSiteFilter = 'ALL';
-    let showAllKnownBots = false;
-    let humanTrackingEnabled = true;
+    const KNOWN_BOTS = [
+      { name: 'Googlebot', vendor: 'Google Search & Vertex', category: 'Search / AI' },
+      { name: 'Bingbot', vendor: 'Microsoft Bing', category: 'Search Engine' },
+      { name: 'OpenAI / GPTBot', vendor: 'OpenAI & ChatGPT', category: 'AI Search' },
+      { name: 'PerplexityBot', vendor: 'Perplexity AI', category: 'AI Search' },
+      { name: 'ClaudeBot', vendor: 'Anthropic Claude', category: 'AI Assistant' },
+      { name: 'Applebot', vendor: 'Apple Search & Siri', category: 'Search / AI' },
+      { name: 'DuckDuckBot', vendor: 'DuckDuckGo', category: 'Search Engine' },
+      { name: 'YandexBot', vendor: 'Yandex Search', category: 'Search Engine' },
+      { name: 'Bytespider', vendor: 'ByteDance / TikTok', category: 'AI Crawler' },
+      { name: 'Meta / FacebookBot', vendor: 'Meta External Agent', category: 'Social / AI' },
+      { name: 'PetalBot', vendor: 'Huawei Petal Search', category: 'Search Engine' },
+      { name: 'Headless / Stealth Bot', vendor: 'WebDriver / Masked UA', category: 'Automation' },
+      { name: 'Other Crawler', vendor: 'Archival / Audit / Social', category: 'Misc Bot' }
+    ];
+
+    const RANGE_LABELS = {
+      '24H': 'Showing Last 24 Hours metrics',
+      '7D': 'Showing Last 7 Days metrics',
+      '30D': 'Showing Last 30 Days metrics',
+      'ALL': 'Showing All-Time metrics'
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
     let db = null;
     let authInstance = null;
-    let firebaseReadyPromise = null;
-    let unlockAfter2faSetup = false;
-    let appId = typeof __app_id !== 'undefined' ? __app_id : 'sahio2803-hub';
+    let unsubscribeCrawls = null;
+    let unsubscribeSettings = null;
+    let encryptedTotpRecord = null;
+    let pendingSetupSecret = null;
+    let allLogs = [];
+    let savedSites = [DEFAULT_SITE];
+    let currentFilter = 'ALL';
+    let currentSiteFilter = 'ALL';
+    let currentTimeRange = 'ALL';
+    let currentSearchQuery = '';
+    let visibleLogLimit = 50;
+    let showAllKnownBots = false;
+    let humanTrackingEnabled = true;
+    let hasCompletedInitialSync = false;
+    const knownLogIds = new Set();
+    const recentlyArrivedIds = new Set();
+    const expandedUaIds = new Set();
+    const originalDocTitle = document.title;
+    let titleResetTimer = null;
+    let liveToastTimer = null;
+
+    // DOM References
+    const loginGate = document.getElementById('loginGate');
+    const dashboard = document.getElementById('dashboard');
+    const siteSelector = document.getElementById('siteSelector');
+    const addSitePanel = document.getElementById('addSitePanel');
+    const addSiteFeedback = document.getElementById('addSiteFeedback');
+    const toggleAddSiteBtn = document.getElementById('toggleAddSiteBtn');
+    const controlsPanel = document.getElementById('controlsPanel');
+    const toggleControlsBtn = document.getElementById('toggleControlsBtn');
+    const logSearchInput = document.getElementById('logSearchInput');
+    const clearSearchBtn = document.getElementById('clearSearchBtn');
+    const activeCustomBotChip = document.getElementById('activeCustomBotChip');
+    const activeCustomBotLabel = document.getElementById('activeCustomBotLabel');
 
     // =========================================================================
-    // RFC 6238 TOTP Authenticator App Helpers (Web Crypto HMAC-SHA1)
+    // 3. UTILITIES (ESCAPE, CLIPBOARD, TOAST, HOST NORMALIZATION)
     // =========================================================================
-    const TOTP_SECRET_STORAGE_KEY = 'sahio_totp_secret_v1';
-    const TOTP_VERIFIED_STORAGE_KEY = 'sahio_totp_verified_v1';
-    let cloudTotpSecret = '';
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
-    function generateBase32Secret(length = 20) {
-      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-      const bytes = new Uint8Array(length);
-      crypto.getRandomValues(bytes);
-      let out = '';
-      for (let i = 0; i < length; i++) {
-        out += alphabet[bytes[i] % 32];
+    function normalizeHost(raw) {
+      let s = String(raw || '').trim().toLowerCase();
+      if (!s) return '';
+      s = s.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim();
+      if (!s || !s.includes('.')) return '';
+      return `https://${s}`.slice(0, 120);
+    }
+
+    function copyToClipboard(text, successMessage) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showLiveCrawlToast(successMessage, false);
+      } catch (_) {
+        showLiveCrawlToast('Unable to copy automatically', false);
       }
-      return out;
+      document.body.removeChild(ta);
+    }
+
+    function showLiveCrawlToast(message, isHuman = false) {
+      const toast = document.getElementById('liveCrawlToast');
+      const text = document.getElementById('liveCrawlToastText');
+      const dot = document.getElementById('liveCrawlToastDot');
+      if (!toast || !text || !dot) return;
+
+      text.textContent = message;
+      dot.className = isHuman
+        ? 'w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0'
+        : 'w-2 h-2 rounded-full bg-saffron animate-pulse shrink-0';
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(liveToastTimer);
+      liveToastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 3600);
+    }
+
+    function flashTabTitle(label) {
+      document.title = `● ${label}`;
+      clearTimeout(titleResetTimer);
+      titleResetTimer = setTimeout(() => {
+        document.title = originalDocTitle;
+      }, 6500);
+    }
+
+    window.addEventListener('focus', () => {
+      if (document.title !== originalDocTitle) {
+        clearTimeout(titleResetTimer);
+        document.title = originalDocTitle;
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && document.title !== originalDocTitle) {
+        clearTimeout(titleResetTimer);
+        document.title = originalDocTitle;
+      }
+    });
+
+    // =========================================================================
+    // 4. WEB CRYPTO: RFC 6238 TOTP & AES-256-GCM ENCRYPTION
+    // =========================================================================
+    const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+
+    function generateBase32Secret(byteLen = 20) {
+      const bytes = new Uint8Array(byteLen);
+      crypto.getRandomValues(bytes);
+      let bits = 0;
+      let value = 0;
+      let output = '';
+      for (let i = 0; i < bytes.length; i++) {
+        value = (value << 8) | bytes[i];
+        bits += 8;
+        while (bits >= 5) {
+          output += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
+          bits -= 5;
+        }
+      }
+      if (bits > 0) {
+        output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
+      }
+      return output;
     }
 
     function base32ToBytes(base32) {
-      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
       const cleaned = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
       let bits = 0;
       let value = 0;
-      const output = [];
+      const out = [];
       for (let i = 0; i < cleaned.length; i++) {
-        const idx = alphabet.indexOf(cleaned[i]);
+        const idx = BASE32_ALPHABET.indexOf(cleaned[i]);
         if (idx === -1) continue;
         value = (value << 5) | idx;
         bits += 5;
         if (bits >= 8) {
-          output.push((value >>> (bits - 8)) & 255);
+          out.push((value >>> (bits - 8)) & 255);
           bits -= 8;
         }
       }
-      return new Uint8Array(output);
+      return new Uint8Array(out);
     }
 
-    async function computeTotpCode(secret, counter) {
-      const keyBytes = base32ToBytes(secret);
+    async function computeTotpCode(secretBase32, stepOffset = 0) {
+      const keyBytes = base32ToBytes(secretBase32);
+      const counter = Math.floor(Date.now() / 1000 / 30) + stepOffset;
+      const buf = new ArrayBuffer(8);
+      const view = new DataView(buf);
+      view.setUint32(0, Math.floor(counter / 0x100000000), false);
+      view.setUint32(4, counter >>> 0, false);
+
       const cryptoKey = await crypto.subtle.importKey(
         'raw',
         keyBytes,
@@ -664,811 +960,484 @@
         false,
         ['sign']
       );
-      const counterBuf = new ArrayBuffer(8);
-      const view = new DataView(counterBuf);
-      view.setUint32(0, Math.floor(counter / 0x100000000));
-      view.setUint32(4, counter >>> 0);
-      const hmac = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, counterBuf));
-      const offset = hmac[hmac.length - 1] & 0x0f;
-      const binCode =
-        ((hmac[offset] & 0x7f) << 24) |
-        ((hmac[offset + 1] & 0xff) << 16) |
-        ((hmac[offset + 2] & 0xff) << 8) |
-        (hmac[offset + 3] & 0xff);
-      return String(binCode % 1000000).padStart(6, '0');
+      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, buf));
+      const offset = sig[sig.length - 1] & 0x0f;
+      const binary =
+        ((sig[offset] & 0x7f) << 24) |
+        ((sig[offset + 1] & 0xff) << 16) |
+        ((sig[offset + 2] & 0xff) << 8) |
+        (sig[offset + 3] & 0xff);
+      return String(binary % 1000000).padStart(6, '0');
     }
 
-    async function verifyTotpToken(secret, userCode) {
-      const cleanCode = String(userCode || '').replace(/\s+/g, '');
-      if (!/^\d{6}$/.test(cleanCode) || !secret) return false;
-      const step = Math.floor(Date.now() / 1000 / 30);
-      // Allow +/- 1 30-second window for minor phone clock drift
-      for (const delta of [-1, 0, 1]) {
-        const expected = await computeTotpCode(secret, step + delta);
-        if (expected === cleanCode) return true;
+    async function verifyTotp(secretBase32, userInput) {
+      const clean = String(userInput || '').replace(/\s+/g, '');
+      if (!/^\d{6}$/.test(clean)) return false;
+      for (const offset of [-1, 0, 1]) {
+        const expected = await computeTotpCode(secretBase32, offset);
+        if (expected === clean) return true;
       }
       return false;
     }
 
-    function getActiveTotpSecret() {
-      if (cloudTotpSecret) return cloudTotpSecret;
-      let local = localStorage.getItem(TOTP_SECRET_STORAGE_KEY);
-      if (!local) {
-        local = generateBase32Secret(20);
-        localStorage.setItem(TOTP_SECRET_STORAGE_KEY, local);
-      }
-      return local;
+    function bytesToBase64(bytes) {
+      let binary = '';
+      bytes.forEach((b) => { binary += String.fromCharCode(b); });
+      return btoa(binary);
     }
 
-    function isTotpLinked() {
-      return Boolean(cloudTotpSecret) || localStorage.getItem(TOTP_VERIFIED_STORAGE_KEY) === '1';
+    function base64ToBytes(b64) {
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
     }
 
-    // Normalize any host/URL input into a canonical https://<domain> URL
-    function normalizeHost(raw) {
-      let cleaned = String(raw || '').trim().toLowerCase();
-      if (!cleaned) return '';
-      cleaned = cleaned.replace(/^[a-z]+:\/\//, '');
-      cleaned = cleaned.split('/')[0].split('?')[0].split('#')[0];
-      cleaned = cleaned.replace(/^www\./, '');
-      return cleaned ? `https://${cleaned}` : '';
+    async function deriveAesKey(passcode, saltBytes) {
+      const enc = new TextEncoder();
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        enc.encode(passcode),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
     }
 
-    // Saved custom sites (persisted in localStorage + merged with live Firestore hosts)
-    const DEFAULT_SITE = 'https://sahio2803.neocities.org';
-    const SAVED_SITES_KEY = 'sahio_bot_tracked_sites';
-    let savedSites = [];
-    try {
-      const parsed = JSON.parse(localStorage.getItem(SAVED_SITES_KEY) || '[]');
-      if (Array.isArray(parsed)) {
-        savedSites = [...new Set(parsed.map(normalizeHost).filter(Boolean))];
-      }
-    } catch (_) {}
-    if (!savedSites.includes(DEFAULT_SITE)) savedSites.unshift(DEFAULT_SITE);
-
-    function persistSavedSites() {
-      try {
-        localStorage.setItem(SAVED_SITES_KEY, JSON.stringify(savedSites));
-      } catch (_) {}
+    async function encryptTotpSecret(plainSecret, passcode) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(passcode, salt);
+      const encoded = new TextEncoder().encode(plainSecret);
+      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
+      return {
+        iv: bytesToBase64(iv),
+        salt: bytesToBase64(salt),
+        ciphertext: bytesToBase64(new Uint8Array(cipherBuf))
+      };
     }
 
-    const KNOWN_BOTS = [
-      { name: 'Googlebot', vendor: 'Google Search', category: 'Search Engine' },
-      { name: 'Bingbot', vendor: 'Microsoft Bing', category: 'Search Engine' },
-      { name: 'OpenAI / GPTBot', vendor: 'OpenAI / ChatGPT', category: 'AI Search & LLM' },
-      { name: 'PerplexityBot', vendor: 'Perplexity AI', category: 'AI Answer Engine' },
-      { name: 'ClaudeBot', vendor: 'Anthropic Claude', category: 'AI Assistant' },
-      { name: 'Applebot', vendor: 'Apple / Siri / Spotlight', category: 'Search & AI' },
-      { name: 'DuckDuckBot', vendor: 'DuckDuckGo', category: 'Search Engine' },
-      { name: 'YandexBot', vendor: 'Yandex Search', category: 'Search Engine' },
-      { name: 'Bytespider', vendor: 'ByteDance / TikTok', category: 'AI & Web Index' },
-      { name: 'Meta / FacebookBot', vendor: 'Meta AI & Link Preview', category: 'Social & AI' },
-      { name: 'PetalBot', vendor: 'Huawei Petal Search', category: 'Search Engine' },
-      { name: 'Headless / Stealth Bot', vendor: 'Masked-UA / WebDriver Crawler', category: 'Stealth Crawler' },
-      { name: 'Other Crawler', vendor: 'Verified Spider / Indexer', category: 'Web Crawler' }
-    ];
-
-    function unlockDashboard() {
-      sessionStorage.setItem('sahio_bot_unlocked', '1');
-      if (localStorage.getItem('sahio_ignore_own_visits') === null) {
-        localStorage.setItem('sahio_ignore_own_visits', '1');
-      }
-      updateIgnoreSelfButton();
-      update2faStatusButton();
-      lockScreen.classList.add('hidden');
-      dashboard.classList.remove('hidden');
-      ensureFirebaseConnected();
+    async function decryptTotpSecret(encObj, passcode) {
+      const salt = base64ToBytes(encObj.salt);
+      const iv = base64ToBytes(encObj.iv);
+      const cipherBytes = base64ToBytes(encObj.ciphertext);
+      const key = await deriveAesKey(passcode, salt);
+      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
+      return new TextDecoder().decode(plainBuf);
     }
 
-    function updateIgnoreSelfButton() {
-      const btn = document.getElementById('toggleIgnoreSelfBtn');
-      if (!btn) return;
-      const ignored = localStorage.getItem('sahio_ignore_own_visits') === '1';
-      if (ignored) {
-        btn.className = 'px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer';
-        btn.textContent = 'Self-Visits: Ignored';
-      } else {
-        btn.className = 'px-3 py-1 rounded-full bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/35 font-mono text-[11px] text-amber-300 transition cursor-pointer';
-        btn.textContent = 'Self-Visits: Recorded';
-      }
-    }
-
-    function updateHumanGlobalButton() {
-      const btn = document.getElementById('toggleHumanGlobalBtn');
-      if (!btn) return;
-      if (humanTrackingEnabled) {
-        btn.className = 'px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer';
-        btn.textContent = 'Human Tracking: ON';
-      } else {
-        btn.className = 'px-3 py-1 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 font-mono text-[11px] text-rose-300 transition cursor-pointer';
-        btn.textContent = 'Human Tracking: OFF';
-      }
-    }
-
-    function update2faStatusButton() {
-      const btn = document.getElementById('open2faSetupBtn');
-      const linked = isTotpLinked();
-      if (btn) {
-        if (linked) {
-          btn.className = 'px-3 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-[11px] text-emerald-300 transition cursor-pointer';
-          btn.textContent = '2FA App: Linked';
-        } else {
-          btn.className = 'px-3 py-1 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer';
-          btn.textContent = '2FA App: Setup';
-        }
-      }
-
-      // Sync Login Page 2FA State
-      const loginBadge = document.getElementById('login2faBadge');
-      const loginTotpWrapper = document.getElementById('loginTotpFieldWrapper');
-      const loginSetupBtn = document.getElementById('loginFirstTime2faBtn');
-      const unlockSubmitBtn = document.getElementById('unlockSubmitBtn');
-      if (loginBadge && loginTotpWrapper && loginSetupBtn && unlockSubmitBtn) {
-        if (linked) {
-          loginBadge.className = 'font-mono text-[10px] text-emerald-400';
-          loginBadge.textContent = '2FA Required';
-          loginTotpWrapper.classList.remove('hidden');
-          loginTotpInput.required = true;
-          loginSetupBtn.classList.add('hidden');
-          unlockSubmitBtn.textContent = 'Verify & Unlock Logs';
-        } else {
-          loginBadge.className = 'font-mono text-[10px] text-amber-300';
-          loginBadge.textContent = 'Not Linked Yet';
-          loginTotpWrapper.classList.add('hidden');
-          loginTotpInput.required = false;
-          loginSetupBtn.classList.remove('hidden');
-          unlockSubmitBtn.textContent = 'Setup 2FA & Unlock';
-        }
-      }
-    }
-
-    document.getElementById('toggleIgnoreSelfBtn').addEventListener('click', () => {
-      const currentlyIgnored = localStorage.getItem('sahio_ignore_own_visits') === '1';
-      localStorage.setItem('sahio_ignore_own_visits', currentlyIgnored ? '0' : '1');
-      updateIgnoreSelfButton();
-    });
-
-    document.getElementById('toggleHumanGlobalBtn').addEventListener('click', async () => {
-      if (!db || !authInstance || !authInstance.currentUser) return;
-      const nextState = !humanTrackingEnabled;
-      try {
-        const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
-        await setDoc(settingsDoc, {
-          humanTrackingEnabled: nextState,
-          updatedAt: Date.now()
-        }, { merge: true });
-        humanTrackingEnabled = nextState;
-        updateHumanGlobalButton();
-      } catch (err) {
-        const banner = document.getElementById('healthBanner');
-        const title = document.getElementById('healthTitle');
-        const detail = document.getElementById('healthDetail');
-        if (banner && title && detail) {
-          banner.className = 'bento-card rounded-2xl p-4 border-rose-500/35 bg-rose-500/10 mb-4';
-          title.className = 'font-display font-bold text-sm text-rose-400';
-          title.textContent = 'Firestore Permission Required';
-          detail.textContent = `Could not toggle Human Tracking (${err.message}). Make sure bot_settings rules are published in Firebase Console.`;
-          banner.classList.remove('hidden');
-        }
-      }
-    });
-
-    // Authenticator Setup & Protected Re-Setup Modal Handlers
-    const setup2faModal = document.getElementById('setup2faModal');
-    const reauth2faForm = document.getElementById('reauth2faForm');
-    const setup2faQrSection = document.getElementById('setup2faQrSection');
-    const setupTotpCodeInput = document.getElementById('setupTotpCodeInput');
-    const setup2faFeedback = document.getElementById('setup2faFeedback');
-    const reauth2faError = document.getElementById('reauth2faError');
-    let pendingSetupSecret = '';
-
-    function renderSetup2faQr(secret) {
-      pendingSetupSecret = secret;
-      document.getElementById('totpSecretDisplay').textContent = secret;
-      const issuer = encodeURIComponent('Sahio2803 Bot Recorder');
-      const account = encodeURIComponent('sahio2803@neocities');
-      const otpauthUri = `otpauth://totp/${issuer}:${account}?secret=${secret}&issuer=${issuer}&algorithm=SHA1&digits=6&period=30`;
-      document.getElementById('totpQrImg').src =
-        `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=6&data=${encodeURIComponent(otpauthUri)}`;
-    }
-
-    function openSetup2faModal({ autoUnlockOnComplete = false } = {}) {
-      unlockAfter2faSetup = autoUnlockOnComplete;
-      setup2faFeedback.classList.add('hidden');
-      reauth2faError.classList.add('hidden');
-      setupTotpCodeInput.value = '';
-      document.getElementById('reauthPasscodeInput').value = '';
-      document.getElementById('reauthCurrentTotpInput').value = '';
-
-      if (isTotpLinked()) {
-        // Lock QR/Secret behind current 2FA code to close re-setup loophole
-        document.getElementById('setup2faModalTitle').textContent = 'Re-Verify Current 2FA';
-        document.getElementById('setup2faModalSubtitle').textContent =
-          'Enter your current Authenticator code before viewing or rotating your 2FA secret.';
-        reauth2faForm.classList.remove('hidden');
-        setup2faQrSection.classList.add('hidden');
-        setup2faModal.classList.remove('hidden');
-        document.getElementById('reauthPasscodeInput').focus();
-      } else {
-        // First-time setup: show QR directly
-        document.getElementById('setup2faModalTitle').textContent = 'First-Time Authenticator Setup';
-        document.getElementById('setup2faModalSubtitle').textContent =
-          'Scan with Google Authenticator, Microsoft Authenticator, or Authy, then verify the 6-digit code.';
-        reauth2faForm.classList.add('hidden');
-        setup2faQrSection.classList.remove('hidden');
-        renderSetup2faQr(getActiveTotpSecret());
-        setup2faModal.classList.remove('hidden');
-        setupTotpCodeInput.focus();
-      }
-    }
-
-    function closeSetup2faModal() {
-      setup2faModal.classList.add('hidden');
-      setupTotpCodeInput.value = '';
-      document.getElementById('reauthPasscodeInput').value = '';
-      document.getElementById('reauthCurrentTotpInput').value = '';
-      setup2faFeedback.classList.add('hidden');
-      reauth2faError.classList.add('hidden');
-    }
-
-    document.getElementById('open2faSetupBtn').addEventListener('click', () => openSetup2faModal({ autoUnlockOnComplete: false }));
-    document.getElementById('closeSetup2faBtn').addEventListener('click', closeSetup2faModal);
-    document.getElementById('cancelSetup2faBtn').addEventListener('click', closeSetup2faModal);
-    document.getElementById('cancelReauth2faBtn').addEventListener('click', closeSetup2faModal);
-
-    // Step A: Verify current 2FA before allowing QR view / secret rotation
-    reauth2faForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pass = document.getElementById('reauthPasscodeInput').value.trim();
-      const currCode = document.getElementById('reauthCurrentTotpInput').value.trim();
-
-      if (pass !== PRIVATE_PASSCODE) {
-        reauth2faError.textContent = 'Incorrect private passcode.';
-        reauth2faError.classList.remove('hidden');
-        return;
-      }
-
-      const valid = await verifyTotpToken(getActiveTotpSecret(), currCode);
-      if (!valid) {
-        reauth2faError.textContent = 'Invalid or expired current 6-digit Authenticator code.';
-        reauth2faError.classList.remove('hidden');
-        return;
-      }
-
-      reauth2faError.classList.add('hidden');
-      reauth2faForm.classList.add('hidden');
-      setup2faQrSection.classList.remove('hidden');
-      document.getElementById('setup2faModalTitle').textContent = 'Rotate / View Authenticator 2FA';
-      document.getElementById('setup2faModalSubtitle').textContent =
-        'Verified! You can view your current QR or click "Generate New Key" to replace it.';
-      renderSetup2faQr(getActiveTotpSecret());
-      setupTotpCodeInput.focus();
-    });
-
-    document.getElementById('regenTotpSecretBtn').addEventListener('click', () => {
-      const freshSecret = generateBase32Secret(20);
-      renderSetup2faQr(freshSecret);
-      setup2faFeedback.className = 'font-mono text-xs text-saffronLight';
-      setup2faFeedback.textContent = 'New secret generated. Scan the updated QR code and enter the 6-digit code below to save.';
-      setup2faFeedback.classList.remove('hidden');
-    });
-
-    document.getElementById('copyTotpSecretBtn').addEventListener('click', () => {
-      const ta = document.createElement('textarea');
-      ta.value = pendingSetupSecret;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        setup2faFeedback.className = 'font-mono text-xs text-emerald-400';
-        setup2faFeedback.textContent = 'Secret key copied! Paste it into your Authenticator app.';
-        setup2faFeedback.classList.remove('hidden');
-      } catch (_) {}
-      document.body.removeChild(ta);
-    });
-
-    document.getElementById('verifySetup2faForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const valid = await verifyTotpToken(pendingSetupSecret, setupTotpCodeInput.value);
-      if (!valid) {
-        setup2faFeedback.className = 'font-mono text-xs text-rose-400';
-        setup2faFeedback.textContent = 'Invalid 6-digit code. Make sure your device time is synced and try again.';
-        setup2faFeedback.classList.remove('hidden');
-        return;
-      }
-
-      localStorage.setItem(TOTP_SECRET_STORAGE_KEY, pendingSetupSecret);
-      localStorage.setItem(TOTP_VERIFIED_STORAGE_KEY, '1');
-      cloudTotpSecret = pendingSetupSecret;
-      update2faStatusButton();
-
-      await ensureFirebaseConnected();
-      if (db && authInstance && authInstance.currentUser) {
-        try {
-          const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
-          await setDoc(settingsDoc, {
-            totpSecret: pendingSetupSecret,
-            updatedAt: Date.now()
-          }, { merge: true });
-        } catch (err) {
-          console.warn('Could not sync 2FA secret to Firestore:', err);
-        }
-      }
-
-      const shouldUnlock = unlockAfter2faSetup;
-      unlockAfter2faSetup = false;
-      closeSetup2faModal();
-      if (shouldUnlock) {
-        unlockDashboard();
-      }
-    });
-
-    // 2-Factor Erase Human Visitor Logs Modal Handlers (Authenticator TOTP)
-    const eraseHumanModal = document.getElementById('eraseHumanModal');
-    const eraseHumanForm = document.getElementById('eraseHumanForm');
-    const erasePasscodeInput = document.getElementById('erasePasscodeInput');
-    const eraseTotpInput = document.getElementById('eraseTotpInput');
-    const eraseErrorText = document.getElementById('eraseErrorText');
-
-    function closeEraseModal() {
-      eraseHumanModal.classList.add('hidden');
-      erasePasscodeInput.value = '';
-      eraseTotpInput.value = '';
-      eraseErrorText.classList.add('hidden');
-    }
-
-    document.getElementById('openEraseHumanModalBtn').addEventListener('click', () => {
-      if (!isTotpLinked()) {
-        openSetup2faModal({ autoUnlockOnComplete: false });
-        setup2faFeedback.className = 'font-mono text-xs text-saffronLight';
-        setup2faFeedback.textContent = 'Scan this QR code in your Authenticator app first to enable 2FA deletion.';
-        setup2faFeedback.classList.remove('hidden');
-        return;
-      }
-      const targetLogs = getSiteFilteredLogs().filter((l) => isHumanLog(l));
-      const scopeLabel = currentSiteFilter === 'ALL' ? 'all connected sites' : currentSiteFilter;
-      document.getElementById('eraseModalSubtitle').textContent =
-        `Will permanently erase ${targetLogs.length} human visit record(s) for ${scopeLabel}. Bot logs will NOT be touched.`;
-      eraseErrorText.classList.add('hidden');
-      eraseHumanModal.classList.remove('hidden');
-      erasePasscodeInput.focus();
-    });
-
-    document.getElementById('switchTo2faSetupLink').addEventListener('click', () => {
-      closeEraseModal();
-      openSetup2faModal({ autoUnlockOnComplete: false });
-    });
-
-    document.getElementById('closeEraseHumanModalBtn').addEventListener('click', closeEraseModal);
-    document.getElementById('cancelEraseBtn').addEventListener('click', closeEraseModal);
-
-    eraseHumanForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const pass = erasePasscodeInput.value.trim();
-      const totpCode = eraseTotpInput.value.trim();
-
-      if (pass !== PRIVATE_PASSCODE) {
-        eraseErrorText.textContent = 'Factor 1 failed: Incorrect private passcode.';
-        eraseErrorText.classList.remove('hidden');
-        return;
-      }
-      const validTotp = await verifyTotpToken(getActiveTotpSecret(), totpCode);
-      if (!validTotp) {
-        eraseErrorText.textContent = 'Factor 2 failed: Invalid or expired 6-digit Authenticator code.';
-        eraseErrorText.classList.remove('hidden');
-        return;
-      }
-
-      if (!db || !authInstance || !authInstance.currentUser) {
-        eraseErrorText.textContent = 'Not connected to Firestore yet.';
-        eraseErrorText.classList.remove('hidden');
-        return;
-      }
-
-      const confirmBtn = document.getElementById('confirmEraseBtn');
-      const prevLabel = confirmBtn.textContent;
-      confirmBtn.disabled = true;
-      confirmBtn.textContent = 'Erasing...';
-
-      try {
-        const toDelete = getSiteFilteredLogs().filter((l) => isHumanLog(l) && l.id);
-        await Promise.all(
-          toDelete.map((item) =>
-            deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bot_crawls', item.id))
-          )
-        );
-        closeEraseModal();
-        const banner = document.getElementById('healthBanner');
-        const title = document.getElementById('healthTitle');
-        const detail = document.getElementById('healthDetail');
-        banner.className = 'bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4';
-        title.className = 'font-display font-bold text-sm text-emerald-400';
-        title.textContent = 'Human Visitor Logs Erased (2FA Verified)';
-        detail.textContent = `Permanently deleted ${toDelete.length} human visitor record(s). All Search & AI bot crawl logs remain intact.`;
-        banner.classList.remove('hidden');
-      } catch (err) {
-        eraseErrorText.textContent = `Firestore delete blocked (${err.message}). Make sure the human-delete rule is published in Firebase Console.`;
-        eraseErrorText.classList.remove('hidden');
-      } finally {
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = prevLabel;
-      }
-    });
-
-    // Connect to Firebase early so Login screen knows if 2FA is already linked in Firestore
-    ensureFirebaseConnected();
-    update2faStatusButton();
-
-    if (sessionStorage.getItem('sahio_bot_unlocked') === '1') {
-      unlockDashboard();
-    }
-
-    document.getElementById('loginFirstTime2faBtn').addEventListener('click', () => {
-      if (passcodeInput.value.trim() !== PRIVATE_PASSCODE) {
-        lockError.textContent = 'Enter your Private Passcode first before linking your Authenticator app.';
-        lockError.classList.remove('hidden');
-        passcodeInput.focus();
-        return;
-      }
-      lockError.classList.add('hidden');
-      openSetup2faModal({ autoUnlockOnComplete: true });
-    });
-
-    unlockForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (passcodeInput.value.trim() !== PRIVATE_PASSCODE) {
-        lockError.textContent = 'Factor 1 failed: Incorrect private passcode.';
-        lockError.classList.remove('hidden');
-        return;
-      }
-
-      await ensureFirebaseConnected();
-
-      if (!isTotpLinked()) {
-        lockError.classList.add('hidden');
-        openSetup2faModal({ autoUnlockOnComplete: true });
-        return;
-      }
-
-      const enteredCode = loginTotpInput.value.trim();
-      const validTotp = await verifyTotpToken(getActiveTotpSecret(), enteredCode);
-      if (!validTotp) {
-        lockError.textContent = 'Factor 2 failed: Invalid or expired 6-digit Authenticator code.';
-        lockError.classList.remove('hidden');
-        loginTotpInput.focus();
-        return;
-      }
-
-      lockError.classList.add('hidden');
-      loginTotpInput.value = '';
-      unlockDashboard();
-    });
-
-    document.getElementById('lockBtn').addEventListener('click', () => {
-      sessionStorage.removeItem('sahio_bot_unlocked');
-      dashboard.classList.add('hidden');
-      lockScreen.classList.remove('hidden');
-      passcodeInput.value = '';
-      loginTotpInput.value = '';
-      update2faStatusButton();
-    });
-
-    // Website Selector Dropdown & Add Site Controls
-    const siteSelector = document.getElementById('siteSelector');
-    const addSitePanel = document.getElementById('addSitePanel');
-    const addSiteFeedback = document.getElementById('addSiteFeedback');
-
-    siteSelector.addEventListener('change', (e) => {
-      currentSiteFilter = e.target.value;
-      updateConnectionBadge();
-      renderStats();
-      renderKnownBots();
-      renderLogs();
-    });
-
-    document.getElementById('toggleAddSiteBtn').addEventListener('click', () => {
-      addSitePanel.classList.toggle('hidden');
-      if (!addSitePanel.classList.contains('hidden')) {
-        document.getElementById('newSiteInput').focus();
-      }
-    });
-
-    document.getElementById('closeAddSiteBtn').addEventListener('click', () => {
-      addSitePanel.classList.add('hidden');
-    });
-
-    document.getElementById('addSiteForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const inputEl = document.getElementById('newSiteInput');
-      const cleanHost = normalizeHost(inputEl.value);
-      if (!cleanHost) return;
-
-      if (!savedSites.includes(cleanHost)) {
-        savedSites.push(cleanHost);
-        persistSavedSites();
-      }
-      currentSiteFilter = cleanHost;
-      inputEl.value = '';
-      updateSiteDropdown();
-      updateConnectionBadge();
-      renderStats();
-      renderKnownBots();
-      renderLogs();
-
-      addSiteFeedback.textContent = `Added ${cleanHost} and switched view! Paste the beacon script into its <head> to start receiving logs.`;
-      addSiteFeedback.classList.remove('hidden');
-    });
-
-    document.getElementById('copyBeaconSnippetBtn').addEventListener('click', () => {
-      const targetInput = normalizeHost(document.getElementById('newSiteInput').value);
-      const activeTarget = targetInput || (currentSiteFilter !== 'ALL' ? currentSiteFilter : 'your website');
-      const fallbackDomain = targetInput ? targetInput.replace(/^https?:\/\//, '') : 'sahio2803.github.io';
-
-      const snippet = [
-        '<!-- Universal Multi-Site Bot & Human Beacon (Paste inside <head>) -->',
-        '<script>',
-        '  (function recordUniversalSiteVisit() {',
-        '    try {',
-        '      var ua = navigator.userAgent || "";',
-        '      var botPatterns = [',
-        "        { name: 'Bingbot', regex: /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i },",
-        "        { name: 'Googlebot', regex: /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i },",
-        "        { name: 'OpenAI / GPTBot', regex: /gptbot|oai-searchbot|chatgpt-user/i },",
-        "        { name: 'PerplexityBot', regex: /perplexitybot|perplexity-user/i },",
-        "        { name: 'ClaudeBot', regex: /claudebot|claude-web|claude-user|anthropic-ai/i },",
-        "        { name: 'Applebot', regex: /applebot|applebot-extended/i },",
-        "        { name: 'DuckDuckBot', regex: /duckduckbot|duckassistbot/i },",
-        "        { name: 'YandexBot', regex: /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i },",
-        "        { name: 'Bytespider', regex: /bytespider|tiktokspider/i },",
-        "        { name: 'Meta / FacebookBot', regex: /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i },",
-        "        { name: 'PetalBot', regex: /petalbot/i },",
-        "        { name: 'Other Crawler', regex: /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i }",
-        '      ];',
-        '      var matched = null;',
-        '      for (var i = 0; i < botPatterns.length; i++) {',
-        '        if (botPatterns[i].regex.test(ua)) { matched = botPatterns[i]; break; }',
-        '      }',
-        '      var isStealthBot = !matched && (navigator.webdriver === true || (Array.isArray(navigator.languages) && navigator.languages.length === 0));',
-        '      var isHuman = !matched && !isStealthBot;',
-        '      try { if (isHuman && localStorage.getItem("sahio_ignore_own_visits") === "1") return; } catch (_) {}',
-        '      var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);',
-        "      var visitorLabel = matched ? matched.name : (isStealthBot ? 'Headless / Stealth Bot' : (isMobile ? 'Human • Mobile' : 'Human • Desktop'));",
-        `      var rawHost = (location.hostname || '${fallbackDomain}').toLowerCase().replace(/^www\\./, '');`,
-        "      var currentSiteUrl = ('https://' + rawHost).slice(0, 120);",
-        "      var pagePath = (location.pathname || '/').slice(0, 200);",
-        "      var dedupeKey = 'visit_logged_' + visitorLabel + '_' + currentSiteUrl + '_' + pagePath;",
-        '      window.__seenBotKeys = window.__seenBotKeys || {};',
-        '      if (window.__seenBotKeys[dedupeKey]) return;',
-        '      try { if (sessionStorage.getItem(dedupeKey)) return; } catch (_) {}',
-        "      window.__seenBotKeys[dedupeKey] = 'pending';",
-        '      var apiKey = "AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0";',
-        '      var projectId = "bot-crawler-dd58c";',
-        '      var appId = "sahio2803-hub";',
-        '      fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=" + apiKey, {',
-        '        method: "POST",',
-        '        headers: { "Content-Type": "application/json" },',
-        '        body: JSON.stringify({ returnSecureToken: true }),',
-        '        keepalive: true',
-        '      })',
-        '        .then(function (r) { return r.ok ? r.json() : null; })',
-        '        .then(function (authData) {',
-        '          if (!authData || !authData.idToken) { delete window.__seenBotKeys[dedupeKey]; return null; }',
-        '          var baseDoc = "https://firestore.googleapis.com/v1/projects/" + projectId + "/databases/(default)/documents/artifacts/" + appId + "/public/data";',
-        '          var gate = isHuman',
-        '            ? fetch(baseDoc + "/bot_settings/config", { headers: { "Authorization": "Bearer " + authData.idToken }, keepalive: true })',
-        '                .then(function (cr) { return cr.ok ? cr.json() : null; })',
-        '                .then(function (cj) { return !(cj && cj.fields && cj.fields.humanTrackingEnabled && cj.fields.humanTrackingEnabled.booleanValue === false); })',
-        '                .catch(function () { return true; })',
-        '            : Promise.resolve(true);',
-        '          return gate.then(function (allowed) {',
-        '            if (!allowed) { delete window.__seenBotKeys[dedupeKey]; return null; }',
-        '            return fetch(baseDoc + "/bot_crawls", {',
-        '              method: "POST",',
-        '              headers: { "Content-Type": "application/json", "Authorization": "Bearer " + authData.idToken },',
-        '              keepalive: true,',
-        '              body: JSON.stringify({',
-        '                fields: {',
-        '                  botName: { stringValue: visitorLabel },',
-        '                  host: { stringValue: currentSiteUrl },',
-        '                  userAgent: { stringValue: ua.slice(0, 500) },',
-        '                  path: { stringValue: pagePath },',
-        '                  referrer: { stringValue: (document.referrer || "").slice(0, 300) },',
-        '                  timestamp: { integerValue: String(Date.now()) }',
-        '                }',
-        '              })',
-        '            });',
-        '          });',
-        '        })',
-        '        .then(function (res) {',
-        '          if (res && res.ok) {',
-        "            window.__seenBotKeys[dedupeKey] = '1';",
-        "            try { sessionStorage.setItem(dedupeKey, '1'); } catch (_) {}",
-        '          } else {',
-        '            delete window.__seenBotKeys[dedupeKey];',
-        '          }',
-        '        })',
-        '        .catch(function () { delete window.__seenBotKeys[dedupeKey]; });',
-        '    } catch (_) {}',
-        '  })();',
-        '<\\/script>'
-      ].join('\n');
-
-      const ta = document.createElement('textarea');
-      ta.value = snippet;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        addSiteFeedback.textContent = `Copied universal <head> beacon! Automatically detects location.hostname (works for ${activeTarget} and all your sites).`;
-        addSiteFeedback.classList.remove('hidden');
-      } catch (_) {}
-      document.body.removeChild(ta);
-    });
-
-    // Known Crawlers Toggle Buttons
-    const toggleVisitedOnlyBtn = document.getElementById('toggleVisitedOnlyBtn');
-    const toggleAllKnownBtn = document.getElementById('toggleAllKnownBtn');
-    const knownBotsSubtitle = document.getElementById('knownBotsSubtitle');
-
-    toggleVisitedOnlyBtn.addEventListener('click', () => {
-      showAllKnownBots = false;
-      toggleVisitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
-      toggleAllKnownBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
-      knownBotsSubtitle.textContent = 'Showing only bots that have crawled your site';
-      renderKnownBots();
-    });
-
-    toggleAllKnownBtn.addEventListener('click', () => {
-      showAllKnownBots = true;
-      toggleAllKnownBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
-      toggleVisitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
-      knownBotsSubtitle.textContent = 'Full directory of search engines & AI crawlers monitored by your beacon';
-      renderKnownBots();
-    });
-
-    // Filter Pills
-    document.querySelectorAll('.filter-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentFilter = btn.dataset.filter;
-        document.querySelectorAll('.filter-pill').forEach((b) => {
-          b.className = b.dataset.filter === 'HUMAN'
-            ? 'filter-pill px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-xs cursor-pointer'
-            : 'filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer';
-        });
-        btn.className = btn.dataset.filter === 'HUMAN'
-          ? 'filter-pill px-3 py-1.5 rounded-full bg-sky-400 text-obsidian font-mono text-xs font-semibold cursor-pointer'
-          : 'filter-pill px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold cursor-pointer';
-        renderLogs();
+    // Live 30-Second TOTP Countdown Indicator (Upgrade I)
+    function updateTotpCountdowns() {
+      const remaining = 30 - (Math.floor(Date.now() / 1000) % 30);
+      const urgent = remaining <= 5;
+      document.querySelectorAll('.totp-countdown-label').forEach((el) => {
+        el.textContent = `Resets in ${remaining}s`;
+        el.className = urgent
+          ? 'totp-countdown-label font-mono text-[10px] text-rose-400 font-semibold shrink-0'
+          : 'totp-countdown-label font-mono text-[10px] text-zinc-400 shrink-0';
       });
-    });
+    }
+    updateTotpCountdowns();
+    setInterval(updateTotpCountdowns, 1000);
 
-    // Read-Only Connection Verification (Never writes fake test records to Firestore)
-    document.getElementById('verifyConnBtn').addEventListener('click', () => {
-      const banner = document.getElementById('healthBanner');
-      const title = document.getElementById('healthTitle');
-      const detail = document.getElementById('healthDetail');
-      const isConnected = Boolean(db && authInstance && authInstance.currentUser);
-      const siteScope = currentSiteFilter === 'ALL' ? 'all connected sites' : currentSiteFilter;
-      const scopedCount = getSiteFilteredLogs().length;
+    // =========================================================================
+    // 5. FIREBASE INIT & AUTH (RULE 3: AUTH BEFORE QUERIES)
+    // =========================================================================
+    async function initFirebase() {
+      if (db && authInstance?.currentUser) return true;
+      try {
+        const app = initializeApp(firebaseConfig, 'bot-dashboard-v2');
+        authInstance = getAuth(app);
+        db = getFirestore(app);
 
-      if (isConnected) {
-        banner.className = 'bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4';
-        title.className = 'font-display font-bold text-sm text-emerald-400';
-        title.textContent = 'Connected to bot-crawler-dd58c (Read-Only Check)';
-        detail.textContent = `Auth UID: ${authInstance.currentUser.uid.slice(0, 12)}... • Viewing ${siteScope} (${scopedCount} authentic record(s) loaded). Zero synthetic test entries written.`;
-      } else {
-        banner.className = 'bento-card rounded-2xl p-4 border-rose-500/35 bg-rose-500/10 mb-4';
-        title.className = 'font-display font-bold text-sm text-rose-400';
-        title.textContent = 'Disconnected from Firebase';
-        detail.textContent = 'Check your internet connection or Firebase Authorized Domains for sahio2803.neocities.org.';
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(authInstance, __initial_auth_token);
+        } else {
+          await signInAnonymously(authInstance);
+        }
+        return Boolean(authInstance.currentUser);
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        setConnStatus(false, 'AUTH / INIT FAILED');
+        return false;
       }
-      banner.classList.remove('hidden');
-    });
+    }
+
+    function settingsDocRef() {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
+    }
+
+    function crawlsColRef() {
+      return collection(db, 'artifacts', appId, 'public', 'data', 'bot_crawls');
+    }
+
+    async function loadInitialSecurityState() {
+      const badge = document.getElementById('login2faBadge');
+      const ok = await initFirebase();
+      if (!ok || !authInstance.currentUser) {
+        if (badge) badge.textContent = 'Offline / Check Firebase';
+        return;
+      }
+      try {
+        const snap = await getDoc(settingsDocRef());
+        if (snap.exists()) {
+          applySettingsData(snap.data());
+        }
+        if (badge) {
+          badge.textContent = encryptedTotpRecord ? '2FA Active • Required' : 'Optional (Not Set Up)';
+          badge.className = encryptedTotpRecord
+            ? 'font-mono text-[10px] text-emerald-400 font-semibold'
+            : 'font-mono text-[10px] text-zinc-400';
+        }
+      } catch (err) {
+        console.error('Settings pre-load error:', err);
+        if (badge) badge.textContent = 'Check Firestore Rules';
+      }
+    }
+
+    function applySettingsData(data) {
+      if (!data) return;
+      if (typeof data.humanTrackingEnabled === 'boolean') {
+        humanTrackingEnabled = data.humanTrackingEnabled;
+      }
+      if (data.encryptedTotp && data.encryptedTotp.ciphertext) {
+        encryptedTotpRecord = data.encryptedTotp;
+      }
+      if (Array.isArray(data.savedSites) && data.savedSites.length) {
+        const normalized = data.savedSites.map(normalizeHost).filter(Boolean);
+        savedSites = Array.from(new Set([DEFAULT_SITE, ...normalized]));
+      }
+      updateControlButtonsUi();
+      updateSiteDropdown();
+    }
+
+    async function persistSavedSitesToFirestore() {
+      if (!db || !authInstance?.currentUser) return;
+      try {
+        await setDoc(settingsDocRef(), { savedSites }, { merge: true });
+      } catch (err) {
+        console.error('Failed to save sites list:', err);
+      }
+    }
 
     function setConnStatus(ok, text) {
-      const dot = document.getElementById('connDot');
-      const label = document.getElementById('connStatusText');
-      dot.className = ok ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse' : 'w-2 h-2 rounded-full bg-rose-400';
-      label.textContent = text;
+      const badge = document.getElementById('connStatusBadge');
+      if (!badge) return;
+      badge.className = ok
+        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-300'
+        : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] text-rose-300';
+      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}"></span><span>${escapeHtml(text)}</span>`;
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    function updateControlButtonsUi() {
+      const humanBtn = document.getElementById('toggleHumanGlobalBtn');
+      const twoFaBtn = document.getElementById('open2faSetupBtn');
+      if (humanBtn) {
+        humanBtn.textContent = humanTrackingEnabled ? 'Human Tracking: ON' : 'Human Tracking: OFF';
+        humanBtn.className = humanTrackingEnabled
+          ? 'px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-xs text-emerald-300 transition cursor-pointer'
+          : 'px-3.5 py-2 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-white/15 font-mono text-xs text-zinc-400 transition cursor-pointer';
+      }
+      if (twoFaBtn) {
+        twoFaBtn.textContent = encryptedTotpRecord ? '2FA App: Active (Rotate)' : '2FA App: Setup';
+        twoFaBtn.className = encryptedTotpRecord
+          ? 'px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-xs text-emerald-300 transition cursor-pointer'
+          : 'px-3.5 py-2 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer';
+      }
     }
 
+    // =========================================================================
+    // 6. LOGIN HANDLER & REALTIME SUBSCRIPTIONS
+    // =========================================================================
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('loginErrorMsg');
+      const btn = document.getElementById('loginSubmitBtn');
+      const passcode = document.getElementById('loginPasscodeInput').value.trim();
+      const totpInput = document.getElementById('loginTotpInput').value.trim();
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      try {
+        if (passcode !== PRIVATE_PASSCODE) {
+          throw new Error('Incorrect private passcode.');
+        }
+
+        const authed = await initFirebase();
+        if (!authed || !authInstance.currentUser) {
+          throw new Error('Unable to connect to Firebase Auth.');
+        }
+
+        // Refresh settings to ensure latest encryptedTotp status
+        const snap = await getDoc(settingsDocRef());
+        if (snap.exists()) {
+          applySettingsData(snap.data());
+        }
+
+        if (encryptedTotpRecord) {
+          if (!/^\d{6}$/.test(totpInput)) {
+            throw new Error('Enter your 6-digit Authenticator app code.');
+          }
+          let secret;
+          try {
+            secret = await decryptTotpSecret(encryptedTotpRecord, passcode);
+          } catch (_) {
+            throw new Error('Failed to decrypt 2FA vault with this passcode.');
+          }
+          const valid = await verifyTotp(secret, totpInput);
+          if (!valid) {
+            throw new Error('Invalid or expired 6-digit Authenticator code.');
+          }
+        }
+
+        // Unlock Dashboard
+        loginGate.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        document.getElementById('loginPasscodeInput').value = '';
+        document.getElementById('loginTotpInput').value = '';
+        startLiveListeners();
+      } catch (err) {
+        errEl.textContent = err.message || 'Authentication failed.';
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Unlock Telemetry Dashboard';
+      }
+    });
+
+    document.getElementById('lockDashboardBtn').addEventListener('click', () => {
+      if (unsubscribeCrawls) { unsubscribeCrawls(); unsubscribeCrawls = null; }
+      if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
+      dashboard.classList.add('hidden');
+      loginGate.classList.remove('hidden');
+      loadInitialSecurityState();
+    });
+
+    function startLiveListeners() {
+      if (!db || !authInstance?.currentUser) return;
+      if (unsubscribeCrawls) unsubscribeCrawls();
+      if (unsubscribeSettings) unsubscribeSettings();
+
+      setConnStatus(true, 'LIVE SYNC');
+
+      // 1. Settings listener
+      unsubscribeSettings = onSnapshot(
+        settingsDocRef(),
+        (snap) => {
+          if (snap.exists()) {
+            applySettingsData(snap.data());
+          }
+        },
+        (err) => {
+          console.error('Settings snapshot error:', err);
+        }
+      );
+
+      // 2. Crawl logs listener (Rule 2: No orderBy/where/limit in Firestore query)
+      unsubscribeCrawls = onSnapshot(
+        crawlsColRef(),
+        (snapshot) => {
+          const incomingDocs = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
+
+          if (hasCompletedInitialSync) {
+            const newlyArrived = incomingDocs.filter((d) => d.id && !knownLogIds.has(d.id));
+            if (newlyArrived.length) {
+              newlyArrived.forEach((d) => recentlyArrivedIds.add(d.id));
+              setTimeout(() => {
+                newlyArrived.forEach((d) => recentlyArrivedIds.delete(d.id));
+              }, 3500);
+
+              const latest = newlyArrived[0];
+              const isHuman = isHumanLog(latest);
+              const label = latest.botName || 'Visitor';
+              const path = latest.path || '/';
+              showLiveCrawlToast(
+                newlyArrived.length === 1
+                  ? `Live: ${label} visited ${path}`
+                  : `Live: ${newlyArrived.length} new visits (latest: ${label})`,
+                isHuman
+              );
+              if (document.hidden || !document.hasFocus()) {
+                flashTabTitle(`New ${label} hit!`);
+              }
+            }
+          }
+
+          incomingDocs.forEach((d) => { if (d.id) knownLogIds.add(d.id); });
+          hasCompletedInitialSync = true;
+          allLogs = incomingDocs;
+
+          updateSiteDropdown();
+          refreshAllViews();
+          document.getElementById('lastUpdatedText').textContent =
+            `Synced ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
+        },
+        (err) => {
+          console.error('Crawls snapshot error:', err);
+          setConnStatus(false, 'FIRESTORE READ BLOCKED');
+        }
+      );
+    }
+
+    // =========================================================================
+    // 7. DATA SCOPING, RELATIVE TIME & REFERRER PARSING
+    // =========================================================================
     function isHumanLog(log) {
       return /^Human/i.test(String(log.botName || ''));
     }
 
     function getSiteFilteredLogs() {
       if (currentSiteFilter === 'ALL') return allLogs;
-      return allLogs.filter((l) => (l.host || DEFAULT_SITE) === currentSiteFilter);
+      return allLogs.filter((l) => (normalizeHost(l.host) || DEFAULT_SITE) === currentSiteFilter);
     }
 
-    function updateConnectionBadge() {
-      const badge = document.getElementById('siteConnBadge');
-      const dot = document.getElementById('siteConnBadgeDot');
-      const text = document.getElementById('siteConnBadgeText');
-      if (!badge || !dot || !text) return;
+    function getTimeRangeCutoff() {
+      const now = Date.now();
+      if (currentTimeRange === '24H') return now - 24 * 60 * 60 * 1000;
+      if (currentTimeRange === '7D') return now - 7 * 24 * 60 * 60 * 1000;
+      if (currentTimeRange === '30D') return now - 30 * 24 * 60 * 60 * 1000;
+      return 0;
+    }
 
-      const isFirebaseOnline = Boolean(db && authInstance && authInstance.currentUser);
-      if (!isFirebaseOnline) {
-        badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 font-mono text-[11px] text-rose-300 whitespace-nowrap shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0';
-        text.textContent = 'Not Connected';
-        return;
-      }
+    function getScopedLogs() {
+      const siteLogs = getSiteFilteredLogs();
+      const cutoff = getTimeRangeCutoff();
+      if (!cutoff) return siteLogs;
+      return siteLogs.filter((l) => (Number(l.timestamp) || 0) >= cutoff);
+    }
 
-      if (currentSiteFilter === 'ALL') {
-        const activeHosts = new Set(allLogs.map((l) => l.host || DEFAULT_SITE));
-        const connectedCount = savedSites.filter((s) => activeHosts.has(s)).length;
-        if (connectedCount > 0) {
-          badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] text-emerald-300 whitespace-nowrap shrink-0';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
-          text.textContent = `${connectedCount}/${savedSites.length} Connected`;
+    function getFilteredFeedLogs() {
+      const scopedLogs = getScopedLogs();
+      return scopedLogs.filter((item) => {
+        const human = isHumanLog(item);
+        let matchesFilter = true;
+        if (currentFilter === 'ALL') matchesFilter = true;
+        else if (currentFilter === 'BOTS_ONLY') matchesFilter = !human;
+        else if (currentFilter === 'HUMAN') matchesFilter = human;
+        else if (currentFilter === 'AI') {
+          matchesFilter = ['OpenAI / GPTBot', 'PerplexityBot', 'ClaudeBot', 'Bytespider'].includes(item.botName);
         } else {
-          badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 font-mono text-[11px] text-amber-300 whitespace-nowrap shrink-0';
-          dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0';
-          text.textContent = 'Awaiting Beacon';
+          matchesFilter = item.botName === currentFilter;
         }
-        return;
-      }
+        if (!matchesFilter) return false;
 
-      const siteHits = allLogs.filter((l) => (l.host || DEFAULT_SITE) === currentSiteFilter).length;
-      if (siteHits > 0) {
-        badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] text-emerald-300 whitespace-nowrap shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0';
-        text.textContent = 'Connected';
-      } else {
-        badge.className = 'h-9 inline-flex items-center gap-1.5 px-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 font-mono text-[11px] text-rose-300 whitespace-nowrap shrink-0';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-400 shrink-0';
-        text.textContent = 'Not Connected';
+        if (!currentSearchQuery) return true;
+        const haystack = [
+          item.botName,
+          item.host,
+          item.path,
+          item.referrer,
+          item.userAgent
+        ].join(' ').toLowerCase();
+        return haystack.includes(currentSearchQuery);
+      });
+    }
+
+    function formatRelativeTime(ts) {
+      const time = Number(ts);
+      if (!time) return '';
+      const diffSec = Math.max(0, Math.floor((Date.now() - time) / 1000));
+      if (diffSec < 45) return 'Just now';
+      const diffMin = Math.floor(diffSec / 60);
+      if (diffMin < 60) return `${diffMin}m ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr}h ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 30) return `${diffDay}d ago`;
+      const diffMo = Math.floor(diffDay / 30);
+      return `${diffMo}mo ago`;
+    }
+
+    function parseReferrerDisplay(ref, siteHost) {
+      const raw = String(ref || '').trim();
+      if (!raw) return { label: 'Direct', full: 'Direct visit (no referrer)', isDirect: true };
+      try {
+        const parsed = new URL(raw);
+        const host = parsed.hostname.replace(/^www\./, '');
+        const cleanSite = String(siteHost || '').replace(/^https?:\/\//, '').replace(/^www\./, '');
+        if (cleanSite && host === cleanSite) {
+          return { label: 'Internal', full: raw, isDirect: true };
+        }
+        return { label: `From: ${host}`, full: raw, isDirect: false };
+      } catch (_) {
+        return { label: `From: ${raw.slice(0, 28)}`, full: raw, isDirect: false };
       }
     }
 
+    function getIstDayKey(ts) {
+      try {
+        return new Intl.DateTimeFormat('en-CA', {
+          timeZone: 'Asia/Kolkata',
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+        }).format(new Date(ts));
+      } catch (_) {
+        return new Date(ts).toISOString().slice(0, 10);
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDERERS (SITES, STATS, 7-DAY CHART, KNOWN BOTS, COMPACT LOG FEED)
+    // =========================================================================
     function updateSiteDropdown() {
-      const discovered = allLogs.map((l) => l.host).filter(Boolean);
-      let addedNew = false;
-      discovered.forEach((h) => {
-        if (!savedSites.includes(h)) {
-          savedSites.push(h);
-          addedNew = true;
-        }
-      });
-      if (addedNew) persistSavedSites();
-
-      const countsByHost = {};
-      allLogs.forEach((l) => {
-        const h = l.host || DEFAULT_SITE;
-        countsByHost[h] = (countsByHost[h] || 0) + 1;
-      });
-
+      const discovered = allLogs.map((l) => normalizeHost(l.host)).filter(Boolean);
+      const merged = Array.from(new Set([DEFAULT_SITE, ...savedSites, ...discovered]));
       const optionsHtml = [
-        `<option value="ALL">All Connected Sites (${savedSites.length}) — ${allLogs.length} hits</option>`,
-        ...savedSites.map((site) => {
-          const cnt = countsByHost[site] || 0;
-          return `<option value="${escapeHtml(site)}">${escapeHtml(site)} (${cnt})</option>`;
-        })
+        `<option value="ALL">All Connected Sites (${merged.length})</option>`,
+        ...merged.map((site) => `<option value="${escapeHtml(site)}">${escapeHtml(site.replace(/^https?:\/\//, ''))}</option>`)
       ].join('');
-
       siteSelector.innerHTML = optionsHtml;
-      if (currentSiteFilter !== 'ALL' && !savedSites.includes(currentSiteFilter)) {
+      if (currentSiteFilter !== 'ALL' && !merged.includes(currentSiteFilter)) {
         currentSiteFilter = 'ALL';
       }
       siteSelector.value = currentSiteFilter;
-      updateConnectionBadge();
+
+      const subtitle = document.getElementById('activeSiteSubtitle');
+      if (subtitle) {
+        subtitle.textContent = currentSiteFilter === 'ALL'
+          ? `bot-crawler-dd58c • All Connected Sites (${merged.length})`
+          : `bot-crawler-dd58c • ${currentSiteFilter.replace(/^https?:\/\//, '')}`;
+      }
+      renderSavedSitesList();
+    }
+
+    function renderSavedSitesList() {
+      const listEl = document.getElementById('savedSitesList');
+      const countEl = document.getElementById('savedSitesCountLabel');
+      if (!listEl) return;
+      if (countEl) {
+        countEl.textContent = `${savedSites.length} site${savedSites.length === 1 ? '' : 's'}`;
+      }
+      listEl.innerHTML = savedSites.map((site) => {
+        const isPrimary = site === DEFAULT_SITE;
+        const shortName = site.replace(/^https?:\/\//, '');
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border ${isPrimary ? 'border-saffron/35 text-saffronLight' : 'border-white/12 text-zinc-300'} font-mono text-[11px]">
+            <span>${escapeHtml(shortName)}</span>
+            ${
+              isPrimary
+                ? '<span class="px-1.5 py-0.5 rounded-full bg-saffron/15 text-[9px] text-saffronLight">PRIMARY</span>'
+                : `<button type="button" data-remove-site="${escapeHtml(site)}" aria-label="Remove ${escapeHtml(shortName)}" class="text-zinc-400 hover:text-rose-400 transition cursor-pointer font-bold px-0.5">×</button>`
+            }
+          </span>
+        `;
+      }).join('');
     }
 
     function renderStats() {
-      const scopedLogs = getSiteFilteredLogs();
+      const scopedLogs = getScopedLogs();
       const botLogs = scopedLogs.filter((l) => !isHumanLog(l));
       const humanLogs = scopedLogs.filter((l) => isHumanLog(l));
 
@@ -1481,20 +1450,102 @@
       document.getElementById('statHuman').textContent = humanLogs.length;
     }
 
+    function renderActivityChart() {
+      const container = document.getElementById('activityChartBars');
+      const botsTotalEl = document.getElementById('chart7dBotsTotal');
+      const humansTotalEl = document.getElementById('chart7dHumansTotal');
+      const detailEl = document.getElementById('chartHoverDetail');
+      if (!container) return;
+
+      const siteLogs = getSiteFilteredLogs();
+      const days = [];
+      const dayMap = {};
+      const now = Date.now();
+
+      for (let i = 6; i >= 0; i--) {
+        const ts = now - i * 24 * 60 * 60 * 1000;
+        const key = getIstDayKey(ts);
+        const shortLabel = new Intl.DateTimeFormat('en-IN', {
+          timeZone: 'Asia/Kolkata',
+          day: '2-digit',
+          month: 'short'
+        }).format(new Date(ts));
+        const dayObj = { key, label: shortLabel, bots: 0, humans: 0 };
+        days.push(dayObj);
+        dayMap[key] = dayObj;
+      }
+
+      siteLogs.forEach((l) => {
+        if (!l.timestamp) return;
+        const key = getIstDayKey(Number(l.timestamp));
+        if (!dayMap[key]) return;
+        if (isHumanLog(l)) dayMap[key].humans += 1;
+        else dayMap[key].bots += 1;
+      });
+
+      const sumBots = days.reduce((acc, d) => acc + d.bots, 0);
+      const sumHumans = days.reduce((acc, d) => acc + d.humans, 0);
+      if (botsTotalEl) botsTotalEl.textContent = sumBots;
+      if (humansTotalEl) humansTotalEl.textContent = sumHumans;
+
+      const maxVal = Math.max(1, ...days.map((d) => Math.max(d.bots, d.humans)));
+
+      container.innerHTML = days.map((d) => {
+        const botH = d.bots > 0 ? Math.max(8, Math.round((d.bots / maxVal) * 86)) : 3;
+        const humH = d.humans > 0 ? Math.max(8, Math.round((d.humans / maxVal) * 86)) : 3;
+        const total = d.bots + d.humans;
+        return `
+          <button
+            type="button"
+            data-chart-day="${escapeHtml(d.label)}"
+            data-chart-bots="${d.bots}"
+            data-chart-humans="${d.humans}"
+            title="${escapeHtml(d.label)}: ${d.bots} bot(s), ${d.humans} human(s)"
+            class="group flex flex-col items-center justify-end gap-1.5 h-full cursor-pointer focus:outline-none"
+          >
+            <span class="font-mono text-[10px] ${total > 0 ? 'text-zinc-300' : 'text-zinc-600'} group-hover:text-white transition">${total}</span>
+            <div class="w-full flex items-end justify-center gap-1 h-[86px]">
+              <span
+                style="height: ${botH}px;"
+                class="w-2.5 sm:w-3.5 rounded-t-md ${d.bots > 0 ? 'bg-saffron group-hover:bg-saffronLight' : 'bg-white/[0.06]'} transition-all duration-300"
+              ></span>
+              <span
+                style="height: ${humH}px;"
+                class="w-2.5 sm:w-3.5 rounded-t-md ${d.humans > 0 ? 'bg-sky-400 group-hover:bg-sky-300' : 'bg-white/[0.06]'} transition-all duration-300"
+              ></span>
+            </div>
+            <span class="font-mono text-[10px] text-zinc-400 group-hover:text-saffronLight transition truncate max-w-full pb-1">${escapeHtml(d.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.onmouseover = (e) => {
+        const btn = e.target.closest('[data-chart-day]');
+        if (!btn || !detailEl) return;
+        detailEl.textContent = `${btn.dataset.chartDay} (IST) — ${btn.dataset.chartBots} Bot crawl(s) • ${btn.dataset.chartHumans} Human visit(s)`;
+      };
+      container.onclick = (e) => {
+        const btn = e.target.closest('[data-chart-day]');
+        if (!btn || !detailEl) return;
+        detailEl.textContent = `${btn.dataset.chartDay} (IST) — ${btn.dataset.chartBots} Bot crawl(s) • ${btn.dataset.chartHumans} Human visit(s)`;
+      };
+      container.onmouseleave = () => {
+        if (detailEl) detailEl.textContent = 'Daily Bot vs. Human hits (IST) • Hover or tap a day for details';
+      };
+    }
+
     function renderKnownBots() {
       const grid = document.getElementById('knownBotsGrid');
-      const scopedLogs = getSiteFilteredLogs();
+      const scopedLogs = getScopedLogs();
       const botStats = {};
 
       scopedLogs.forEach((l) => {
         if (isHumanLog(l)) return;
         const key = l.botName || 'Other Crawler';
-        if (!botStats[key]) {
-          botStats[key] = { count: 0, lastSeen: 0 };
-        }
+        if (!botStats[key]) botStats[key] = { count: 0, lastSeen: 0 };
         botStats[key].count += 1;
-        if ((l.timestamp || 0) > botStats[key].lastSeen) {
-          botStats[key].lastSeen = l.timestamp || 0;
+        if ((Number(l.timestamp) || 0) > botStats[key].lastSeen) {
+          botStats[key].lastSeen = Number(l.timestamp) || 0;
         }
       });
 
@@ -1506,9 +1557,9 @@
       if (!listToRender.length) {
         grid.innerHTML = `
           <div class="col-span-full p-6 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-            <p class="font-display font-bold text-sm text-zinc-300">No search or AI bots have crawled this site yet</p>
+            <p class="font-display font-bold text-sm text-zinc-300">No search or AI bots recorded in this window</p>
             <p class="font-mono text-xs text-zinc-400 mt-1">
-              Click <span class="text-saffronLight">All Known Bots (13)</span> above to preview all monitored crawlers.
+              Click <span class="text-saffronLight">All Known Bots (13)</span> above or widen the time range.
             </p>
           </div>
         `;
@@ -1518,69 +1569,84 @@
       grid.innerHTML = listToRender.map((bot) => {
         const info = botStats[bot.name] || { count: 0, lastSeen: 0 };
         const hasVisited = info.count > 0;
+        const isSelected = currentFilter === bot.name;
         const lastTime = hasVisited
-          ? new Date(info.lastSeen).toLocaleString('en-IN', {
+          ? `${formatRelativeTime(info.lastSeen)} • ${new Date(info.lastSeen).toLocaleString('en-IN', {
               timeZone: 'Asia/Kolkata',
               day: '2-digit',
               month: 'short',
               hour: '2-digit',
               minute: '2-digit',
               hour12: true
-            })
+            })}`
           : 'Not visited yet';
 
+        const cardStyle = isSelected
+          ? 'bg-saffron/10 border-saffron ring-1 ring-saffron/40'
+          : hasVisited
+            ? 'bg-white/[0.04] border-saffron/30 hover:border-saffron/60 hover:bg-white/[0.06]'
+            : 'bg-white/[0.02] border-white/[0.06] hover:border-white/20';
+
         return `
-          <div class="p-3.5 rounded-2xl ${hasVisited ? 'bg-white/[0.04] border-saffron/30' : 'bg-white/[0.02] border-white/[0.06]'} border flex flex-col justify-between gap-2">
-            <div class="flex items-start justify-between gap-2">
+          <button
+            type="button"
+            data-bot-card="${escapeHtml(bot.name)}"
+            aria-pressed="${isSelected ? 'true' : 'false'}"
+            class="text-left p-3.5 rounded-2xl ${cardStyle} border flex flex-col justify-between gap-2 transition cursor-pointer w-full"
+          >
+            <div class="flex items-start justify-between gap-2 w-full">
               <div class="min-w-0">
                 <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(bot.name)}</div>
                 <div class="font-mono text-[11px] text-zinc-400 truncate">${escapeHtml(bot.vendor)}</div>
               </div>
               <span class="px-2 py-0.5 rounded-full font-mono text-[11px] shrink-0 ${
-                hasVisited
-                  ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
-                  : 'bg-white/[0.04] border border-white/[0.08] text-zinc-500'
+                isSelected
+                  ? 'bg-saffron text-obsidian font-semibold'
+                  : hasVisited
+                    ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
+                    : 'bg-white/[0.04] border border-white/[0.08] text-zinc-500'
               }">
                 ${hasVisited ? `${info.count} hit${info.count === 1 ? '' : 's'}` : '0 hits'}
               </span>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-white/[0.05] font-mono text-[10px]">
-              <span class="text-saffronLight">${escapeHtml(bot.category)}</span>
-              <span class="text-zinc-400">${escapeHtml(lastTime)}</span>
+            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.05] font-mono text-[10px] w-full">
+              <span class="text-saffronLight shrink-0">${escapeHtml(bot.category)}</span>
+              <span class="text-zinc-400 truncate">${escapeHtml(lastTime)}</span>
             </div>
-          </div>
+          </button>
         `;
       }).join('');
     }
 
     function renderLogs() {
       const container = document.getElementById('logsContainer');
-      const scopedLogs = getSiteFilteredLogs();
+      const matchCountEl = document.getElementById('feedMatchCount');
+      const paginationWrap = document.getElementById('logsPaginationWrap');
+      const paginationSummary = document.getElementById('logsPaginationSummary');
+      const showMoreBtn = document.getElementById('showMoreLogsBtn');
 
-      const filtered = scopedLogs.filter((item) => {
-        const human = isHumanLog(item);
-        if (currentFilter === 'ALL') return true;
-        if (currentFilter === 'BOTS_ONLY') return !human;
-        if (currentFilter === 'HUMAN') return human;
-        if (currentFilter === 'AI') {
-          return ['OpenAI / GPTBot', 'PerplexityBot', 'ClaudeBot', 'Bytespider'].includes(item.botName);
-        }
-        return item.botName === currentFilter;
-      });
+      const filtered = getFilteredFeedLogs();
+      if (matchCountEl) {
+        matchCountEl.textContent = `${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'}`;
+      }
 
       if (!filtered.length) {
         container.innerHTML = `
           <div class="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-            <p class="font-display font-bold text-sm text-zinc-300">No entries match this filter yet</p>
-            <p class="font-mono text-xs text-zinc-400 mt-1">Only authentic crawler &amp; human visits are displayed here.</p>
+            <p class="font-display font-bold text-sm text-zinc-300">No entries match your active filters</p>
+            <p class="font-mono text-xs text-zinc-400 mt-1">Try clearing the search query or switching the time range.</p>
           </div>
         `;
+        if (paginationWrap) paginationWrap.classList.add('hidden');
         return;
       }
 
-      container.innerHTML = filtered.slice(0, 100).map((log) => {
+      const visibleSlice = filtered.slice(0, visibleLogLimit);
+
+      container.innerHTML = visibleSlice.map((log, idx) => {
+        const logKey = log.id || `row-${idx}`;
         const dt = log.timestamp
-          ? new Date(log.timestamp).toLocaleString('en-IN', {
+          ? new Date(Number(log.timestamp)).toLocaleString('en-IN', {
               timeZone: 'Asia/Kolkata',
               day: '2-digit',
               month: 'short',
@@ -1591,7 +1657,13 @@
             })
           : 'Unknown time';
 
+        const rel = formatRelativeTime(log.timestamp);
+        const refInfo = parseReferrerDisplay(log.referrer, log.host);
         const human = isHumanLog(log);
+        const isFresh = log.id && recentlyArrivedIds.has(log.id);
+        const isUaExpanded = expandedUaIds.has(logKey);
+        const uaText = log.userAgent || 'No User-Agent reported';
+
         const badgeClass = human
           ? 'bg-sky-500/15 border-sky-500/35 text-sky-300'
           : log.botName === 'Bingbot'
@@ -1601,102 +1673,631 @@
               : 'bg-white/[0.05] border-white/15 text-zinc-200';
 
         const siteBadge = log.host
-          ? `<span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] text-zinc-300">${escapeHtml(log.host.replace(/^https?:\/\//, ''))}</span>`
+          ? `<span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] text-zinc-300">${escapeHtml(String(log.host).replace(/^https?:\/\//, ''))}</span>`
           : '';
 
+        const refBadge = `<span title="${escapeHtml(refInfo.full)}" class="px-2 py-0.5 rounded-md ${
+          refInfo.isDirect
+            ? 'bg-white/[0.03] border border-white/[0.06] text-zinc-500'
+            : 'bg-saffron/10 border border-saffron/25 text-saffronLight'
+        } font-mono text-[10px] max-w-[190px] truncate">${escapeHtml(refInfo.label)}</span>`;
+
         return `
-          <article class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/30 transition">
+          <article class="p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/30 transition ${isFresh ? 'anim-new-row' : ''}">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                 <span class="px-2.5 py-0.5 rounded-full border text-xs font-mono font-semibold ${badgeClass}">
                   ${escapeHtml(log.botName || 'Unknown')}
                 </span>
                 ${siteBadge}
-                <span class="font-mono text-xs text-zinc-400">${escapeHtml(log.path || '/')}</span>
+                ${refBadge}
+                <span class="font-mono text-xs text-zinc-400 truncate max-w-[200px]">${escapeHtml(log.path || '/')}</span>
               </div>
-              <span class="font-mono text-[11px] text-zinc-400">${escapeHtml(dt)} IST</span>
+              <div class="flex items-center gap-2 font-mono text-[11px] shrink-0">
+                ${rel ? `<span class="px-2 py-0.5 rounded-full bg-white/[0.05] text-zinc-200 text-[10px]">${escapeHtml(rel)}</span>` : ''}
+                <span class="text-zinc-400">${escapeHtml(dt)} IST</span>
+              </div>
             </div>
-            <p class="font-mono text-[11px] text-zinc-400 mt-2 break-all leading-relaxed">
-              ${escapeHtml(log.userAgent || 'No User-Agent reported')}
-            </p>
+
+            <!-- Compact Single-Line User-Agent with Expand / Copy UA Actions (Upgrade C) -->
+            <div class="mt-2.5 flex items-start justify-between gap-2.5">
+              <p class="font-mono text-[11px] text-zinc-400 leading-relaxed min-w-0 flex-1 ${isUaExpanded ? 'break-all' : 'truncate'}">
+                ${escapeHtml(uaText)}
+              </p>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  data-toggle-ua="${escapeHtml(logKey)}"
+                  class="px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[10px] text-zinc-300 transition cursor-pointer"
+                >
+                  ${isUaExpanded ? 'Collapse' : 'Expand UA'}
+                </button>
+                <button
+                  type="button"
+                  data-copy-ua="${escapeHtml(uaText)}"
+                  class="px-2 py-0.5 rounded-md bg-saffron/10 hover:bg-saffron/20 border border-saffron/25 font-mono text-[10px] text-saffronLight transition cursor-pointer"
+                >
+                  Copy UA
+                </button>
+              </div>
+            </div>
           </article>
         `;
       }).join('');
+
+      if (paginationWrap && paginationSummary && showMoreBtn) {
+        if (filtered.length > visibleLogLimit) {
+          const remaining = filtered.length - visibleLogLimit;
+          paginationSummary.textContent = `Showing ${visibleSlice.length} of ${filtered.length} matching entries`;
+          showMoreBtn.textContent = `Show More (+${Math.min(50, remaining)})`;
+          paginationWrap.classList.remove('hidden');
+        } else {
+          paginationWrap.classList.add('hidden');
+        }
+      }
     }
 
-    function ensureFirebaseConnected() {
-      if (firebaseReadyPromise) return firebaseReadyPromise;
-      firebaseReadyPromise = initFirebaseDashboard();
-      return firebaseReadyPromise;
+    function refreshAllViews() {
+      renderStats();
+      renderActivityChart();
+      renderKnownBots();
+      renderLogs();
     }
 
-    async function initFirebaseDashboard() {
+    // =========================================================================
+    // 9. INTERACTIVE CONTROLS, FILTERS, SEARCH, CSV & MODALS
+    // =========================================================================
+    function applyFilterSelection(nextFilter, { scrollToFeed = false } = {}) {
+      currentFilter = nextFilter;
+      visibleLogLimit = 50;
+
+      const isStatic = STATIC_FILTERS.includes(currentFilter);
+      document.querySelectorAll('.filter-pill').forEach((b) => {
+        const isActive = isStatic && b.dataset.filter === currentFilter;
+        if (b.dataset.filter === 'HUMAN') {
+          b.className = isActive
+            ? 'filter-pill px-3 py-1.5 rounded-full bg-sky-400 text-obsidian font-mono text-xs font-semibold cursor-pointer'
+            : 'filter-pill px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-xs cursor-pointer';
+        } else {
+          b.className = isActive
+            ? 'filter-pill px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold cursor-pointer'
+            : 'filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer';
+        }
+      });
+
+      if (!isStatic) {
+        activeCustomBotLabel.textContent = currentFilter;
+        activeCustomBotChip.classList.remove('hidden');
+      } else {
+        activeCustomBotChip.classList.add('hidden');
+      }
+
+      renderKnownBots();
+      renderLogs();
+
+      if (scrollToFeed) {
+        const feedEl = document.getElementById('liveFeedSection');
+        if (feedEl) feedEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    // Filter pills & custom bot chip
+    document.querySelectorAll('.filter-pill').forEach((btn) => {
+      btn.addEventListener('click', () => applyFilterSelection(btn.dataset.filter));
+    });
+    activeCustomBotChip.addEventListener('click', () => applyFilterSelection('ALL'));
+
+    // Known bots Visited Only / All Known toggle
+    const visitedOnlyBtn = document.getElementById('toggleVisitedOnlyBtn');
+    const allKnownBtn = document.getElementById('toggleAllKnownBtn');
+    visitedOnlyBtn.addEventListener('click', () => {
+      showAllKnownBots = false;
+      visitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
+      allKnownBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
+      document.getElementById('knownBotsSubtitle').textContent = 'Showing only bots that have crawled your site • Click any bot to filter feed';
+      renderKnownBots();
+    });
+    allKnownBtn.addEventListener('click', () => {
+      showAllKnownBots = true;
+      allKnownBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
+      visitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
+      document.getElementById('knownBotsSubtitle').textContent = 'Showing all 13 tracked crawler families • Click any bot to filter feed';
+      renderKnownBots();
+    });
+
+    // Clickable Known Bots Grid (Event Delegation)
+    document.getElementById('knownBotsGrid').addEventListener('click', (e) => {
+      const cardBtn = e.target.closest('[data-bot-card]');
+      if (!cardBtn) return;
+      const botName = cardBtn.getAttribute('data-bot-card');
+      if (!botName) return;
+      if (currentFilter === botName) applyFilterSelection('ALL');
+      else applyFilterSelection(botName, { scrollToFeed: true });
+    });
+
+    // Compact UA Expand / Copy delegation
+    document.getElementById('logsContainer').addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('[data-toggle-ua]');
+      if (toggleBtn) {
+        const key = toggleBtn.getAttribute('data-toggle-ua');
+        if (expandedUaIds.has(key)) expandedUaIds.delete(key);
+        else expandedUaIds.add(key);
+        renderLogs();
+        return;
+      }
+      const copyBtn = e.target.closest('[data-copy-ua]');
+      if (copyBtn) {
+        copyToClipboard(copyBtn.getAttribute('data-copy-ua') || '', 'User-Agent copied!');
+      }
+    });
+
+    // Site selector & drawers
+    siteSelector.addEventListener('change', (e) => {
+      currentSiteFilter = e.target.value;
+      visibleLogLimit = 50;
+      updateSiteDropdown();
+      refreshAllViews();
+    });
+
+    toggleAddSiteBtn.addEventListener('click', () => {
+      controlsPanel.classList.add('hidden');
+      toggleControlsBtn.setAttribute('aria-expanded', 'false');
+      const willOpen = addSitePanel.classList.contains('hidden');
+      addSitePanel.classList.toggle('hidden');
+      toggleAddSiteBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      if (willOpen) {
+        renderSavedSitesList();
+        document.getElementById('newSiteInput').focus();
+      }
+    });
+    document.getElementById('closeAddSiteBtn').addEventListener('click', () => {
+      addSitePanel.classList.add('hidden');
+      toggleAddSiteBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    toggleControlsBtn.addEventListener('click', () => {
+      addSitePanel.classList.add('hidden');
+      toggleAddSiteBtn.setAttribute('aria-expanded', 'false');
+      const willOpen = controlsPanel.classList.contains('hidden');
+      controlsPanel.classList.toggle('hidden');
+      toggleControlsBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.getElementById('closeControlsBtn').addEventListener('click', () => {
+      controlsPanel.classList.add('hidden');
+      toggleControlsBtn.setAttribute('aria-expanded', 'false');
+    });
+
+    // Add & Remove Saved Sites
+    document.getElementById('addSiteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const inputEl = document.getElementById('newSiteInput');
+      const cleanHost = normalizeHost(inputEl.value);
+      if (!cleanHost) {
+        addSiteFeedback.textContent = 'Please enter a valid domain (e.g. sahio2803.github.io).';
+        addSiteFeedback.className = 'font-mono text-[11px] text-rose-400 mt-2.5';
+        addSiteFeedback.classList.remove('hidden');
+        return;
+      }
+
+      if (!savedSites.includes(cleanHost)) {
+        savedSites.push(cleanHost);
+        await persistSavedSitesToFirestore();
+      }
+      currentSiteFilter = cleanHost;
+      visibleLogLimit = 50;
+      inputEl.value = '';
+      updateSiteDropdown();
+      refreshAllViews();
+
+      addSiteFeedback.textContent = `Added ${cleanHost} and switched view! Paste the Beacon script into its <head> to record crawls.`;
+      addSiteFeedback.className = 'font-mono text-[11px] text-emerald-400 mt-2.5';
+      addSiteFeedback.classList.remove('hidden');
+    });
+
+    document.getElementById('savedSitesList').addEventListener('click', async (e) => {
+      const rmBtn = e.target.closest('[data-remove-site]');
+      if (!rmBtn) return;
+      const targetSite = rmBtn.getAttribute('data-remove-site');
+      if (!targetSite || targetSite === DEFAULT_SITE) return;
+      savedSites = savedSites.filter((s) => s !== targetSite);
+      await persistSavedSitesToFirestore();
+      if (currentSiteFilter === targetSite) currentSiteFilter = 'ALL';
+      updateSiteDropdown();
+      refreshAllViews();
+      addSiteFeedback.textContent = `Removed ${targetSite} from saved domains.`;
+      addSiteFeedback.className = 'font-mono text-[11px] text-saffronLight mt-2.5';
+      addSiteFeedback.classList.remove('hidden');
+    });
+
+    // Time-range switcher
+    document.querySelectorAll('.range-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTimeRange = btn.dataset.range;
+        visibleLogLimit = 50;
+        document.querySelectorAll('.range-pill').forEach((b) => {
+          const active = b.dataset.range === currentTimeRange;
+          b.className = active
+            ? 'range-pill px-2.5 py-1 rounded-lg bg-saffron text-obsidian font-mono text-[11px] font-semibold transition cursor-pointer'
+            : 'range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer';
+        });
+        document.getElementById('timeRangeSummary').textContent = RANGE_LABELS[currentTimeRange] || RANGE_LABELS.ALL;
+        renderStats();
+        renderKnownBots();
+        renderLogs();
+      });
+    });
+
+    // Instant Search
+    logSearchInput.addEventListener('input', (e) => {
+      currentSearchQuery = e.target.value.trim().toLowerCase();
+      visibleLogLimit = 50;
+      clearSearchBtn.classList.toggle('hidden', !currentSearchQuery);
+      renderLogs();
+    });
+    clearSearchBtn.addEventListener('click', () => {
+      logSearchInput.value = '';
+      currentSearchQuery = '';
+      visibleLogLimit = 50;
+      clearSearchBtn.classList.add('hidden');
+      renderLogs();
+      logSearchInput.focus();
+    });
+
+    // Show More (+50)
+    document.getElementById('showMoreLogsBtn').addEventListener('click', () => {
+      visibleLogLimit += 50;
+      renderLogs();
+    });
+
+    // Export Filtered CSV
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = getFilteredFeedLogs();
+      if (!rows.length) {
+        showLiveCrawlToast('No matching logs to export right now.', false);
+        return;
+      }
+      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const header = ['botName', 'host', 'path', 'referrer', 'timestamp_ist', 'timestamp_ms', 'userAgent'];
+      const lines = [
+        header.join(','),
+        ...rows.map((l) => {
+          const ist = l.timestamp
+            ? new Date(Number(l.timestamp)).toLocaleString('en-IN', {
+                timeZone: 'Asia/Kolkata',
+                year: 'numeric',
+                month: 'short',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+              })
+            : '';
+          return [
+            csvCell(l.botName || ''),
+            csvCell(l.host || DEFAULT_SITE),
+            csvCell(l.path || '/'),
+            csvCell(l.referrer || ''),
+            csvCell(ist),
+            csvCell(l.timestamp || ''),
+            csvCell(l.userAgent || '')
+          ].join(',');
+        })
+      ];
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateSlug = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `bot-crawler-dd58c-${currentTimeRange.toLowerCase()}-${dateSlug}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showLiveCrawlToast(`Exported ${rows.length} log(s) to CSV`, false);
+    });
+
+    // Global Human Tracking Toggle (Firestore)
+    document.getElementById('toggleHumanGlobalBtn').addEventListener('click', async () => {
+      if (!db || !authInstance?.currentUser) return;
+      const nextVal = !humanTrackingEnabled;
       try {
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-          ? JSON.parse(__firebase_config)
-          : (window.FIREBASE_CONFIG || MANUAL_FIREBASE_CONFIG);
+        await setDoc(settingsDocRef(), { humanTrackingEnabled: nextVal }, { merge: true });
+        humanTrackingEnabled = nextVal;
+        updateControlButtonsUi();
+        showLiveCrawlToast(`Global Human Tracking turned ${nextVal ? 'ON' : 'OFF'}`, nextVal);
+      } catch (err) {
+        console.error(err);
+        showLiveCrawlToast('Failed to update setting — check Firestore rules', false);
+      }
+    });
 
-        if (!firebaseConfig || !firebaseConfig.apiKey) {
-          setConnStatus(false, 'MISSING FIREBASE CONFIG');
+    // Read-Only Connection Verification
+    document.getElementById('closeHealthBannerBtn').addEventListener('click', () => {
+      document.getElementById('healthBanner').classList.add('hidden');
+    });
+    document.getElementById('verifyConnBtn').addEventListener('click', async () => {
+      const banner = document.getElementById('healthBanner');
+      const title = document.getElementById('healthTitle');
+      const detail = document.getElementById('healthDetail');
+      banner.classList.remove('hidden');
+      title.textContent = 'Checking Firebase & Firestore...';
+      detail.textContent = 'Running read-only connectivity check (zero fake writes)...';
+
+      try {
+        if (!authInstance?.currentUser) throw new Error('Anonymous Auth session missing.');
+        const snap = await getDocs(crawlsColRef());
+        banner.className = 'bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4';
+        title.className = 'font-display font-bold text-sm text-emerald-400';
+        title.textContent = 'Connection Verified (Read-Only)';
+        detail.textContent = `Project: ${firebaseConfig.projectId} • AppId: ${appId} • UID: ${authInstance.currentUser.uid} • Total records stored: ${snap.size}`;
+      } catch (err) {
+        banner.className = 'bento-card rounded-2xl p-4 border-rose-500/35 bg-rose-500/10 mb-4';
+        title.className = 'font-display font-bold text-sm text-rose-400';
+        title.textContent = 'Connection Check Failed';
+        detail.textContent = err.message || 'Check Firebase Auth & Firestore security rules.';
+      }
+    });
+
+    // Copy Universal Instant <head> REST Beacon Script (Synced with all expanded botPatterns)
+    document.getElementById('copyBeaconBtn').addEventListener('click', () => {
+      const beaconCode = `<!-- Instant Universal Bot & Human Telemetry Beacon (Paste inside <head>) -->
+<script>
+(function recordUniversalSiteVisit() {
+  try {
+    var ua = navigator.userAgent || '';
+    var botPatterns = [
+      { name: 'Bingbot', regex: /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i },
+      { name: 'Googlebot', regex: /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i },
+      { name: 'OpenAI / GPTBot', regex: /gptbot|oai-searchbot|chatgpt-user/i },
+      { name: 'PerplexityBot', regex: /perplexitybot|perplexity-user/i },
+      { name: 'ClaudeBot', regex: /claudebot|claude-web|claude-user|anthropic-ai/i },
+      { name: 'Applebot', regex: /applebot|applebot-extended/i },
+      { name: 'DuckDuckBot', regex: /duckduckbot|duckassistbot/i },
+      { name: 'YandexBot', regex: /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i },
+      { name: 'Bytespider', regex: /bytespider|tiktokspider/i },
+      { name: 'Meta / FacebookBot', regex: /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i },
+      { name: 'PetalBot', regex: /petalbot/i },
+      { name: 'Other Crawler', regex: /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i }
+    ];
+    var matched = null;
+    for (var i = 0; i < botPatterns.length; i++) {
+      if (botPatterns[i].regex.test(ua)) { matched = botPatterns[i]; break; }
+    }
+    var hasEmptyLangs = Array.isArray(navigator.languages) && navigator.languages.length === 0;
+    var isStealthBot = !matched && (navigator.webdriver === true || hasEmptyLangs);
+    var isHuman = !matched && !isStealthBot;
+    var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
+    var label = matched ? matched.name : (isStealthBot ? 'Headless / Stealth Bot' : (isMobile ? 'Human • Mobile' : 'Human • Desktop'));
+    var rawHost = (location.hostname || 'sahio2803.neocities.org').toLowerCase().replace(/^www\\./, '');
+    var hostUrl = ('https://' + rawHost).slice(0, 120);
+    var pagePath = (location.pathname || '/').slice(0, 200);
+    var dedupeKey = 'visit_logged_' + label + '_' + hostUrl + '_' + pagePath;
+    window.__seenBotKeys = window.__seenBotKeys || {};
+    if (window.__seenBotKeys[dedupeKey]) return;
+    try { if (sessionStorage.getItem(dedupeKey)) return; } catch (_) {}
+    window.__seenBotKeys[dedupeKey] = 'pending';
+    var apiKey = '${firebaseConfig.apiKey}';
+    var projectId = '${firebaseConfig.projectId}';
+    var appId = '${appId}';
+    fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + apiKey, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returnSecureToken: true }), keepalive: true
+    }).then(function(r){ return r.ok ? r.json() : null; }).then(function(authData){
+      if (!authData || !authData.idToken) { delete window.__seenBotKeys[dedupeKey]; return null; }
+      var base = 'https://firestore.googleapis.com/v1/projects/' + projectId + '/databases/(default)/documents/artifacts/' + appId + '/public/data';
+      var gate = isHuman
+        ? fetch(base + '/bot_settings/config', { headers: { 'Authorization': 'Bearer ' + authData.idToken }, keepalive: true })
+            .then(function(r){ return r.ok ? r.json() : null; })
+            .then(function(c){ return !(c && c.fields && c.fields.humanTrackingEnabled && c.fields.humanTrackingEnabled.booleanValue === false); })
+            .catch(function(){ return true; })
+        : Promise.resolve(true);
+      return gate.then(function(allowed){
+        if (!allowed) { delete window.__seenBotKeys[dedupeKey]; return null; }
+        return fetch(base + '/bot_crawls', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authData.idToken },
+          keepalive: true,
+          body: JSON.stringify({
+            fields: {
+              botName: { stringValue: label },
+              host: { stringValue: hostUrl },
+              userAgent: { stringValue: ua.slice(0, 500) },
+              path: { stringValue: pagePath },
+              referrer: { stringValue: (document.referrer || '').slice(0, 300) },
+              timestamp: { integerValue: String(Date.now()) }
+            }
+          })
+        });
+      });
+    }).then(function(w){
+      if (w && w.ok) { window.__seenBotKeys[dedupeKey] = '1'; try { sessionStorage.setItem(dedupeKey, '1'); } catch (_) {} }
+      else { delete window.__seenBotKeys[dedupeKey]; }
+    }).catch(function(){ delete window.__seenBotKeys[dedupeKey]; });
+  } catch (_) {}
+})();
+<\/script>`;
+      copyToClipboard(beaconCode, 'Universal Instant <head> Beacon copied!');
+    });
+
+    // =========================================================================
+    // 10. 2FA SETUP MODAL LOGIC
+    // =========================================================================
+    const modal2fa = document.getElementById('modal2faSetup');
+    const reauth2faForm = document.getElementById('reauth2faForm');
+    const setup2faStepContent = document.getElementById('setup2faStepContent');
+
+    function renderNew2faQr() {
+      pendingSetupSecret = generateBase32Secret(20);
+      document.getElementById('setupSecretDisplay').textContent = pendingSetupSecret;
+      const qrBox = document.getElementById('setupQrCanvas');
+      qrBox.innerHTML = '';
+      const otpAuthUri = `otpauth://totp/Sahio2803%20Bot%20Logs:sahio2803?secret=${pendingSetupSecret}&issuer=Sahio2803%20Bot%20Logs`;
+      if (typeof window.QRCode === 'function') {
+        new window.QRCode(qrBox, {
+          text: otpAuthUri,
+          width: 176,
+          height: 176,
+          colorDark: '#09090B',
+          colorLight: '#FFFFFF',
+          correctLevel: window.QRCode.CorrectLevel.M
+        });
+      } else {
+        qrBox.innerHTML = '<p class="font-mono text-xs text-zinc-700 p-3">QR library unavailable offline — copy the Base32 key below into Google Authenticator or Authy.</p>';
+      }
+      reauth2faForm.classList.add('hidden');
+      setup2faStepContent.classList.remove('hidden');
+    }
+
+    function open2faSetupModal() {
+      document.getElementById('reauthErrorMsg').classList.add('hidden');
+      document.getElementById('setup2faErrorMsg').classList.add('hidden');
+      document.getElementById('reauthPasscodeInput').value = '';
+      document.getElementById('reauthCurrentTotpInput').value = '';
+      document.getElementById('setupPasscodeInput').value = '';
+      document.getElementById('setupTotpCodeInput').value = '';
+
+      if (encryptedTotpRecord) {
+        setup2faStepContent.classList.add('hidden');
+        reauth2faForm.classList.remove('hidden');
+      } else {
+        renderNew2faQr();
+      }
+      modal2fa.classList.remove('hidden');
+    }
+
+    document.getElementById('open2faSetupBtn').addEventListener('click', open2faSetupModal);
+    document.getElementById('close2faModalBtn').addEventListener('click', () => modal2fa.classList.add('hidden'));
+    document.getElementById('copySetupSecretBtn').addEventListener('click', () => {
+      if (pendingSetupSecret) copyToClipboard(pendingSetupSecret, '2FA Base32 secret copied!');
+    });
+
+    reauth2faForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('reauthErrorMsg');
+      errEl.classList.add('hidden');
+      const pass = document.getElementById('reauthPasscodeInput').value.trim();
+      const code = document.getElementById('reauthCurrentTotpInput').value.trim();
+
+      try {
+        if (pass !== PRIVATE_PASSCODE) throw new Error('Incorrect passcode.');
+        const secret = await decryptTotpSecret(encryptedTotpRecord, pass);
+        const valid = await verifyTotp(secret, code);
+        if (!valid) throw new Error('Invalid current 6-digit code.');
+        renderNew2faQr();
+      } catch (err) {
+        errEl.textContent = err.message || 'Verification failed.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('verifySetup2faForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('setup2faErrorMsg');
+      errEl.classList.add('hidden');
+      const pass = document.getElementById('setupPasscodeInput').value.trim();
+      const code = document.getElementById('setupTotpCodeInput').value.trim();
+
+      try {
+        if (pass !== PRIVATE_PASSCODE) throw new Error('Passcode does not match PRIVATE_PASSCODE.');
+        if (!pendingSetupSecret) throw new Error('No pending 2FA key generated.');
+        const valid = await verifyTotp(pendingSetupSecret, code);
+        if (!valid) throw new Error('6-digit code did not match. Wait for fresh code and try again.');
+
+        const encryptedTotp = await encryptTotpSecret(pendingSetupSecret, pass);
+        await setDoc(settingsDocRef(), { encryptedTotp }, { merge: true });
+        encryptedTotpRecord = encryptedTotp;
+        pendingSetupSecret = null;
+        updateControlButtonsUi();
+        modal2fa.classList.add('hidden');
+        showLiveCrawlToast('AES-256-GCM 2FA encrypted & activated!', false);
+      } catch (err) {
+        errEl.textContent = err.message || 'Failed to save 2FA.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    // =========================================================================
+    // 11. ERASE HUMAN LOGS MODAL LOGIC
+    // =========================================================================
+    const modalErase = document.getElementById('modalEraseHuman');
+    const eraseStatusEl = document.getElementById('eraseHumanStatus');
+
+    document.getElementById('openEraseHumanModalBtn').addEventListener('click', () => {
+      eraseStatusEl.classList.add('hidden');
+      document.getElementById('erasePasscodeInput').value = '';
+      document.getElementById('eraseTotpInput').value = '';
+      modalErase.classList.remove('hidden');
+    });
+    document.getElementById('closeEraseModalBtn').addEventListener('click', () => modalErase.classList.add('hidden'));
+    document.getElementById('cancelEraseBtn').addEventListener('click', () => modalErase.classList.add('hidden'));
+    document.getElementById('switchTo2faSetupLink').addEventListener('click', () => {
+      modalErase.classList.add('hidden');
+      open2faSetupModal();
+    });
+
+    document.getElementById('eraseHumanForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('confirmEraseHumanBtn');
+      const pass = document.getElementById('erasePasscodeInput').value.trim();
+      const code = document.getElementById('eraseTotpInput').value.trim();
+
+      eraseStatusEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      try {
+        if (pass !== PRIVATE_PASSCODE) throw new Error('Incorrect passcode.');
+        if (encryptedTotpRecord) {
+          const secret = await decryptTotpSecret(encryptedTotpRecord, pass);
+          const valid = await verifyTotp(secret, code);
+          if (!valid) throw new Error('Invalid 6-digit Authenticator code.');
+        }
+
+        const humanDocs = allLogs.filter((l) => isHumanLog(l) && l.id);
+        if (!humanDocs.length) {
+          eraseStatusEl.textContent = 'No human visitor entries found to erase.';
+          eraseStatusEl.className = 'font-mono text-xs text-saffronLight bg-saffron/10 border border-saffron/30 rounded-xl px-3 py-2';
+          eraseStatusEl.classList.remove('hidden');
           return;
         }
 
-        const app = initializeApp(firebaseConfig, 'bot-dashboard');
-        authInstance = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(authInstance, __initial_auth_token);
-        } else {
-          await signInAnonymously(authInstance);
+        btn.textContent = `Erasing (${humanDocs.length})...`;
+        for (const item of humanDocs) {
+          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bot_crawls', item.id));
         }
 
-        setConnStatus(true, `LIVE • ${firebaseConfig.projectId.toUpperCase()}`);
-        updateSiteDropdown();
-
-        // Sync global settings (Human Tracking ON/OFF + cloud 2FA secret)
-        const settingsDoc = doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
-        onSnapshot(settingsDoc, (snap) => {
-          if (snap.exists()) {
-            const data = snap.data();
-            if (typeof data.humanTrackingEnabled === 'boolean') {
-              humanTrackingEnabled = data.humanTrackingEnabled;
-            }
-            if (typeof data.totpSecret === 'string' && data.totpSecret.trim()) {
-              cloudTotpSecret = data.totpSecret.trim();
-              localStorage.setItem(TOTP_SECRET_STORAGE_KEY, cloudTotpSecret);
-              localStorage.setItem(TOTP_VERIFIED_STORAGE_KEY, '1');
-            }
-          }
-          updateHumanGlobalButton();
-          update2faStatusButton();
-        }, (err) => {
-          console.warn('Settings sync error:', err);
-          updateHumanGlobalButton();
-          update2faStatusButton();
-        });
-
-        const crawlsCol = collection(db, 'artifacts', appId, 'public', 'data', 'bot_crawls');
-        onSnapshot(crawlsCol, (snapshot) => {
-          allLogs = snapshot.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-
-          updateSiteDropdown();
-          renderStats();
-          renderKnownBots();
-          renderLogs();
-          document.getElementById('lastUpdatedText').textContent =
-            `Synced ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
-        }, (err) => {
-          console.error('Snapshot error:', err);
-          setConnStatus(false, 'FIRESTORE READ BLOCKED — CHECK RULES');
-        });
+        modalErase.classList.add('hidden');
+        showLiveCrawlToast(`Erased ${humanDocs.length} human visitor log(s). Bot logs preserved.`, false);
       } catch (err) {
-        console.error('Init error:', err);
-        setConnStatus(false, `ERROR: ${err.message}`);
+        eraseStatusEl.textContent = err.message || 'Erase operation failed.';
+        eraseStatusEl.className = 'font-mono text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2';
+        eraseStatusEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Erase Human Logs';
       }
-    }
+    });
+
+    // Close modals on Escape key
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        modal2fa.classList.add('hidden');
+        modalErase.classList.add('hidden');
+      }
+    });
+
+    // Refresh relative timestamps ("Just now" -> "1m ago") every 30s
+    setInterval(() => {
+      if (allLogs.length && !dashboard.classList.contains('hidden')) {
+        renderKnownBots();
+        renderLogs();
+      }
+    }, 30000);
+
+    // Boot: check 2FA state silently on login gate
+    loadInitialSecurityState();
   </script>
 </body>
 </html>

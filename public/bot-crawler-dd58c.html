@@ -430,14 +430,20 @@
       </div>
     </div>
 
-    <!-- Compact 7-Day Activity Bar Chart (Upgrade A • Zero-Dependency) -->
-    <section class="bento-card rounded-3xl p-5 sm:p-6 mb-4" aria-label="7-Day Traffic Activity Chart">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <!-- Compact 7-Day Activity Bar Chart (Collapsed by Default • Expandable) -->
+    <section class="bento-card rounded-3xl p-4 sm:p-5 mb-4" aria-label="7-Day Traffic Activity Chart">
+      <button
+        type="button"
+        id="toggleChartBtn"
+        aria-expanded="false"
+        aria-controls="activityChartBody"
+        class="w-full flex flex-wrap items-center justify-between gap-3 text-left cursor-pointer group focus:outline-none"
+      >
         <div>
-          <h2 class="font-display text-base font-bold text-white">7-Day Activity Trend</h2>
-          <p id="chartHoverDetail" class="font-mono text-[11px] text-zinc-400 mt-0.5">Daily Bot vs. Human hits (IST) • Hover or tap a day for details</p>
+          <h2 class="font-display text-base font-bold text-white group-hover:text-saffronLight transition">7-Day Activity Trend</h2>
+          <p class="font-mono text-[11px] text-zinc-400 mt-0.5">Daily Bot vs. Human hits (IST)</p>
         </div>
-        <div class="flex items-center gap-3 font-mono text-[11px]">
+        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]">
           <span class="inline-flex items-center gap-1.5 text-saffronLight">
             <span class="w-2.5 h-2.5 rounded-sm bg-saffron"></span>
             <span>Bots (<span id="chart7dBotsTotal">0</span>)</span>
@@ -446,10 +452,20 @@
             <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
             <span>Humans (<span id="chart7dHumansTotal">0</span>)</span>
           </span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface group-hover:bg-saffron/15 border border-white/10 group-hover:border-saffron/35 text-zinc-300 group-hover:text-saffronLight transition">
+            <span id="chartToggleLabel">Expand</span>
+            <svg id="chartToggleChevron" class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </span>
         </div>
-      </div>
-      <div id="activityChartBars" class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-36 pt-4 px-1 border-b border-white/[0.06]">
-        <!-- Populated dynamically by renderActivityChart() -->
+      </button>
+
+      <div id="activityChartBody" class="hidden mt-4 pt-3 border-t border-white/[0.06]">
+        <p id="chartHoverDetail" class="font-mono text-[11px] text-zinc-400 mb-3">Daily Bot vs. Human hits (IST) • Hover or tap a day for details</p>
+        <div id="activityChartBars" class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-36 pt-4 px-1 border-b border-white/[0.06]">
+          <!-- Populated dynamically by renderActivityChart() -->
+        </div>
       </div>
     </section>
 
@@ -820,10 +836,23 @@
     const toggleAddSiteBtn = document.getElementById('toggleAddSiteBtn');
     const controlsPanel = document.getElementById('controlsPanel');
     const toggleControlsBtn = document.getElementById('toggleControlsBtn');
+    const toggleChartBtn = document.getElementById('toggleChartBtn');
+    const activityChartBody = document.getElementById('activityChartBody');
+    const chartToggleLabel = document.getElementById('chartToggleLabel');
+    const chartToggleChevron = document.getElementById('chartToggleChevron');
     const logSearchInput = document.getElementById('logSearchInput');
     const clearSearchBtn = document.getElementById('clearSearchBtn');
     const activeCustomBotChip = document.getElementById('activeCustomBotChip');
     const activeCustomBotLabel = document.getElementById('activeCustomBotLabel');
+
+    // Collapsible 7-Day Activity Trend Chart Toggle
+    toggleChartBtn.addEventListener('click', () => {
+      const willOpen = activityChartBody.classList.contains('hidden');
+      activityChartBody.classList.toggle('hidden');
+      toggleChartBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      chartToggleLabel.textContent = willOpen ? 'Collapse' : 'Expand';
+      chartToggleChevron.classList.toggle('rotate-180', willOpen);
+    });
 
     // =========================================================================
     // 3. UTILITIES (ESCAPE, CLIPBOARD, TOAST, HOST NORMALIZATION)

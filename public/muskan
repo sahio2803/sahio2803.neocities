@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>For Muskan — Sahil (@sahio2803)</title>
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+
+  <!-- Google Fonts: Fredoka (600 SemiBold & 700 Bold) + JetBrains Mono + Caveat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <!-- EmailJS Browser SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <style>
+    /* =====================================================================
+       SAHIO2803 FRENCH 2D VECTOR THEME TOKENS (NO PURE #000000 BLACK)
+       ===================================================================== */
+    :root {
+      --bg-top: #C8E6E2;
+      --bg-bottom: #E0F3EF;
+      --outline: #233044;
+      --outline-warm: #4A2E20;
+      --shadow-flat: rgba(35, 48, 68, 0.16);
+      --surface-cream: #FFF9EE;
+      --surface-butter: #FFF1B8;
+      --surface-sky: #D7EEFA;
+      --surface-blush: #FFDCE8;
+      --surface-mint: #E2F5EB;
+      --accent-saffron: #FF9933;
+      --accent-pink: #F78FB3;
+      --accent-rose: #E85A7A;
+      --text-main: #233044;
+      --text-muted: #4D607A;
+      --wallpaper-opacity: 0.24;
+      --light-shaft: rgba(255, 250, 230, 0.42);
+      --bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      font-family: 'Fredoka', ui-rounded, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 600;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-mono-badge {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Repeating Interior Lineless Wallpaper */
+    .wallpaper-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: var(--wallpaper-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='%235B8C85'%3E%3Cpath d='M28 52h22v6H28zm3-4l3-15c-4-2-7-6-6-11 1-4 5-7 10-8l3-5 4 5c7 1 12 7 12 15 0 7-4 13-9 19H31z'/%3E%3Ccircle cx='39' cy='23' r='2' fill='%23C8E6E2'/%3E%3Cpath d='M110 46c0-5 5-9 10-8l9 5c4 2 10 2 14 1 4-1 7 2 7 6v4h-40v-8zm2 10h38v4h-38z'/%3E%3Cpath d='M36 120l18-18 8 8-18 18-11 3 3-11zm21-21l5-5 8 8-5 5-8-8z'/%3E%3Cpath d='M118 118h24v16c0 6-5 11-11 11h-2c-6 0-11-5-11-11v-16zm24 4h5c3 0 5 2 5 5s-2 5-5 5h-5v-3h5c1 0 2-1 2-2s-1-2-2-2h-5v-3z'/%3E%3Cpath d='M124 109c0-3 2-5 2-7m8 7c0-3 2-5 2-7' stroke='%235B8C85' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: 180px 180px;
+    }
+
+    .light-shaft {
+      position: fixed;
+      top: -22%;
+      left: 8%;
+      width: 46vw;
+      height: 155vh;
+      background: linear-gradient(90deg, transparent 0%, var(--light-shaft) 35%, var(--light-shaft) 65%, transparent 100%);
+      transform: rotate(22deg);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .midcentury-shapes {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: clamp(12px, 2.5vh, 24px) clamp(14px, 3vw, 28px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(10px, 1.8vh, 18px);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .vec-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 2.5px solid var(--outline);
+      background: var(--surface-cream);
+      color: var(--text-main);
+      box-shadow: 3px 3px 0 var(--shadow-flat);
+      font-size: clamp(0.75rem, 1.8vw, 0.88rem);
+      font-weight: 700;
+    }
+
+    .vec-pill.saffron {
+      background: var(--accent-saffron);
+    }
+
+    .center-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(12px, 2vh, 20px);
+      width: 100%;
+    }
+
+    .vec-card {
+      width: min(560px, 100%);
+      max-height: calc(100dvh - 235px);
+      overflow-y: auto;
+      background: var(--surface-cream);
+      border: 2.5px solid var(--outline);
+      border-radius: 26px;
+      box-shadow: 6px 6px 0 var(--shadow-flat);
+      padding: clamp(18px, 3.6vw, 30px);
+      transition: transform 0.36s var(--bounce), opacity 0.28s ease, box-shadow 0.3s var(--bounce);
+    }
+
+    .vec-card.pop-enter {
+      animation: cardPopIn 0.42s var(--bounce) both;
+    }
+
+    @keyframes cardPopIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.94);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Stage 1: Interactive Envelope */
+    .envelope-card {
+      background: var(--surface-butter);
+      text-align: center;
+      cursor: pointer;
+      animation: envelopeIdleBob 3.2s ease-in-out infinite;
+    }
+
+    .envelope-card:hover {
+      transform: translateY(-3px) scale(1.015);
+      box-shadow: 8px 8px 0 var(--shadow-flat);
+    }
+
+    @keyframes envelopeIdleBob {
+      0%, 100% {
+        transform: translateY(0px) rotate(-0.7deg);
+      }
+      50% {
+        transform: translateY(-6px) rotate(0.8deg);
+      }
+    }
+
+    .envelope-card.opening {
+      animation: envelopeOpenOut 0.4s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes envelopeOpenOut {
+      0% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.92) translateY(-14px);
+      }
+    }
+
+    #env-flap {
+      transform-origin: 127px 24px;
+      transition: transform 0.36s var(--bounce);
+    }
+
+    .envelope-card:hover #env-flap,
+    .envelope-card.opening #env-flap {
+      transform: rotateX(165deg);
+    }
+
+    .seal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 12px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-cream);
+      border: 2.5px solid var(--outline);
+      box-shadow: 3px 3px 0 var(--shadow-flat);
+      font-size: clamp(0.8rem, 2vw, 0.92rem);
+      font-weight: 700;
+      color: var(--outline-warm);
+    }
+
+    /* Notepad / Paper Sheet when Envelope Opens */
+    .paper-note-sheet {
+      margin: 0 auto clamp(14px, 2vh, 18px);
+      padding: 12px 16px;
+      border-radius: 16px;
+      border: 2px solid var(--outline);
+      background: #FFFDF8;
+      box-shadow: 3px 3px 0 rgba(35, 48, 68, 0.1);
+      text-align: left;
+      min-height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .paper-ink-line {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: clamp(1.35rem, 3.4vw, 1.75rem);
+      line-height: 1.15;
+      color: #233044;
+      min-height: 1.2em;
+    }
+
+    .paper-nib-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--accent-saffron);
+      border: 2px solid var(--outline);
+      flex-shrink: 0;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .paper-note-sheet.is-writing .paper-nib-dot {
+      opacity: 1;
+      transform: scale(1);
+      animation: nibPulse 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes nibPulse {
+      0% { transform: scale(0.9); }
+      100% { transform: scale(1.25); }
+    }
+
+    /* Stage 2 & Stage 3 Copy & Buttons */
+    .prompt-heading {
+      margin: 0 0 clamp(12px, 2vh, 18px);
+      font-weight: 700;
+      font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+      line-height: 1.3;
+      color: var(--outline-warm);
+      text-align: center;
+    }
+
+    .chain-text {
+      margin: 0 0 clamp(18px, 2.6vh, 24px);
+      font-weight: 600;
+      font-size: clamp(1rem, 2.5vw, 1.22rem);
+      line-height: 1.62;
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    .step-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: clamp(0.72rem, 1.7vw, 0.82rem);
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .action-btn {
+      font-family: 'Fredoka', ui-rounded, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 700;
+      font-size: clamp(0.95rem, 2.3vw, 1.1rem);
+      padding: 10px 24px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 2.5px solid var(--outline);
+      background: var(--accent-saffron);
+      color: var(--text-main);
+      box-shadow: 3px 3px 0 var(--shadow-flat);
+      cursor: pointer;
+      transition: transform 0.24s var(--bounce), box-shadow 0.24s var(--bounce), background-color 0.2s ease;
+    }
+
+    .action-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 5px 5px 0 var(--shadow-flat);
+    }
+
+    .action-btn:active {
+      transform: translateY(1px) scale(0.96);
+      box-shadow: 1px 1px 0 var(--shadow-flat);
+    }
+
+    .action-btn.btn-blush {
+      background: var(--surface-blush);
+    }
+
+    .action-btn.btn-sky {
+      background: var(--surface-sky);
+    }
+
+    .react-hnn {
+      animation: hnnBounce 0.36s var(--bounce);
+    }
+
+    @keyframes hnnBounce {
+      0% { transform: scale(1) translateY(0); }
+      45% { transform: scale(1.1) translateY(-5px) rotate(-2deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+
+    .react-accha {
+      animation: acchaNudge 0.36s var(--bounce);
+    }
+
+    @keyframes acchaNudge {
+      0% { transform: rotate(0deg) translateX(0); }
+      35% { transform: rotate(-4deg) translateX(-4px); }
+      70% { transform: rotate(3.5deg) translateX(4px); }
+      100% { transform: rotate(0deg) translateX(0); }
+    }
+
+    /* Final Celebratory Sign-Off Card ("Muskan, I love you") */
+    .celebrate-card {
+      background: var(--surface-mint);
+      text-align: center;
+    }
+
+    .celebrate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-blush);
+      border: 2px solid var(--outline);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .love-letter-box {
+      background: #FFFDF8;
+      border: 2px solid var(--outline);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin: 0 auto 18px;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .love-script-line {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: clamp(1.85rem, 4.8vw, 2.55rem);
+      line-height: 1.15;
+      color: var(--outline-warm);
+      min-height: 1.2em;
+    }
+
+    .love-sub-line {
+      font-family: 'Caveat', cursive;
+      font-weight: 700;
+      font-size: clamp(1.65rem, 4.2vw, 2.2rem);
+      line-height: 1.15;
+      color: var(--accent-rose);
+      min-height: 1.2em;
+      margin-top: 2px;
+    }
+
+    .floating-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 30;
+      font-size: clamp(1.1rem, 2.8vw, 1.65rem);
+      animation: floatHeartUp 1.85s ease-out forwards;
+    }
+
+    @keyframes floatHeartUp {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 0) scale(0.4) rotate(-8deg);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -18px) scale(1.1) rotate(6deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(calc(-50% + var(--drift-x, 0px)), -150px) scale(0.95) rotate(var(--rot, 14deg));
+      }
+    }
+
+    /* =====================================================================
+       SAHIL VECTOR CHARACTER RIG (CONNECTED LIMBS, WRITING & ROSE IN HAND)
+       ===================================================================== */
+    .sahil-dock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #sahil-svg {
+      width: clamp(118px, 21vw, 152px);
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    #sahil-body-group {
+      transform-origin: 80px 144px;
+      animation: sahilIdleBreathe 3.1s ease-in-out infinite;
+    }
+
+    @keyframes sahilIdleBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1) rotate(0deg); }
+      50% { transform: translateY(-2px) scaleY(1.015) rotate(0.6deg); }
+    }
+
+    #sahil-legs {
+      transform-origin: 80px 146px;
+      animation: sahilStrideSway 3.1s ease-in-out infinite;
+    }
+
+    @keyframes sahilStrideSway {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(1.2px); }
+    }
+
+    #sahil-head-group {
+      transform-origin: 80px 82px;
+      transition: transform 0.28s var(--bounce);
+    }
+
+    #sahil-arm-r {
+      transform-origin: 104px 102px;
+      transition: transform 0.28s var(--bounce);
+    }
+
+    #sahil-arm-l {
+      transform-origin: 56px 102px;
+      transition: transform 0.28s var(--bounce);
+    }
+
+    /* Pocket Inventory Items: Hidden by default until pulled out cleanly */
+    .pocket-prop {
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0) translateY(8px);
+      transform-origin: 118px 131px;
+      transition: opacity 0.22s ease, transform 0.32s var(--bounce), visibility 0s linear 0.22s;
+    }
+
+    /* Pen held directly in Sahil's right hand when writing */
+    #prop-pen.active-prop {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(1px, -2px) rotate(-18deg) scale(1);
+      transform-origin: 118px 131px;
+      transition: opacity 0.2s ease, transform 0.3s var(--bounce), visibility 0s;
+    }
+
+    /* Rose flower held directly in Sahil's hand (stem in grip, bloom & petals clear) */
+    #prop-flower.active-prop {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(3px, -10px) rotate(12deg) scale(1.05);
+      transform-origin: 118px 131px;
+      transition: opacity 0.22s ease, transform 0.36s var(--bounce), visibility 0s;
+    }
+
+    /* Letter prop */
+    #prop-letter.active-prop {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(2px, -10px) rotate(-6deg) scale(1);
+      transform-origin: 118px 131px;
+      transition: opacity 0.22s ease, transform 0.34s var(--bounce), visibility 0s;
+    }
+
+    /* Writing Pose: Sahil leans slightly over paper & scribbles smoothly with pen in hand */
+    .sahil-dock.writing-note #sahil-body-group {
+      animation: sahilWriteLean 0.36s ease-in-out infinite;
+    }
+
+    .sahil-dock.writing-note #sahil-head-group {
+      transform: rotate(7deg) translate(2px, 2px);
+    }
+
+    .sahil-dock.writing-note #sahil-arm-r {
+      animation: sahilPenScribble 0.24s ease-in-out infinite alternate;
+    }
+
+    @keyframes sahilWriteLean {
+      0%, 100% { transform: translateY(0px) rotate(2deg); }
+      50% { transform: translateY(-2px) rotate(3.5deg); }
+    }
+
+    @keyframes sahilPenScribble {
+      0% { transform: rotate(-28deg) translate(0px, -2px); }
+      100% { transform: rotate(-42deg) translate(2px, -4px); }
+    }
+
+    /* Rose Hand-Off Pose: Right arm raised forward holding the rose clearly in hand */
+    .sahil-dock.holding-rose #sahil-arm-r {
+      transform: rotate(-54deg) translate(2px, -3px);
+    }
+
+    .sahil-dock.holding-rose #sahil-arm-l {
+      transform: rotate(14deg);
+    }
+
+    .sahil-dock.holding-rose #sahil-head-group {
+      transform: rotate(-3deg) translateY(-1px);
+    }
+
+    .sahil-dock.cheer #sahil-body-group {
+      animation: sahilCheerHop 0.48s var(--bounce) 2;
+    }
+
+    .sahil-dock.cheek-tilt #sahil-head-group {
+      transform: rotate(-8deg) translateX(-2px);
+    }
+
+    .sahil-dock.cheek-tilt #sahil-blush-l,
+    .sahil-dock.cheek-tilt #sahil-blush-r,
+    .sahil-dock.cheer #sahil-blush-l,
+    .sahil-dock.cheer #sahil-blush-r,
+    .sahil-dock.holding-rose #sahil-blush-l,
+    .sahil-dock.holding-rose #sahil-blush-r {
+      opacity: 0.92;
+      fill: var(--accent-pink);
+    }
+
+    @keyframes sahilCheerHop {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-8px) scaleY(1.03); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .envelope-card,
+      #sahil-body-group,
+      #sahil-legs,
+      .floating-heart,
+      .vec-card.pop-enter,
+      .react-hnn,
+      .react-accha,
+      .sahil-dock.cheer #sahil-body-group,
+      .sahil-dock.writing-note #sahil-body-group,
+      .sahil-dock.writing-note #sahil-arm-r {
+        animation: none !important;
+      }
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wallpaper-bg" aria-hidden="true"></div>
+  <div class="light-shaft" aria-hidden="true"></div>
+
+  <svg class="midcentury-shapes" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <path d="M80 800V430c0-185 150-335 335-335s335 150 335 335v370H80z" fill="#F6DEC8" opacity="0.58" />
+    <circle cx="990" cy="175" r="128" fill="#FFF1B8" opacity="0.68" />
+    <path d="M760 800c0-135 120-232 270-232h170v232H760z" fill="#D7EEFA" opacity="0.55" />
+  </svg>
+
+  <div class="app-shell">
+    <header class="top-bar">
+      <div class="vec-pill">
+        <span style="width:10px;height:10px;border-radius:999px;background:#FF9933;border:2px solid #233044;display:inline-block;"></span>
+        <span>@sahio2803</span>
+      </div>
+      <div class="vec-pill saffron font-mono-badge">
+        <span>FOR MUSKAN</span>
+      </div>
+    </header>
+
+    <main class="center-stage" aria-live="polite">
+
+      <!-- STAGE 1: Closed Envelope -->
+      <section id="stageEnvelope" class="vec-card envelope-card pop-enter" role="button" tabindex="0" aria-label="Tujhe ye dekhna chahiye. Tap to open envelope.">
+        <svg viewBox="0 0 260 156" width="230" height="138" fill="none" style="display:block;margin:0 auto 10px;" aria-hidden="true">
+          <rect x="26" y="26" width="214" height="114" rx="18" fill="rgba(35, 48, 68, 0.14)" />
+          <rect x="20" y="20" width="214" height="114" rx="18" fill="#FFF9EE" stroke="#233044" stroke-width="2.6" />
+          <path d="M24 130L116 74" stroke="#233044" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M230 130L138 74" stroke="#233044" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M24 130h206" stroke="#233044" stroke-width="2.2" stroke-linecap="round" />
+          <g id="env-flap">
+            <path d="M23 24L127 88L231 24" fill="#FFDCE8" stroke="#233044" stroke-width="2.6" stroke-linejoin="round" />
+          </g>
+          <circle cx="127" cy="84" r="15" fill="#FF9933" stroke="#233044" stroke-width="2.4" />
+          <path d="M127 91c-1-0.9-6.5-5.2-6.5-9.2 0-2.2 1.7-3.8 3.8-3.8 1.2 0 2.2 0.6 2.7 1.5 0.5-0.9 1.5-1.5 2.7-1.5 2.1 0 3.8 1.6 3.8 3.8 0 4-5.5 8.3-6.5 9.2z" fill="#E85A7A" stroke="#233044" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <h1 class="prompt-heading" style="margin-bottom:4px;">Tujhe ye dekhna chahiye</h1>
+        <div class="seal-badge">
+          <span>Tap to open</span>
+          <span aria-hidden="true">✦</span>
+        </div>
+      </section>
+
+      <!-- STAGE 2: Pop-Out Card ("Accha" / "Hnn") with Paper Note Written by Sahil's Pen -->
+      <section id="stageOpening" class="vec-card is-hidden" aria-label="Opening question">
+        <div id="openingPaperSheet" class="paper-note-sheet">
+          <div id="openingPaperInk" class="paper-ink-line"></div>
+          <span class="paper-nib-dot" aria-hidden="true"></span>
+        </div>
+        <h1 class="prompt-heading">Kya tujhe mujhse abhi bhi pyaar hai</h1>
+        <div class="btn-group">
+          <button id="btnAccha" type="button" class="action-btn btn-blush">Accha</button>
+          <button id="btnHnn" type="button" class="action-btn">Hnn</button>
+        </div>
+      </section>
+
+      <!-- STAGE 3: Progressive Yes / No Message Chain -->
+      <section id="stageChain" class="vec-card is-hidden" aria-label="Message chain">
+        <div class="step-meta">
+          <span id="stepIndicator" class="font-mono-badge" style="font-weight:700;">MESSAGE 1 OF 1</span>
+          <span id="stepHint">Tap Yes or No</span>
+        </div>
+        <p id="chainMessage" class="chain-text"></p>
+        <div class="btn-group">
+          <button id="btnYes" type="button" class="action-btn">Yes</button>
+          <button id="btnNo" type="button" class="action-btn btn-sky">No</button>
+        </div>
+      </section>
+
+      <!-- FINAL CELEBRATION SIGN-OFF CARD ("Muskan, I love you" Animated by Sahil Writing) -->
+      <section id="stageCelebrate" class="vec-card celebrate-card is-hidden" aria-label="Celebratory sign-off">
+        <div class="celebrate-badge">
+          <span>🌹</span>
+          <span>Forever Future Together</span>
+        </div>
+        <div class="love-letter-box">
+          <div id="loveLineOne" class="love-script-line"></div>
+          <div id="loveLineTwo" class="love-sub-line"></div>
+        </div>
+        <p class="chain-text" style="text-align:center;margin-bottom:18px;">
+          Past ki yaadon se lekar aaj ki chhoti khamiyon tak, main har kal tere saath banana chahta hoon.
+        </p>
+        <div class="btn-group">
+          <button id="btnReplay" type="button" class="action-btn btn-blush">Read Again ↻</button>
+        </div>
+      </section>
+
+      <!-- Sahil Connected Vector Character Rig with Sweater Pocket Inventory -->
+      <div id="sahilDock" class="sahil-dock" aria-label="Sahil vector mascot">
+        <svg id="sahil-svg" viewBox="0 0 160 196" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <ellipse cx="80" cy="186" rx="34" ry="6.5" fill="rgba(35, 48, 68, 0.18)" />
+
+          <g id="sahil-legs">
+            <path d="M61 146h15v32H61z" fill="#2A3B52" stroke="#233044" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M56 177h22c3.5 0 6 2.4 6 5.5v1.5H55c-1.8 0-3-1.2-3-3v-1c0-1.8 1.5-3 4-3z" fill="#FFF9EE" stroke="#233044" stroke-width="2.2" />
+            <path d="M62 179.5h12" stroke="#FF9933" stroke-width="2.6" stroke-linecap="round" />
+
+            <path d="M84 146h15v32H84z" fill="#2A3B52" stroke="#233044" stroke-width="2.4" stroke-linejoin="round" />
+            <path d="M82 177h22c3.5 0 6 2.4 6 5.5v1.5H81c-1.8 0-3-1.2-3-3v-1c0-1.8 1.5-3 4-3z" fill="#FFF9EE" stroke="#233044" stroke-width="2.2" />
+            <path d="M88 179.5h12" stroke="#FF9933" stroke-width="2.6" stroke-linecap="round" />
+          </g>
+
+          <g id="sahil-body-group">
+            <g id="sahil-arm-l">
+              <path d="M56 102L43 128" stroke="#4A2E20" stroke-width="13.5" stroke-linecap="round" />
+              <path d="M56 102L43 128" stroke="#9D6644" stroke-width="9" stroke-linecap="round" />
+              <circle cx="42" cy="131" r="5.5" fill="#DB9563" stroke="#4A2E20" stroke-width="2.2" />
+            </g>
+
+            <!-- Right Connected Arm + Hand Props (Pen, Rose Flower, Letter) -->
+            <g id="sahil-arm-r">
+              <path d="M104 102L117 128" stroke="#4A2E20" stroke-width="13.5" stroke-linecap="round" />
+              <path d="M104 102L117 128" stroke="#9D6644" stroke-width="9" stroke-linecap="round" />
+
+              <!-- Prop 1: Pen held in Sahil's hand -->
+              <g id="prop-pen" class="pocket-prop" aria-hidden="true">
+                <path d="M117 129l6-17 4.5 1.5-6 17z" fill="#233044" stroke="#233044" stroke-width="1.4" stroke-linejoin="round" />
+                <path d="M123 112l2.2-5.5 2.3 1.5z" fill="#FF9933" stroke="#233044" stroke-width="1.2" />
+              </g>
+
+              <!-- Prop 2: Rose Flower held cleanly in Sahil's hand -->
+              <g id="prop-flower" class="pocket-prop" aria-hidden="true">
+                <!-- Stem resting right in hand (118, 131) up to bloom -->
+                <path d="M118 133c1-8 4-16 7-23" stroke="#3B7A57" stroke-width="2.8" stroke-linecap="round" />
+                <!-- Leaf on stem -->
+                <path d="M121 122c5-2 8 1 9 4-4 1-7 0-9-4z" fill="#58A87C" stroke="#233044" stroke-width="1.5" stroke-linejoin="round" />
+                <!-- Layered Rose Petals & Bloom -->
+                <circle cx="126" cy="105" r="7.5" fill="#E85A7A" stroke="#4A2E20" stroke-width="1.9" />
+                <path d="M120 103c2-3 6-4 9-1 2 2 2 5 0 7-3 2-7 1-9-2z" fill="#F47A96" stroke="#4A2E20" stroke-width="1.5" />
+                <path d="M123 105c2-2 5-2 6 0 1 2 0 4-2 5-2 1-4 0-4-2z" fill="#FF99B0" />
+              </g>
+
+              <!-- Prop 3: Letter -->
+              <g id="prop-letter" class="pocket-prop" aria-hidden="true">
+                <rect x="113" y="111" width="18" height="13" rx="2.5" fill="#FFF9EE" stroke="#233044" stroke-width="1.8" />
+                <path d="M114 112l8 5.5 8-5.5" stroke="#233044" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="122" cy="118" r="2.2" fill="#E85A7A" />
+              </g>
+
+              <!-- Hand drawn on top of stem/pen so item sits naturally inside Sahil's hand -->
+              <circle cx="118" cy="131" r="5.6" fill="#DB9563" stroke="#4A2E20" stroke-width="2.2" />
+            </g>
+
+            <!-- Brown Sweater Torso + Gold Chain + Pocket -->
+            <path d="M52 96c0-5 8-9 28-9s28 4 28 9l4 50H48l4-50z" fill="#9D6644" stroke="#4A2E20" stroke-width="2.5" stroke-linejoin="round" />
+            <path d="M66 91c4 8 9 11 14 11s10-3 14-11" fill="none" stroke="#4A2E20" stroke-width="2.2" stroke-linecap="round" />
+            <path d="M70 94c3 13 6 20 10 20s7-7 10-20" fill="none" stroke="#F8C63D" stroke-width="2.4" stroke-linecap="round" />
+            <rect x="85" y="120" width="14" height="10" rx="2.5" fill="#8A5637" stroke="#4A2E20" stroke-width="2" />
+
+            <!-- Neck -->
+            <rect x="71" y="80" width="18" height="14" rx="6" fill="#C98353" stroke="#4A2E20" stroke-width="2.2" />
+
+            <!-- Head Group -->
+            <g id="sahil-head-group">
+              <ellipse cx="48" cy="57" rx="5.2" ry="7.5" fill="#D58D5B" stroke="#4A2E20" stroke-width="2.2" />
+              <ellipse cx="112" cy="57" rx="5.2" ry="7.5" fill="#D58D5B" stroke="#4A2E20" stroke-width="2.2" />
+
+              <path d="M51 40c0-15 12-24 29-24s29 9 29 24v17c0 17-11 29-29 29S51 74 51 57V40z" fill="#DB9563" stroke="#4A2E20" stroke-width="2.4" />
+
+              <ellipse id="sahil-blush-l" cx="61" cy="65" rx="5" ry="2.6" fill="#EBA878" opacity="0.65" />
+              <ellipse id="sahil-blush-r" cx="99" cy="65" rx="5" ry="2.6" fill="#EBA878" opacity="0.65" />
+
+              <path d="M47 45c-4-7-5-18 0-26 4-5 9-6 14-11 5-5 13-9 22-8 7 1 12 4 17 3 6-2 15 3 18 10 3 8 2 17-2 24-2 4-3 6-5 6-1-8-3-14-7-18-5-4-13-2-20-4-8-2-15 1-21 5-5 4-7 10-8 18-2 1-4-1-6 0z" fill="#2A3244" stroke="#4A2E20" stroke-width="2.3" stroke-linejoin="round" />
+
+              <path d="M57 42c4-3 11-3 15-0.5" stroke="#2A3244" stroke-width="3.2" stroke-linecap="round" />
+              <path d="M88 41.5c4-2.5 11-2.5 15 0.5" stroke="#2A3244" stroke-width="3.2" stroke-linecap="round" />
+
+              <ellipse cx="65" cy="53" rx="7" ry="7.8" fill="#FFF9EE" stroke="#233044" stroke-width="2" />
+              <circle cx="65.5" cy="53" r="3.3" fill="#233044" />
+              <circle cx="66.8" cy="51.5" r="1.2" fill="#FFF9EE" />
+
+              <ellipse cx="95" cy="53" rx="7" ry="7.8" fill="#FFF9EE" stroke="#233044" stroke-width="2" />
+              <circle cx="95.5" cy="53" r="3.3" fill="#233044" />
+              <circle cx="96.8" cy="51.5" r="1.2" fill="#FFF9EE" />
+
+              <path d="M80 52c-1.2 5-2 8.5-0.4 11 1.2 1.6 4.6 1.6 5.8 0" stroke="#4A2E20" stroke-width="2" stroke-linecap="round" />
+              <g stroke="#233044" stroke-width="2" fill="none">
+                <rect x="53" y="45" width="23" height="17" rx="5" fill="rgba(255, 249, 238, 0.18)" />
+                <rect x="84" y="45" width="23" height="17" rx="5" fill="rgba(255, 249, 238, 0.18)" />
+                <path d="M76 48h8M76 52h8" stroke-linecap="round" />
+              </g>
+
+              <path d="M70 70c3-3 6.5-3 10-1.2 3.5-1.8 7-1.8 10 1.2-2.6 1.3-6.4 0.7-10-0.5-3.6 1.2-7.4 1.8-10 0.5z" fill="#2A3244" />
+              <path d="M74 75c3.5 2.8 8.5 2.8 12 0" stroke="#4A2E20" stroke-width="2" stroke-linecap="round" />
+              <path d="M72 82c2.8 3 5.4 4.8 8 4.8s5.2-1.8 8-4.8c-2.6 1-5.3 1.5-8 1.5s-5.4-0.5-8-1.5z" fill="#2A3244" />
+            </g>
+          </g>
+        </svg>
+      </div>
+
+    </main>
+
+    <footer class="top-bar" style="justify-content:center;opacity:0.85;">
+      <span class="font-mono-badge" style="font-size:0.75rem;">Made with care by Sahil • Muskan I Love You</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const EMAILJS_CONFIG = {
+        publicKey: 'p9koixXr9cEUl1l2I',
+        templateId: 'template_5c1g2re',
+        serviceId: 'service_6pa90vq',
+        recipientEmail: 'guptasahil.200628@gmail.com'
+      };
+
+      let emailjsReady = false;
+      if (window.emailjs && EMAILJS_CONFIG.publicKey) {
+        try {
+          emailjs.init({ publicKey: EMAILJS_CONFIG.publicKey });
+          emailjsReady = true;
+        } catch (err) {
+          console.error('EmailJS init failed:', err);
+          emailjsReady = false;
+        }
+      }
+
+      const OPENING_PROMPT = 'Kya tujhe mujhse abhi bhi pyaar hai';
+      const ENVELOPE_PROMPT = 'Tujhe ye dekhna chahiye';
+      const PAPER_NOTE_TEXT = 'Sirf tere liye...';
+
+      const chainMessages = [
+        'Mujhe tere bina nhi rehna, past me tere sath tha essliye bohot acche cheeze hue, present me thodi khamiya hai per future tere sath he krna hai, Kya krne dogi?'
+      ];
+
+      let currentStep = 0;
+      let activeProp = null;
+      let propTimer = null;
+      let reactionTimer = null;
+      let writeInterval = null;
+      let loveTimeout = null;
+
+      const stageEnvelope = document.getElementById('stageEnvelope');
+      const stageOpening = document.getElementById('stageOpening');
+      const stageChain = document.getElementById('stageChain');
+      const stageCelebrate = document.getElementById('stageCelebrate');
+      const stepIndicator = document.getElementById('stepIndicator');
+      const chainMessageEl = document.getElementById('chainMessage');
+      const sahilDock = document.getElementById('sahilDock');
+      const btnAccha = document.getElementById('btnAccha');
+      const btnHnn = document.getElementById('btnHnn');
+
+      const openingPaperSheet = document.getElementById('openingPaperSheet');
+      const openingPaperInk = document.getElementById('openingPaperInk');
+      const loveLineOne = document.getElementById('loveLineOne');
+      const loveLineTwo = document.getElementById('loveLineTwo');
+
+      const propEls = {
+        pen: document.getElementById('prop-pen'),
+        flower: document.getElementById('prop-flower'),
+        letter: document.getElementById('prop-letter')
+      };
+
+      function clearWritingTimers() {
+        clearInterval(writeInterval);
+        clearTimeout(loveTimeout);
+        writeInterval = null;
+        loveTimeout = null;
+        openingPaperSheet.classList.remove('is-writing');
+        sahilDock.classList.remove('writing-note');
+      }
+
+      function stowPocketProp() {
+        clearTimeout(propTimer);
+        activeProp = null;
+        Object.values(propEls).forEach(el => {
+          if (el) el.classList.remove('active-prop');
+        });
+        sahilDock.classList.remove('pocket-reaching', 'presenting-prop', 'holding-rose');
+      }
+
+      /* Pulls one item from Sahil's pocket and places it cleanly in his hand */
+      function pullPocketProp(propName, autoStowMs = 2600) {
+        stowPocketProp();
+        const target = propEls[propName];
+        if (!target) return;
+        activeProp = propName;
+
+        sahilDock.classList.add('pocket-reaching');
+        propTimer = setTimeout(() => {
+          if (activeProp !== propName) return;
+          sahilDock.classList.remove('pocket-reaching');
+          sahilDock.classList.add('presenting-prop');
+          if (propName === 'flower') {
+            sahilDock.classList.add('holding-rose');
+          }
+          target.classList.add('active-prop');
+
+          if (autoStowMs > 0) {
+            propTimer = setTimeout(() => {
+              if (activeProp === propName) {
+                stowPocketProp();
+              }
+            }, autoStowMs);
+          }
+        }, 200);
+      }
+
+      /* Sahil notes down on the paper using the pen in his hand when envelope opens */
+      function writeOnPaperWithPen(text, targetEl, sheetEl, onDone) {
+        clearWritingTimers();
+        targetEl.textContent = '';
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          targetEl.textContent = text;
+          if (onDone) onDone();
+          return;
+        }
+
+        pullPocketProp('pen', 0);
+        if (sheetEl) sheetEl.classList.add('is-writing');
+
+        let idx = 0;
+        setTimeout(() => {
+          sahilDock.classList.add('writing-note');
+          writeInterval = setInterval(() => {
+            idx += 1;
+            targetEl.textContent = text.slice(0, idx);
+            if (idx >= text.length) {
+              clearInterval(writeInterval);
+              writeInterval = null;
+              sahilDock.classList.remove('writing-note');
+              if (sheetEl) sheetEl.classList.remove('is-writing');
+              stowPocketProp();
+              if (onDone) onDone();
+            }
+          }, 72);
+        }, 240);
+      }
+
+      /* When Yes is tapped on final message: Sahil writes "Muskan," then "I love you" and holds rose in hand */
+      function runFinalLoveWritingAndRose() {
+        clearWritingTimers();
+        loveLineOne.textContent = '';
+        loveLineTwo.textContent = '';
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          loveLineOne.textContent = 'Muskan,';
+          loveLineTwo.textContent = 'I love you';
+          pullPocketProp('flower', 0);
+          return;
+        }
+
+        pullPocketProp('pen', 0);
+        sahilDock.classList.add('writing-note');
+
+        const line1 = 'Muskan,';
+        const line2 = 'I love you';
+        let i = 0;
+
+        setTimeout(() => {
+          writeInterval = setInterval(() => {
+            i += 1;
+            loveLineOne.textContent = line1.slice(0, i);
+            if (i >= line1.length) {
+              clearInterval(writeInterval);
+              writeInterval = null;
+
+              loveTimeout = setTimeout(() => {
+                let j = 0;
+                writeInterval = setInterval(() => {
+                  j += 1;
+                  loveLineTwo.textContent = line2.slice(0, j);
+                  if (j >= line2.length) {
+                    clearInterval(writeInterval);
+                    writeInterval = null;
+                    sahilDock.classList.remove('writing-note');
+                    stowPocketProp();
+                    pullPocketProp('flower', 0);
+                    triggerSahilReaction('cheer');
+                    spawnFloatingHearts(16);
+                  }
+                }, 78);
+              }, 240);
+            }
+          }, 80);
+        }, 260);
+      }
+
+      function sanitizeField(val, fallback = 'none', maxLen = 400) {
+        if (val === null || val === undefined) return fallback;
+        const cleaned = String(val)
+          .replace(/[\u0000-\u001F\u007F-\u009F]/g, ' ')
+          .replace(/[<>]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        return (cleaned || fallback).slice(0, maxLen);
+      }
+
+      function getSafeIstTimestamp() {
+        try {
+          const raw = new Intl.DateTimeFormat('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            dateStyle: 'medium',
+            timeStyle: 'medium'
+          }).format(new Date());
+          return sanitizeField(`${raw} IST`, 'IST Time', 60);
+        } catch (err) {
+          return sanitizeField(new Date().toISOString(), 'UTC Time', 60);
+        }
+      }
+
+      function showCard(cardEl) {
+        [stageEnvelope, stageOpening, stageChain, stageCelebrate].forEach(el => {
+          el.classList.add('is-hidden');
+          el.classList.remove('pop-enter');
+        });
+        cardEl.classList.remove('is-hidden');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('pop-enter');
+      }
+
+      function renderChainMessage() {
+        const total = chainMessages.length;
+        const text = chainMessages[currentStep] || '';
+        stepIndicator.textContent = `MESSAGE ${currentStep + 1} OF ${total}`;
+        chainMessageEl.textContent = text;
+      }
+
+      function triggerSahilReaction(type) {
+        clearTimeout(reactionTimer);
+        sahilDock.classList.remove('cheer', 'cheek-tilt');
+        void sahilDock.offsetWidth;
+        sahilDock.classList.add(type);
+        reactionTimer = setTimeout(() => {
+          sahilDock.classList.remove(type);
+        }, 900);
+      }
+
+      function spawnFloatingHearts(count = 14) {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        const hearts = ['❤️', '💖', '🌹', '✨'];
+        for (let i = 0; i < count; i++) {
+          const h = document.createElement('div');
+          h.className = 'floating-heart';
+          h.textContent = hearts[i % hearts.length];
+          h.style.left = (18 + Math.random() * 64) + 'vw';
+          h.style.top = (52 + Math.random() * 26) + 'vh';
+          h.style.setProperty('--drift-x', ((Math.random() - 0.5) * 90).toFixed(0) + 'px');
+          h.style.setProperty('--rot', ((Math.random() - 0.5) * 32).toFixed(0) + 'deg');
+          h.style.animationDelay = (i * 0.08) + 's';
+          document.body.appendChild(h);
+          setTimeout(() => h.remove(), 2100);
+        }
+      }
+
+      function sendTapEmail({ choice, eventLabel, answeredMessage, stepNumber, totalSteps, isFinalMessage, nextAction }) {
+        const safeParams = {
+          to_email: sanitizeField(EMAILJS_CONFIG.recipientEmail, 'guptasahil.200628@gmail.com', 120),
+          recipient_email: sanitizeField(EMAILJS_CONFIG.recipientEmail, 'guptasahil.200628@gmail.com', 120),
+          choice: sanitizeField(choice, 'TAP', 30),
+          event_label: sanitizeField(eventLabel, 'interaction', 50),
+          answered_message: sanitizeField(answeredMessage, 'none', 450),
+          step_number: String(Math.max(0, Number(stepNumber) || 0)),
+          total_steps: String(Math.max(1, Number(totalSteps) || chainMessages.length)),
+          is_final_message: isFinalMessage ? 'true' : 'false',
+          next_action: sanitizeField(nextAction, 'advance', 60),
+          timestamp_ist: getSafeIstTimestamp(),
+          tap_id: sanitizeField(`${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, 'tap', 32)
+        };
+
+        if (!emailjsReady || !window.emailjs) {
+          return Promise.resolve();
+        }
+
+        return emailjs
+          .send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.templateId, safeParams)
+          .catch((err) => {
+            console.error('EmailJS send failed:', err);
+          });
+      }
+
+      /* Stage 1 -> Envelope opens -> Sahil notes down on paper with his pen */
+      function openEnvelope() {
+        if (stageEnvelope.classList.contains('opening')) return;
+        sendTapEmail({
+          choice: 'OPEN_ENVELOPE',
+          eventLabel: 'Envelope Opened',
+          answeredMessage: ENVELOPE_PROMPT,
+          stepNumber: 0,
+          totalSteps: chainMessages.length,
+          isFinalMessage: false,
+          nextAction: 'show_opening_question'
+        });
+
+        stowPocketProp();
+        stageEnvelope.classList.add('opening');
+        setTimeout(() => {
+          stageEnvelope.classList.remove('opening');
+          showCard(stageOpening);
+          writeOnPaperWithPen(PAPER_NOTE_TEXT, openingPaperInk, openingPaperSheet);
+        }, 320);
+      }
+
+      stageEnvelope.addEventListener('click', openEnvelope);
+      stageEnvelope.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openEnvelope();
+        }
+      });
+
+      /* Stage 2 -> Accha / Hnn */
+      function advanceFromOpening(btnEl, choiceName, animClass, sahilMood, propKey) {
+        clearWritingTimers();
+        sendTapEmail({
+          choice: choiceName,
+          eventLabel: choiceName === 'ACCHA' ? 'Accha Tapped' : 'Hnn Tapped',
+          answeredMessage: OPENING_PROMPT,
+          stepNumber: 0,
+          totalSteps: chainMessages.length,
+          isFinalMessage: false,
+          nextAction: 'enter_message_chain'
+        });
+
+        btnEl.classList.remove('react-hnn', 'react-accha');
+        void btnEl.offsetWidth;
+        btnEl.classList.add(animClass);
+        triggerSahilReaction(sahilMood);
+        pullPocketProp(propKey, 1800);
+        setTimeout(() => {
+          currentStep = 0;
+          renderChainMessage();
+          showCard(stageChain);
+        }, 320);
+      }
+
+      btnAccha.addEventListener('click', () => advanceFromOpening(btnAccha, 'ACCHA', 'react-accha', 'cheek-tilt', 'pen'));
+      btnHnn.addEventListener('click', () => advanceFromOpening(btnHnn, 'HNN', 'react-hnn', 'cheer', 'letter'));
+
+      /* Stage 3 -> Yes / No */
+      function handleChainTap(choice) {
+        const answeredMessage = chainMessages[currentStep] || '';
+        const isFinal = currentStep === chainMessages.length - 1;
+
+        if (!isFinal) {
+          sendTapEmail({
+            choice,
+            eventLabel: `Message ${currentStep + 1} ${choice}`,
+            answeredMessage,
+            stepNumber: currentStep + 1,
+            totalSteps: chainMessages.length,
+            isFinalMessage: false,
+            nextAction: 'advance_next_message'
+          });
+          currentStep += 1;
+          renderChainMessage();
+          showCard(stageChain);
+          triggerSahilReaction(choice === 'YES' ? 'cheer' : 'cheek-tilt');
+          pullPocketProp(choice === 'YES' ? 'flower' : 'pen', 1800);
+          return;
+        }
+
+        if (choice === 'YES') {
+          sendTapEmail({
+            choice: 'YES',
+            eventLabel: 'Final Message YES',
+            answeredMessage,
+            stepNumber: currentStep + 1,
+            totalSteps: chainMessages.length,
+            isFinalMessage: true,
+            nextAction: 'final_yes_celebrate'
+          });
+          showCard(stageCelebrate);
+          runFinalLoveWritingAndRose();
+        } else {
+          sendTapEmail({
+            choice: 'NO',
+            eventLabel: 'Final Message NO',
+            answeredMessage,
+            stepNumber: currentStep + 1,
+            totalSteps: chainMessages.length,
+            isFinalMessage: true,
+            nextAction: 'final_no_reset_envelope'
+          });
+          clearWritingTimers();
+          stowPocketProp();
+          triggerSahilReaction('cheek-tilt');
+          currentStep = 0;
+          showCard(stageEnvelope);
+        }
+      }
+
+      document.getElementById('btnYes').addEventListener('click', () => handleChainTap('YES'));
+      document.getElementById('btnNo').addEventListener('click', () => handleChainTap('NO'));
+
+      document.getElementById('btnReplay').addEventListener('click', () => {
+        clearWritingTimers();
+        stowPocketProp();
+        currentStep = 0;
+        showCard(stageEnvelope);
+      });
+    })();
+  </script>
+</body>
+</html>

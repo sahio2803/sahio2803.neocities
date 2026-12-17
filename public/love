@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Prevent search engines from indexing this page -->
+    <meta name="robots" content="noindex, nofollow">
+    <title>Muskan I Love You — 3D Typographic Rose</title>
+
+    <!-- Tailwind CSS for sleek, responsive UI controls -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Three.js r128 for 3D WebGL rendering -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!-- Elegant typography pairing: Cormorant Garamond for poetic text & JetBrains Mono for subtle HUD -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Base viewport lock to prevent unwanted bounce/scroll on mobile */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #020103;
+            color: #fce7f3;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            touch-action: none;
+            user-select: none;
+        }
+
+        /* Fullscreen WebGL canvas container */
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: radial-gradient(circle at 50% 42%, #18040e 0%, #070105 48%, #010002 100%);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        canvas:active {
+            cursor: grabbing;
+        }
+
+        /* Subtle glassmorphism HUD styling */
+        .hud-glass {
+            background: rgba(14, 5, 11, 0.58);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 130, 185, 0.16);
+        }
+
+        .font-mono-hud {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .font-poetic {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* Glowing active phase dot */
+        .phase-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 9999px;
+            transition: all 0.35s ease;
+        }
+
+        .phase-btn.active .phase-dot {
+            box-shadow: 0 0 10px currentColor, 0 0 18px currentColor;
+            transform: scale(1.25);
+        }
+
+        /* Poetic quote reveal transition */
+        #quote-overlay {
+            transition: opacity 1.6s ease, transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .quote-hidden {
+            opacity: 0;
+            transform: translateY(14px);
+            pointer-events: none;
+        }
+
+        .quote-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Subtle pulsing indicator */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 1; }
+        }
+        .animate-soft-pulse {
+            animation: pulseGlow 2.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fullscreen 3D WebGL Canvas -->
+    <div id="canvas-container"></div>
+
+    <!-- Top Minimalist Header Bar (Inspired by the Code/Three.js Preview Aesthetic) -->
+    <header class="fixed top-0 left-0 right-0 z-20 pointer-events-none px-3 sm:px-6 pt-3 sm:pt-4">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
+            <!-- macOS-style subtle title badge -->
+            <div class="hud-glass rounded-full px-3.5 py-1.5 flex items-center gap-2.5 pointer-events-auto shadow-lg">
+                <span class="flex items-center gap-1.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400/80"></span>
+                </span>
+                <span class="font-mono-hud text-[11px] sm:text-xs text-pink-100/80 tracking-wide truncate max-w-[190px] sm:max-w-none">
+                    Muskan_I_Love_You — Three.js
+                </span>
+            </div>
+
+            <!-- Right quick action buttons -->
+            <div class="flex items-center gap-2 pointer-events-auto">
+                <button id="btn-replay" title="Replay Animation"
+                    class="hud-glass hover:bg-pink-500/20 active:scale-95 transition-all rounded-full px-3 py-1.5 text-xs font-mono-hud text-pink-100/90 flex items-center gap-1.5 shadow-lg">
+                    <svg class="w-3.5 h-3.5 text-pink-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden sm:inline">Replay</span>
+                </button>
+                <button id="btn-toggle-hud" title="Toggle Info"
+                    class="hud-glass hover:bg-pink-500/20 active:scale-95 transition-all rounded-full p-2 text-pink-200/80 shadow-lg">
+                    <svg id="icon-eye" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Left Floating Telemetry Counter (Matches the Video's Left Stats Overlay) -->
+    <aside id="stats-hud" class="fixed top-16 sm:top-20 left-3.5 sm:left-6 z-20 pointer-events-none transition-opacity duration-500">
+        <div class="space-y-2.5 sm:space-y-3">
+            <div>
+                <div class="font-mono-hud text-[10px] sm:text-[11px] uppercase tracking-widest text-pink-300/60">
+                    sentences
+                </div>
+                <div class="font-mono-hud text-sm sm:text-base text-pink-100 font-medium tracking-tight">
+                    <span id="counter-words">0</span>
+                    <span class="text-pink-400/50 text-xs font-normal">/ 11,400</span>
+                </div>
+            </div>
+            <div>
+                <div class="font-mono-hud text-[10px] sm:text-[11px] uppercase tracking-widest text-pink-300/60">
+                    phrase
+                </div>
+                <div class="font-poetic italic text-base sm:text-lg text-pink-200/95 tracking-wide drop-shadow-[0_0_10px_rgba(255,105,180,0.45)]">
+                    “Muskan I love you”
+                </div>
+            </div>
+            <div class="hidden sm:block pt-1">
+                <div class="font-mono-hud text-[10px] text-pink-200/40">
+                    drag to rotate · scroll/pinch to zoom
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Poetic Quote Revealed in the Final Stage -->
+    <div id="quote-overlay" class="fixed bottom-20 sm:bottom-24 left-0 right-0 z-20 pointer-events-none px-5 text-center quote-hidden">
+        <p class="font-poetic italic text-xl sm:text-3xl text-pink-100/95 tracking-wide drop-shadow-[0_2px_18px_rgba(255,80,150,0.65)] max-w-xl mx-auto leading-snug">
+            Every petal, every breath, every heartbeat —<br>
+            <span class="text-pink-300 not-italic font-semibold">Muskan, I love you.</span>
+        </p>
+    </div>
+
+    <!-- Bottom Interactive Phase Bar (Matches bud • stem • bloom • quote from the Video) -->
+    <footer id="bottom-hud" class="fixed bottom-3 sm:bottom-5 left-0 right-0 z-20 px-3 sm:px-6 transition-opacity duration-500">
+        <div class="max-w-xl mx-auto hud-glass rounded-2xl px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+            <!-- Phase Selectors -->
+            <div class="flex items-center gap-1.5 sm:gap-4 overflow-x-auto">
+                <button data-phase="bud" class="phase-btn active flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-white/5 transition-colors text-[11px] sm:text-xs font-mono-hud text-pink-100/90">
+                    <span class="phase-dot bg-pink-400 text-pink-400"></span>
+                    <span>bud</span>
+                </button>
+                <button data-phase="stem" class="phase-btn flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-white/5 transition-colors text-[11px] sm:text-xs font-mono-hud text-pink-100/60">
+                    <span class="phase-dot bg-emerald-400 text-emerald-400"></span>
+                    <span>stem</span>
+                </button>
+                <button data-phase="bloom" class="phase-btn flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-white/5 transition-colors text-[11px] sm:text-xs font-mono-hud text-pink-100/60">
+                    <span class="phase-dot bg-rose-400 text-rose-400"></span>
+                    <span>bloom</span>
+                </button>
+                <button data-phase="quote" class="phase-btn flex items-center gap-1.5 px-2 py-1 rounded-xl hover:bg-white/5 transition-colors text-[11px] sm:text-xs font-mono-hud text-pink-100/60">
+                    <span class="phase-dot bg-fuchsia-300 text-fuchsia-300"></span>
+                    <span>quote</span>
+                </button>
+            </div>
+
+            <!-- Play/Pause & Timer -->
+            <div class="flex items-center gap-2.5 shrink-0 pl-1 border-l border-pink-200/10">
+                <button id="btn-play-pause" title="Play / Pause"
+                    class="p-1.5 rounded-xl bg-pink-500/20 hover:bg-pink-500/35 active:scale-95 transition-all text-pink-200">
+                    <!-- Pause Icon (default playing) -->
+                    <svg id="icon-pause" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+                    </svg>
+                    <!-- Play Icon (hidden initially) -->
+                    <svg id="icon-play" class="w-3.5 h-3.5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </button>
+                <span id="timer-display" class="font-mono-hud text-[11px] sm:text-xs text-pink-200/70 w-10 text-right">
+                    00:00
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Graceful WebGL Error Message Box (Never uses alert) -->
+    <div id="error-box" class="hidden fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/90">
+        <div class="hud-glass rounded-2xl p-6 max-w-md text-center space-y-3">
+            <h2 class="font-poetic text-2xl text-pink-300">WebGL Unavailable</h2>
+            <p id="error-text" class="text-sm text-pink-100/80">
+                Your browser or device could not initialize the 3D WebGL renderer. Please try opening this page in a modern browser.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         *  MUSKAN I LOVE YOU — 3D SCULPTED TYPOGRAPHIC ROSE (THREE.JS + GLSL)
+         * ============================================================================
+         *  Architecture:
+         *   1. Seamless 2048x2048 High-DPI Typographic Surface Texture filled with
+         *      crisp, staggered rows of "Muskan I love you" mapped with unstretched
+         *      arc-length UVs so every word follows the exact 3D curve of each petal.
+         *   2. True Parametric 3D Botanical Rose Geometry (single GPU draw call):
+         *        - 44 golden-angle spiral petals (tight inner bud cone -> deeply cupped
+         *          mid petals -> gracefully recurved outer petals with luminous rims)
+         *        - Rich backlit crimson-velvet shading with real depth occlusion so
+         *          every overlapping petal silhouette stays crisp & unmistakable
+         *        - Glowing emerald-gold heart center nestled inside the inner spiral
+         *   3. Sculpted 3D Stem, 5 Pointed Calyx Sepals, & 2 Compound Rose Leaves
+         *      (6 serrated leaflets) wrapped in emerald-to-mint "Muskan I love you" text.
+         *   4. Swirling Convergence Word Swarm (~2,400 instanced glowing phrases)
+         *      that spirals into the bud during Stage 1 and dissolves smoothly into
+         *      the sculpted bloom, leaving delicate floating whispers around the flower.
+         * ============================================================================
+         */
+
+        // Global animation & scene state
+        const CONFIG = {
+            phrase: "Muskan I love you",
+            displayWordTotal: 12480, // Total typographic phrase count across bloom + swarm
+            totalDuration: 24.0,     // Total timeline length in seconds
+            phaseTimes: {
+                bud: 0.0,
+                stem: 5.0,
+                bloom: 9.2,
+                quote: 18.2
+            },
+            atlasRows: 8,            // Number of typography rows in swarm texture atlas
+            quadAspect: 6.2          // Width-to-height ratio of each swirling text strip
+        };
+
+        let scene, camera, renderer;
+        let petalMesh, stemMesh, coreMesh, swarmMesh, starField;
+        let petalUniforms, stemUniforms, coreUniforms, swarmUniforms;
+
+        // Playback & timeline state
+        let isPlaying = true;
+        let timelineTime = 0.0;      // Current position in the 0..24s+ story
+        let ambientClock = 0.0;      // Continuous clock for swaying & shimmer
+        let lastFrameTime = 0;
+        let hudVisible = true;
+
+        // Interactive Spherical Camera Orbit Controller
+        const camState = {
+            theta: 0.35,             // Horizontal azimuth angle
+            phi: 1.18,               // Vertical polar angle (radians from +Y)
+            radius: 13.0,            // Distance from target
+            targetTheta: 0.35,
+            targetPhi: 1.18,
+            targetRadius: 13.0,
+            lookAt: new THREE.Vector3(0, 0.55, 0),
+            targetLookAt: new THREE.Vector3(0, 0.55, 0),
+            userInteracting: false,
+            userOverrideTimer: 0.0,  // Resumes gentle auto-orbit after inactivity
+            isDragging: false,
+            prevX: 0,
+            prevY: 0,
+            pinchDist: 0
+        };
+
+        /**
+         * Displays a non-blocking message box if WebGL initialization fails.
+         */
+        function showError(message) {
+            const box = document.getElementById('error-box');
+            const txt = document.getElementById('error-text');
+            if (txt) txt.textContent = message;
+            if (box) box.classList.remove('hidden');
+        }
+
+        /**
+         * Deterministic-feel helper for smooth random ranges.
+         */
+        function randRange(min, max) {
+            return min + Math.random() * (max - min);
+        }
+
+        /**
+         * Creates a seamless 2048x2048 tileable typographic alpha/luminance texture
+         * packed tightly with crisp, varied rows of "Muskan I love you" to wrap
+         * cleanly over every curved 3D rose petal, stem, and leaf.
+         */
+        function createSurfaceTypographyTexture() {
+            const size = 2048;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, size, size);
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+
+            const rows = 26;
+            const rowH = size / rows;
+
+            const fontPalette = [
+                'italic 600 66px "Cormorant Garamond", Georgia, serif',
+                '400 50px "Inter", sans-serif',
+                '600 62px "Cormorant Garamond", Georgia, serif',
+                'italic 400 68px "Cormorant Garamond", Georgia, serif',
+                '400 46px "JetBrains Mono", monospace',
+                'italic 600 60px Georgia, serif',
+                '500 48px "Inter", sans-serif'
+            ];
+
+            for (let r = 0; r < rows; r++) {
+                const y = (r + 0.5) * rowH;
+                const fontStr = fontPalette[r % fontPalette.length];
+                ctx.font = fontStr;
+
+                const phrase = 'Muskan I love you';
+                const gap = 36;
+                const phraseW = ctx.measureText(phrase).width;
+                const step = phraseW + gap;
+
+                // Stagger each row horizontally so text flows naturally like editorial calligraphy
+                const offset = -((r * 217) % step);
+
+                for (let x = offset - step; x < size + step; x += step) {
+                    // Subtle warm glow halo
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+                    ctx.shadowBlur = 8;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                    ctx.fillText(phrase, x, y);
+
+                    // Ultra-crisp foreground stroke pass for sharp close-up legibility
+                    ctx.shadowBlur = 0;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(phrase, x, y);
+                    ctx.restore();
+                }
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.wrapS = THREE.RepeatWrapping;
+            texture.wrapT = THREE.RepeatWrapping;
+            texture.generateMipmaps = true;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            if (renderer) {
+                texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            }
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        /**
+         * Creates an offscreen high-resolution texture atlas with 8 stylish rows
+         * of "Muskan I love you" for the swirling convergence words & ambient whispers.
+         */
+        function createSwarmAtlas() {
+            const width = 1024;
+            const height = 1024;
+            const rowH = height / CONFIG.atlasRows;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            ctx.clearRect(0, 0, width, height);
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            const styles = [
+                { font: 'italic 600 72px "Cormorant Garamond", Georgia, serif', text: 'Muskan I love you' },
+                { font: '400 62px "Inter", sans-serif',                        text: 'Muskan I love you' },
+                { font: '600 70px "Cormorant Garamond", Georgia, serif',       text: 'Muskan I love you' },
+                { font: 'italic 400 76px "Cormorant Garamond", Georgia, serif',text: 'Muskan I love you' },
+                { font: '300 58px "JetBrains Mono", monospace',                text: 'Muskan I love you' },
+                { font: 'italic 600 70px Georgia, serif',                      text: 'Muskan I love you' },
+                { font: '500 60px "Inter", sans-serif',                        text: 'Muskan I love you' },
+                { font: 'italic 400 74px "Cormorant Garamond", Georgia, serif',text: 'Muskan I love you' }
+            ];
+
+            for (let i = 0; i < CONFIG.atlasRows; i++) {
+                const cy = i * rowH + rowH * 0.5;
+                const st = styles[i % styles.length];
+
+                ctx.save();
+                ctx.font = st.font;
+                ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.fillText(st.text, width * 0.5, cy, width * 0.92);
+
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(st.text, width * 0.5, cy, width * 0.92);
+                ctx.restore();
+            }
+
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.flipY = false;
+            texture.generateMipmaps = true;
+            texture.minFilter = THREE.LinearMipmapLinearFilter;
+            texture.magFilter = THREE.LinearFilter;
+            if (renderer) {
+                texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            }
+            texture.needsUpdate = true;
+            return texture;
+        }
+
+        /**
+         * Evaluates the graceful S-curve spine of the rose stem for t in [0, 1].
+         * t = 0 sits cleanly underneath the rose calyx; t = 1 is the stem bottom.
+         */
+        function getStemPoint(t) {
+            const y = 0.08 - t * 5.35;
+            const x = Math.sin(t * Math.PI * 1.15) * 0.44 - t * 0.24;
+            const z = Math.cos(t * Math.PI * 0.88) * 0.22 - 0.14;
+            return new THREE.Vector3(x, y, z);
+        }
+
+        /**
+         * Computes a realistic botanical 3D rose petal point.
+         * Shapes a narrow attachment base, lush broad cupped middle, and
+         * signature rose recurved outer lip.
+         *
+         * @param {number} u - Lateral coordinate [-1, 1] across petal width
+         * @param {number} v - Longitudinal coordinate [0, 1] from base to curled lip
+         * @param {number} layer - 0 (tight inner spiral) to 1 (broad outer skirt)
+         * @param {number} baseAngle - Golden-angle phyllotaxis azimuth
+         * @param {boolean} isBud - True for tight closed rosebud, false for full bloom
+         */
+        function evaluateRosePetal(u, v, layer, baseAngle, isBud) {
+            // Classic rose petal silhouette: narrow base, lush rounded upper half, smooth lip
+            const vSafe = Math.max(0.0001, Math.min(0.9999, v));
+            const widthProfile = Math.pow(vSafe, 0.54) * Math.pow(Math.max(0.0, 1.0 - Math.pow(vSafe, 2.65)), 0.44) * 1.38;
+
+            const petalLength = (1.12 + Math.pow(layer, 0.86) * 1.48) * (isBud ? 0.78 : 1.0);
+            const petalWidth  = (0.76 + Math.pow(layer, 0.76) * 1.62) * (isBud ? 0.50 : 1.0);
+
+            // Base attachment steps cleanly outward & gently downward per layer
+            const rBase = isBud
+                ? (0.04 + layer * 0.26)
+                : (0.06 + Math.pow(layer, 1.15) * 0.48);
+            const yBase = isBud
+                ? (0.28 - layer * 0.12)
+                : (0.38 - Math.pow(layer, 1.25) * 0.54);
+
+            // Opening angle from vertical +Y axis (inner petals stay upright, outer open wide)
+            const tilt = isBud
+                ? (0.05 + Math.pow(layer, 0.9) * 0.34)
+                : (0.16 + Math.pow(layer, 0.78) * 1.16);
+
+            const s = v * petalLength;
+            let outward = Math.sin(tilt) * s;
+            let upward  = Math.cos(tilt) * s;
+
+            // Gentle inward belly curve in bud; lush outward swell in bloom
+            if (isBud) {
+                outward += Math.sin(v * Math.PI) * (0.16 + layer * 0.14) - Math.pow(v, 2.2) * 0.24;
+            } else {
+                outward += Math.sin(v * Math.PI) * (0.10 + layer * 0.22);
+            }
+
+            // Signature rose petal recurve (upper lip curls gracefully outward & slightly down)
+            const curlT = Math.max(0.0, (v - 0.50) / 0.50);
+            const curlPow = curlT * curlT;
+            const tipFocus = 0.55 + 0.45 * Math.cos(u * Math.PI * 0.5);
+            if (!isBud) {
+                outward += (0.16 + layer * 0.44) * curlPow * tipFocus * petalLength * 0.34;
+                upward  -= (0.14 + layer * 0.42) * curlPow * tipFocus * petalLength * 0.36;
+            } else {
+                // Bud tips hug inward toward the apex
+                outward -= 0.18 * curlPow * petalLength * 0.28;
+            }
+
+            // Transverse cupping: petal wraps smoothly around the flower axis like a curved bowl
+            const halfW = widthProfile * petalWidth * 0.5;
+            const lx = u * halfW;
+            const arcRadius = Math.max(0.36, rBase + outward + 0.32);
+            const wrapFactor = isBud ? 0.96 : (0.92 - layer * 0.18);
+            const wrapAngle = (lx / arcRadius) * wrapFactor;
+
+            // Concave bowl belly across u (edges curve smoothly inward)
+            const bowlDepth = (1.0 - u * u) * (0.14 + layer * 0.24) * Math.sin(v * Math.PI) * (isBud ? 0.45 : 1.0);
+
+            // Subtle natural organic wave along the curled petal rim
+            const ruffle = Math.sin(u * Math.PI * 2.2 + layer * 13.7) * 0.048 * curlPow * (isBud ? 0.15 : 1.0);
+
+            const finalR = Math.max(0.02, rBase + outward + bowlDepth);
+            const finalAngle = baseAngle + wrapAngle;
+            const finalY = yBase + upward + ruffle;
+
+            return new THREE.Vector3(
+                Math.cos(finalAngle) * finalR,
+                finalY,
+                Math.sin(finalAngle) * finalR
+            );
+        }
+
+        /**
+         * Computes smooth analytical-finite-difference surface normal on a rose petal.
+         */
+        function evaluateRosePetalNormal(u, v, layer, baseAngle, isBud) {
+            const eps = 0.015;
+            const u0 = Math.max(-1.0, u - eps);
+            const u1 = Math.min(1.0, u + eps);
+            const v0 = Math.max(0.002, v - eps);
+            const v1 = Math.min(0.998, v + eps);
+
+            const pU0 = evaluateRosePetal(u0, v, layer, baseAngle, isBud);
+            const pU1 = evaluateRosePetal(u1, v, layer, baseAngle, isBud);
+            const pV0 = evaluateRosePetal(u, v0, layer, baseAngle, isBud);
+            const pV1 = evaluateRosePetal(u, v1, layer, baseAngle, isBud);
+
+            const dU = pU1.sub(pU0);
+            const dV = pV1.sub(pV0);
+            const n = new THREE.Vector3().crossVectors(dV, dU);
+            if (n.lengthSq() < 1e-8) return new THREE.Vector3(0, 1, 0);
+            return n.normalize();
+        }
+
+        /**
+         * Builds the 44 sculpted 3D botanical rose petals in a single merged BufferGeometry
+         * with dual bud/bloom morph targets, smooth normals, and unstretched text UVs.
+         */
+        function buildSculptedRosePetals(surfaceTex) {
+            const numPetals = 44;
+            const goldenAngle = 2.399963229728653; // 137.5077° natural spiral
+            const segU = 14;
+            const segV = 16;
+
+            const vertsPerPetal = (segU + 1) * (segV + 1);
+            const trisPerPetal = segU * segV * 2;
+            const totalVerts = numPetals * vertsPerPetal;
+            const totalIndices = numPetals * trisPerPetal * 3;
+
+            const posBloom = new Float32Array(totalVerts * 3);
+            const posBud   = new Float32Array(totalVerts * 3);
+            const normBloom = new Float32Array(totalVerts * 3);
+            const normBud   = new Float32Array(totalVerts * 3);
+            const textUv   = new Float32Array(totalVerts * 2);
+            const petalUv  = new Float32Array(totalVerts * 2);
+            const meta     = new Float32Array(totalVerts * 4); // x=layer, y=bloomOrder, z=petalSeed, w=baseAngle
+            const indices  = new Uint32Array(totalIndices);
+
+            let vCursor = 0;
+            let iCursor = 0;
+
+            for (let p = 0; p < numPetals; p++) {
+                const layer = p / (numPetals - 1);
+                const baseAngle = p * goldenAngle;
+                const petalSeed = (p * 0.371) % 1.0;
+
+                // Outer petals unfurl slightly ahead of inner core for natural blooming cascade
+                const bloomOrder = (1.0 - layer) * 0.72 + (p % 3) * 0.04;
+
+                // Proportional UV scaling factors so text never stretches or squishes
+                const petalLen = 1.12 + Math.pow(layer, 0.86) * 1.48;
+                const petalWid = 0.76 + Math.pow(layer, 0.76) * 1.62;
+                const uvOffsetX = (p * 0.273) % 1.0;
+                const uvOffsetY = (p * 0.419) % 1.0;
+
+                const baseVertexIndex = vCursor;
+
+                for (let iv = 0; iv <= segV; iv++) {
+                    const v = iv / segV;
+                    const vSafe = Math.max(0.0001, Math.min(0.9999, v));
+                    const wProfile = Math.pow(vSafe, 0.54) * Math.pow(Math.max(0.0, 1.0 - Math.pow(vSafe, 2.65)), 0.44) * 1.38;
+
+                    for (let iu = 0; iu <= segU; iu++) {
+                        const u = (iu / segU) * 2.0 - 1.0;
+
+                        const pb = evaluateRosePetal(u, v, layer, baseAngle, false);
+                        const pu = evaluateRosePetal(u, v, layer, baseAngle, true);
+                        const nb = evaluateRosePetalNormal(u, v, layer, baseAngle, false);
+                        const nu = evaluateRosePetalNormal(u, v, layer, baseAngle, true);
+
+                        const v3 = vCursor * 3;
+                        const v2 = vCursor * 2;
+                        const v4 = vCursor * 4;
+
+                        posBloom[v3]     = pb.x;
+                        posBloom[v3 + 1] = pb.y;
+                        posBloom[v3 + 2] = pb.z;
+
+                        posBud[v3]     = pu.x;
+                        posBud[v3 + 1] = pu.y;
+                        posBud[v3 + 2] = pu.z;
+
+                        normBloom[v3]     = nb.x;
+                        normBloom[v3 + 1] = nb.y;
+                        normBloom[v3 + 2] = nb.z;
+
+                        normBud[v3]     = nu.x;
+                        normBud[v3 + 1] = nu.y;
+                        normBud[v3 + 2] = nu.z;
+
+                        // Planar arc-proportional UVs: keeps "Muskan I love you" 100% crisp & unstretched!
+                        const physicalX = u * wProfile * petalWid * 0.5;
+                        const physicalY = v * petalLen;
+                        const textDensity = 0.56; // World-units to texture repeats
+                        textUv[v2]     = physicalX * textDensity + uvOffsetX;
+                        textUv[v2 + 1] = physicalY * textDensity + uvOffsetY;
+
+                        petalUv[v2]     = u;
+                        petalUv[v2 + 1] = v;
+
+                        meta[v4]     = layer;
+                        meta[v4 + 1] = bloomOrder;
+                        meta[v4 + 2] = petalSeed;
+                        meta[v4 + 3] = baseAngle;
+
+                        vCursor++;
+                    }
+                }
+
+                // Build clean triangle grid for this petal
+                const rowStride = segU + 1;
+                for (let iv = 0; iv < segV; iv++) {
+                    for (let iu = 0; iu < segU; iu++) {
+                        const a = baseVertexIndex + iv * rowStride + iu;
+                        const b = a + 1;
+                        const c = a + rowStride;
+                        const d = c + 1;
+
+                        indices[iCursor++] = a;
+                        indices[iCursor++] = c;
+                        indices[iCursor++] = b;
+
+                        indices[iCursor++] = b;
+                        indices[iCursor++] = c;
+                        indices[iCursor++] = d;
+                    }
+                }
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position',  new THREE.BufferAttribute(posBloom, 3));
+            geometry.setAttribute('aPosBud',   new THREE.BufferAttribute(posBud, 3));
+            geometry.setAttribute('normal',    new THREE.BufferAttribute(normBloom, 3));
+            geometry.setAttribute('aNormBud',  new THREE.BufferAttribute(normBud, 3));
+            geometry.setAttribute('uv',        new THREE.BufferAttribute(textUv, 2));
+            geometry.setAttribute('aPetalUv',  new THREE.BufferAttribute(petalUv, 2));
+            geometry.setAttribute('aMeta',     new THREE.BufferAttribute(meta, 4));
+            geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+
+            petalUniforms = {
+                uTextMap:       { value: surfaceTex },
+                uTime:          { value: 0.0 },
+                uBudProgress:   { value: 0.0 },
+                uBloomProgress: { value: 0.0 }
+            };
+
+            const vertexShader = `
+                attribute vec3 aPosBud;
+                attribute vec3 aNormBud;
+                attribute vec2 aPetalUv;
+                attribute vec4 aMeta; // x=layer, y=bloomOrder, z=seed, w=baseAngle
+
+                uniform float uTime;
+                uniform float uBudProgress;
+                uniform float uBloomProgress;
+
+                varying vec2 vTextUv;
+                varying vec2 vPetalUv;
+                varying vec3 vNormal;
+                varying vec3 vViewDir;
+                varying float vLayer;
+                varying float vVisibility;
+                varying float vSeed;
+
+                float easeInOutCubic(float x) {
+                    float t = clamp(x, 0.0, 1.0);
+                    return t < 0.5 ? 4.0 * t * t * t : 1.0 - pow(-2.0 * t + 2.0, 3.0) / 2.0;
+                }
+
+                float easeOutCubic(float x) {
+                    float t = clamp(x, 0.0, 1.0);
+                    return 1.0 - pow(1.0 - t, 3.0);
+                }
+
+                void main() {
+                    float layer      = aMeta.x;
+                    float bloomOrder = aMeta.y;
+                    float seed       = aMeta.z;
+
+                    // Phase 1: Petals materialize gracefully inside the converging word swarm
+                    float formLocal = easeOutCubic((uBudProgress - 0.16) / 0.84);
+                    // Phase 3: Petals unfurl layer by layer from closed bud to full lush rose
+                    float bloomLocal = easeInOutCubic((uBloomProgress * 1.48) - bloomOrder * 0.48);
+
+                    vec3 morphedPos  = mix(aPosBud, position, bloomLocal);
+                    vec3 morphedNorm = normalize(mix(aNormBud, normal, bloomLocal));
+
+                    // Subtle expansion-in from tiny closed core during early bud formation
+                    morphedPos *= (0.68 + 0.32 * formLocal);
+
+                    // Delicate living breath / gentle breeze ripple along outer tips
+                    float tipWeight = pow(aPetalUv.y, 1.8) * (0.35 + 0.65 * bloomLocal);
+                    float breath = sin(uTime * 1.25 + seed * 6.2831 + aPetalUv.x * 1.5) * 0.038 * tipWeight;
+                    morphedPos += morphedNorm * breath;
+                    morphedPos.y += sin(uTime * 0.9 + layer * 4.0) * 0.025 * tipWeight;
+
+                    vec4 worldPos = modelMatrix * vec4(morphedPos, 1.0);
+                    vec4 mvPos = viewMatrix * worldPos;
+                    gl_Position = projectionMatrix * mvPos;
+
+                    vTextUv     = uv;
+                    vPetalUv    = aPetalUv;
+                    vNormal     = normalize(mat3(modelMatrix) * morphedNorm);
+                    vViewDir    = normalize(cameraPosition - worldPos.xyz);
+                    vLayer      = layer;
+                    vVisibility = formLocal;
+                    vSeed       = seed;
+                }
+            `;
+
+            const fragmentShader = `
+                uniform sampler2D uTextMap;
+                uniform float uTime;
+
+                varying vec2 vTextUv;
+                varying vec2 vPetalUv;
+                varying vec3 vNormal;
+                varying vec3 vViewDir;
+                varying float vLayer;
+                varying float vVisibility;
+                varying float vSeed;
+
+                void main() {
+                    if (vVisibility < 0.02) discard;
+
+                    float u = vPetalUv.x; // -1..1 across petal width
+                    float v = vPetalUv.y; //  0..1 from base to curled lip
+
+                    // Ensure front & back faces of every petal both read left-to-right!
+                    vec2 sampleUv = vTextUv;
+                    if (!gl_FrontFacing) {
+                        sampleUv.x = -sampleUv.x;
+                    }
+
+                    // Sample crisp glowing "Muskan I love you" surface typography
+                    float textMask = texture2D(uTextMap, sampleUv).a;
+
+                    // Flip normal cleanly on backfaces for velvety two-sided lighting
+                    vec3 N = normalize(gl_FrontFacing ? vNormal : -vNormal);
+                    vec3 V = normalize(vViewDir);
+
+                    // Soft romantic studio key + top-back rim lighting
+                    vec3 lightDir1 = normalize(vec3(0.45, 0.85, 0.55));
+                    vec3 lightDir2 = normalize(vec3(-0.6, 0.4, -0.7));
+                    float diff1 = max(dot(N, lightDir1), 0.0);
+                    float diff2 = max(dot(N, lightDir2), 0.0) * 0.45;
+                    float fresnel = pow(1.0 - abs(dot(N, V)), 2.2);
+
+                    // Deep velvety dark-rose gradient from shadowed inner cup to luminous pink lip
+                    vec3 deepVelvet  = vec3(0.11, 0.008, 0.045); // Rich dark crimson shadow at base
+                    vec3 midCrimson  = vec3(0.48, 0.035, 0.19);  // Lush rose body
+                    vec3 brightRose  = vec3(0.88, 0.21, 0.48);   // Vivid rose mid-upper
+                    vec3 rimBlush    = vec3(1.00, 0.78, 0.89);   // Soft glowing petal rim
+
+                    vec3 bodyColor = mix(deepVelvet, midCrimson, smoothstep(0.05, 0.48, v));
+                    bodyColor = mix(bodyColor, brightRose, smoothstep(0.42, 0.88, v));
+                    bodyColor *= (0.58 + 0.52 * diff1 + 0.35 * diff2);
+
+                    // Deepen inner core shadows slightly so outer overlapping petals pop in 3D
+                    float coreAO = mix(0.42, 1.0, smoothstep(0.0, 0.55, v) * (0.65 + 0.35 * vLayer));
+                    bodyColor *= coreAO;
+
+                    // Crisp luminous outline right along the curved rose petal rim
+                    float topEdge  = smoothstep(0.84, 1.0, v);
+                    float sideEdge = smoothstep(0.76, 1.0, abs(u)) * smoothstep(0.12, 0.55, v);
+                    float edgeRim  = clamp(topEdge * 1.15 + sideEdge * 0.72, 0.0, 1.0);
+                    float shimmer  = 0.90 + 0.10 * sin(uTime * 1.8 + vSeed * 12.0 + v * 5.0);
+
+                    // Luminous glowing typography color (rose-pink deeper inside, radiant pink-white at rim)
+                    vec3 textColor = mix(vec3(0.95, 0.42, 0.66), vec3(1.0, 0.92, 0.97), smoothstep(0.25, 0.95, v));
+                    textColor *= (0.72 + 0.45 * coreAO + 0.35 * fresnel) * shimmer;
+
+                    // Blend velvety translucent rose surface with bright glowing words & curled rim
+                    vec3 finalColor = bodyColor * 0.85;
+                    finalColor = mix(finalColor, textColor * 1.18, textMask * 0.92);
+                    finalColor += rimBlush * (edgeRim * 0.48 + fresnel * 0.24 * smoothstep(0.2, 0.85, v));
+
+                    // High opacity on the velvety rose body guarantees crisp petal-over-petal separation!
+                    float alpha = clamp(0.82 + textMask * 0.18 + edgeRim * 0.14, 0.0, 1.0) * vVisibility;
+                    // Smooth fade right at the tiny hidden stem attachment point
+                    alpha *= smoothstep(0.0, 0.06, v);
+
+                    gl_FragColor = vec4(finalColor, alpha);
+                }
+            `;
+
+            const material = new THREE.ShaderMaterial({
+                uniforms: petalUniforms,
+                vertexShader,
+                fragmentShader,
+                transparent: true,
+                depthTest: true,
+                depthWrite: true,
+                side: THREE.DoubleSide
+            });
+
+            petalMesh = new THREE.Mesh(geometry, material);
+            petalMesh.frustumCulled = false;
+            scene.add(petalMesh);
+        }
+
+        /**
+         * Builds the sculpted 3D curved rose stem, 5 pointed calyx sepals, and
+         * 2 lush compound rose leaves (6 serrated leaflets + petioles) wrapped
+         * in glowing emerald-to-mint "Muskan I love you" typography.
+         */
+        function buildSculptedStemAndLeaves(surfaceTex) {
+            const positions = [];
+            const normals   = [];
+            const textUvs   = [];
+            const leafUvs   = []; // x=edgeFactor, y=growOrder
+            const indices   = [];
+
+            let vertOffset = 0;
+
+            /**
+             * Helper to append a parametric grid surface into the merged stem/leaf geometry.
+             */
+            function addSurfaceGrid(segU, segV, evalFn) {
+                const startIdx = vertOffset;
+                for (let iv = 0; iv <= segV; iv++) {
+                    const v = iv / segV;
+                    for (let iu = 0; iu <= segU; iu++) {
+                        const u = iu / segU;
+                        const res = evalFn(u, v);
+                        positions.push(res.pos.x, res.pos.y, res.pos.z);
+                        normals.push(res.norm.x, res.norm.y, res.norm.z);
+                        textUvs.push(res.tuv.x, res.tuv.y);
+                        leafUvs.push(res.edge, res.growOrder);
+                        vertOffset++;
+                    }
+                }
+                const stride = segU + 1;
+                for (let iv = 0; iv < segV; iv++) {
+                    for (let iu = 0; iu < segU; iu++) {
+                        const a = startIdx + iv * stride + iu;
+                        const b = a + 1;
+                        const c = a + stride;
+                        const d = c + 1;
+                        indices.push(a, c, b, b, c, d);
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // 1. CURVED TAPERED ROSE STEM (3D Tube wrapped in green typography)
+            // -----------------------------------------------------------------
+            addSurfaceGrid(14, 42, (u, v) => {
+                const p = getStemPoint(v);
+                const pNext = getStemPoint(Math.min(1.0, v + 0.01));
+                const tangent = pNext.clone().sub(p).normalize();
+                const refUp = new THREE.Vector3(1, 0, 0);
+                const binorm = new THREE.Vector3().crossVectors(tangent, refUp).normalize();
+                const normRef = new THREE.Vector3().crossVectors(binorm, tangent).normalize();
+
+                const angle = u * Math.PI * 2;
+                // Slightly swollen receptacle right under the bloom, tapering smoothly down
+                const swell = Math.exp(-v * 14.0) * 0.14;
+                const radius = 0.135 - v * 0.032 + swell;
+
+                const radialDir = normRef.clone().multiplyScalar(Math.cos(angle))
+                    .add(binorm.clone().multiplyScalar(Math.sin(angle)));
+                const pos = p.clone().add(radialDir.clone().multiplyScalar(radius));
+
+                return {
+                    pos,
+                    norm: radialDir,
+                    tuv: new THREE.Vector2(v * 2.8, u * 0.75),
+                    edge: 0.25,
+                    growOrder: v * 0.85
+                };
+            });
+
+            // -----------------------------------------------------------------
+            // 2. FIVE POINTED CALYX SEPALS CUPPING THE ROSE BASE
+            // -----------------------------------------------------------------
+            for (let s = 0; s < 5; s++) {
+                const ang = (s / 5) * Math.PI * 2 + 0.28;
+                const cosA = Math.cos(ang);
+                const sinA = Math.sin(ang);
+
+                addSurfaceGrid(8, 12, (uNorm, v) => {
+                    const u = uNorm * 2.0 - 1.0;
+                    const width = Math.sin(Math.pow(v, 0.55) * Math.PI) * (1.0 - v * 0.55) * 0.36;
+                    const reach = 0.18 + v * 1.45;
+                    const y = 0.14 + Math.sin(v * Math.PI * 0.75) * 0.12 - Math.pow(v, 1.75) * 0.82;
+                    const theta = ang + (u * width) / Math.max(0.3, reach);
+
+                    const pos = new THREE.Vector3(Math.cos(theta) * reach, y, Math.sin(theta) * reach);
+                    const norm = new THREE.Vector3(cosA * 0.35, -0.85, sinA * 0.35).normalize();
+
+                    return {
+                        pos,
+                        norm,
+                        tuv: new THREE.Vector2(v * 0.9, u * width * 0.9 + s * 0.23),
+                        edge: Math.max(Math.abs(u), v * 0.85),
+                        growOrder: 0.05 + v * 0.24
+                    };
+                });
+            }
+
+            // -----------------------------------------------------------------
+            // 3. TWO COMPOUND ROSE LEAVES (6 SERRATED LEAFLETS + PETIOLES)
+            // -----------------------------------------------------------------
+            const branches = [
+                { stemT: 0.40, sideAngle: Math.PI * 0.94, scale: 1.06 }, // Left branch
+                { stemT: 0.58, sideAngle: -0.15,          scale: 1.12 }  // Right branch
+            ];
+
+            branches.forEach((br, bIdx) => {
+                const origin = getStemPoint(br.stemT);
+                const dx = Math.cos(br.sideAngle);
+                const dz = Math.sin(br.sideAngle);
+                const px = -dz;
+                const pz = dx;
+
+                // Mini petiole stem connecting branch to main stem
+                addSurfaceGrid(6, 10, (u, v) => {
+                    const dist = v * 1.05 * br.scale;
+                    const cy = origin.y + Math.sin(v * Math.PI * 0.65) * 0.18 - v * 0.22;
+                    const cx = origin.x + dx * dist;
+                    const cz = origin.z + dz * dist;
+                    const a = u * Math.PI * 2;
+                    const r = 0.045 * (1.0 - v * 0.35);
+                    const nx = px * Math.cos(a);
+                    const ny = Math.sin(a);
+                    const nz = pz * Math.cos(a);
+
+                    return {
+                        pos: new THREE.Vector3(cx + nx * r, cy + ny * r, cz + nz * r),
+                        norm: new THREE.Vector3(nx, ny, nz).normalize(),
+                        tuv: new THREE.Vector2(v * 0.7, u * 0.3),
+                        edge: 0.2,
+                        growOrder: br.stemT * 0.82 + v * 0.10
+                    };
+                });
+
+                // 3 Sculpted Leaflets per branch (1 large terminal + 2 side leaflets)
+                const leaflets = [
+                    { offsetDist: 0.98, sideOff:  0.00, angleDelta:  0.00, len: 1.72, wid: 0.82 },
+                    { offsetDist: 0.55, sideOff:  0.16, angleDelta:  0.84, len: 1.24, wid: 0.60 },
+                    { offsetDist: 0.55, sideOff: -0.16, angleDelta: -0.84, len: 1.24, wid: 0.60 }
+                ];
+
+                leaflets.forEach((lf, lIdx) => {
+                    const lfAng = br.sideAngle + lf.angleDelta;
+                    const ldx = Math.cos(lfAng);
+                    const ldz = Math.sin(lfAng);
+                    const lpx = -ldz;
+                    const lpz = ldx;
+
+                    const basePt = new THREE.Vector3(
+                        origin.x + dx * lf.offsetDist * br.scale + px * lf.sideOff,
+                        origin.y - lf.offsetDist * 0.12 + 0.04,
+                        origin.z + dz * lf.offsetDist * br.scale + pz * lf.sideOff
+                    );
+
+                    addSurfaceGrid(12, 16, (uNorm, v) => {
+                        const u = uNorm * 2.0 - 1.0;
+
+                        // Authentic rose leaflet silhouette with subtle organic serrated teeth
+                        const serration = 1.0 + 0.055 * Math.sin(v * Math.PI * 12.0) * Math.sin(v * Math.PI);
+                        const profile = Math.sin(Math.pow(v, 0.72) * Math.PI) * (1.0 - 0.16 * v) * serration;
+
+                        const along = v * lf.len * br.scale;
+                        const across = u * profile * lf.wid * br.scale;
+
+                        // Graceful arch downward + subtle natural V-fold along center midrib
+                        const archY = Math.sin(v * Math.PI * 0.72) * 0.24 - v * v * 0.44 + Math.abs(u) * profile * 0.16;
+
+                        const pos = new THREE.Vector3(
+                            basePt.x + ldx * along + lpx * across,
+                            basePt.y + archY,
+                            basePt.z + ldz * along + lpz * across
+                        );
+
+                        // Approximate upward-tilted leaf surface normal
+                        const slopeX = (u >= 0 ? -0.25 : 0.25);
+                        const norm = new THREE.Vector3(
+                            lpx * slopeX + ldx * (0.28 * v),
+                            0.92,
+                            lpz * slopeX + ldz * (0.28 * v)
+                        ).normalize();
+
+                        // Highlight serrated outer border & luminous central leaf vein
+                        const isVein = Math.exp(-Math.abs(u) * 14.0) * 0.65;
+                        const isRim  = Math.pow(Math.abs(u), 3.0) * 0.9 + Math.pow(v, 4.0) * 0.5;
+
+                        return {
+                            pos,
+                            norm,
+                            tuv: new THREE.Vector2(along * 0.68 + lIdx * 0.31, across * 0.68 + bIdx * 0.47),
+                            edge: Math.min(1.0, Math.max(isVein, isRim)),
+                            growOrder: Math.min(0.99, br.stemT * 0.80 + 0.08 + v * 0.20)
+                        };
+                    });
+                });
+            });
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute('normal',   new THREE.Float32BufferAttribute(normals, 3));
+            geometry.setAttribute('uv',       new THREE.Float32BufferAttribute(textUvs, 2));
+            geometry.setAttribute('aLeafUv',  new THREE.Float32BufferAttribute(leafUvs, 2));
+            geometry.setIndex(indices);
+
+            stemUniforms = {
+                uTextMap:      { value: surfaceTex },
+                uTime:         { value: 0.0 },
+                uStemProgress: { value: 0.0 }
+            };
+
+            const vertexShader = `
+                attribute vec2 aLeafUv; // x=edge/vein, y=growOrder
+
+                uniform float uTime;
+                uniform float uStemProgress;
+
+                varying vec2 vUv;
+                varying vec3 vNormal;
+                varying vec3 vViewDir;
+                varying float vEdge;
+                varying float vGrow;
+
+                float easeOutCubic(float x) {
+                    float t = clamp(x, 0.0, 1.0);
+                    return 1.0 - pow(1.0 - t, 3.0);
+                }
+
+                void main() {
+                    float growOrder = aLeafUv.y;
+                    float localGrow = easeOutCubic((uStemProgress * 1.40) - growOrder * 0.40);
+
+                    // Grow smoothly outward & downward from the rose calyx anchor (0, 0.15, 0)
+                    vec3 anchor = vec3(0.0, 0.15, 0.0);
+                    vec3 pos = mix(anchor, position, localGrow);
+
+                    // Gentle breeze sway increasing lower down the stem
+                    float swayWeight = smoothstep(0.2, -5.2, pos.y) * localGrow;
+                    pos.x += sin(uTime * 1.05 + pos.y * 0.6) * 0.075 * swayWeight;
+                    pos.z += cos(uTime * 0.85 + pos.y * 0.5) * 0.045 * swayWeight;
+
+                    vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+                    gl_Position = projectionMatrix * viewMatrix * worldPos;
+
+                    vUv      = uv;
+                    vNormal  = normalize(mat3(modelMatrix) * normal);
+                    vViewDir = normalize(cameraPosition - worldPos.xyz);
+                    vEdge    = aLeafUv.x;
+                    vGrow    = localGrow;
+                }
+            `;
+
+            const fragmentShader = `
+                uniform sampler2D uTextMap;
+                uniform float uTime;
+
+                varying vec2 vUv;
+                varying vec3 vNormal;
+                varying vec3 vViewDir;
+                varying float vEdge;
+                varying float vGrow;
+
+                void main() {
+                    if (vGrow < 0.03) discard;
+
+                    vec2 sampleUv = vUv;
+                    if (!gl_FrontFacing) sampleUv.x = -sampleUv.x;
+
+                    float textMask = texture2D(uTextMap, sampleUv).a;
+                    vec3 N = normalize(gl_FrontFacing ? vNormal : -vNormal);
+                    vec3 V = normalize(vViewDir);
+
+                    vec3 lightDir = normalize(vec3(0.4, 0.85, 0.5));
+                    float diff = max(dot(N, lightDir), 0.0);
+                    float fresnel = pow(1.0 - abs(dot(N, V)), 2.0);
+
+                    // Deep emerald leaf velvet with luminous mint typography & glowing veins
+                    vec3 darkEmerald = vec3(0.02, 0.16, 0.09);
+                    vec3 lushGreen   = vec3(0.09, 0.48, 0.27);
+                    vec3 mintGlow    = vec3(0.54, 1.00, 0.74);
+
+                    vec3 body = mix(darkEmerald, lushGreen, 0.35 + 0.65 * diff);
+                    vec3 textCol = mix(vec3(0.32, 0.92, 0.58), vec3(0.84, 1.0, 0.90), 0.45 + 0.55 * vEdge);
+
+                    vec3 finalColor = body * 0.88;
+                    finalColor = mix(finalColor, textCol * 1.15, textMask * 0.92);
+                    finalColor += mintGlow * (vEdge * 0.28 + fresnel * 0.22);
+
+                    float alpha = clamp(0.84 + textMask * 0.16, 0.0, 1.0) * smoothstep(0.03, 0.22, vGrow);
+                    gl_FragColor = vec4(finalColor, alpha);
+                }
+            `;
+
+            const material = new THREE.ShaderMaterial({
+                uniforms: stemUniforms,
+                vertexShader,
+                fragmentShader,
+                transparent: true,
+                depthTest: true,
+                depthWrite: true,
+                side: THREE.DoubleSide
+            });
+
+            stemMesh = new THREE.Mesh(geometry, material);
+            stemMesh.frustumCulled = false;
+            scene.add(stemMesh);
+        }
+
+        /**
+         * Builds the tiny glowing emerald-and-gold heart nestled inside the
+         * innermost spiral of the blooming rose (visible from above!).
+         */
+        function buildGlowingHeartCenter() {
+            const count = 180;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            const goldenAngle = 2.399963229728653;
+
+            const cInner = new THREE.Color('#d4ff78');
+            const cOuter = new THREE.Color('#2ec468');
+
+            for (let i = 0; i < count; i++) {
+                const frac = i / count;
+                const ang = i * goldenAngle;
+                const r = Math.sqrt(frac) * 0.26;
+                const y = 0.68 + (1.0 - frac) * 0.24 + randRange(-0.04, 0.04);
+
+                positions[i * 3]     = Math.cos(ang) * r;
+                positions[i * 3 + 1] = y;
+                positions[i * 3 + 2] = Math.sin(ang) * r;
+
+                const col = new THREE.Color().lerpColors(cInner, cOuter, frac);
+                colors[i * 3]     = col.r;
+                colors[i * 3 + 1] = col.g;
+                colors[i * 3 + 2] = col.b;
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            coreUniforms = {
+                uTime:          { value: 0.0 },
+                uBloomProgress: { value: 0.0 }
+            };
+
+            const mat = new THREE.ShaderMaterial({
+                uniforms: coreUniforms,
+                vertexShader: `
+                    attribute vec3 color;
+                    uniform float uTime;
+                    uniform float uBloomProgress;
+                    varying vec3 vColor;
+                    varying float vAlpha;
+
+                    void main() {
+                        vec3 pos = position;
+                        pos.y += sin(uTime * 2.2 + pos.x * 12.0) * 0.015;
+                        vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+                        gl_Position = projectionMatrix * mvPos;
+                        gl_PointSize = clamp(24.0 / max(1.0, -mvPos.z), 2.0, 9.0);
+                        vColor = color;
+                        vAlpha = smoothstep(0.15, 0.75, uBloomProgress);
+                    }
+                `,
+                fragmentShader: `
+                    varying vec3 vColor;
+                    varying float vAlpha;
+                    void main() {
+                        float d = length(gl_PointCoord - vec2(0.5));
+                        if (d > 0.5) discard;
+                        float glow = pow(1.0 - d * 2.0, 1.8);
+                        gl_FragColor = vec4(vColor * 1.4, glow * vAlpha * 0.85);
+                    }
+                `,
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+
+            coreMesh = new THREE.Points(geo, mat);
+            scene.add(coreMesh);
+        }
+
+        /**
+         * Builds ~2,400 swirling glowing "Muskan I love you" instanced text strips:
+         *  - Role 0 (Convergence Swarm): Spirals dramatically from deep space into the
+         *    rosebud during Stage 1, then dissolves cleanly into the sculpted petals so
+         *    the bloom stays sharp and never scattered!
+         *  - Role 1 (Ambient Whispers): Soft romantic words drifting far around the rose.
+         */
+        function buildSwirlingWordSwarm(swarmAtlas) {
+            const convergeCount = 2150;
+            const ambientCount  = 210;
+            const total = convergeCount + ambientCount;
+
+            const basePlane = new THREE.PlaneBufferGeometry(1, 1);
+            const geometry = new THREE.InstancedBufferGeometry();
+            geometry.index = basePlane.index;
+            geometry.attributes.position = basePlane.attributes.position;
+            geometry.attributes.uv = basePlane.attributes.uv;
+
+            const aPosCloud  = new Float32Array(total * 3);
+            const aPosTarget = new Float32Array(total * 3);
+            const aColor     = new Float32Array(total * 3);
+            const aMeta      = new Float32Array(total * 4); // x=scale, y=atlasRow, z=role, w=order
+
+            const cCrimson  = new THREE.Color('#c9185a');
+            const cHotPink  = new THREE.Color('#ff5ea0');
+            const cSoftPink = new THREE.Color('#ffd6ea');
+            const cEmerald  = new THREE.Color('#2ad478');
+
+            const goldenAngle = 2.399963229728653;
+
+            for (let i = 0; i < total; i++) {
+                const i3 = i * 3;
+                const i4 = i * 4;
+
+                if (i < convergeCount) {
+                    // Convergence words spiral right onto the closed rosebud silhouette
+                    const frac = i / convergeCount;
+                    const layer = Math.random();
+                    const v = Math.pow(Math.random(), 0.75);
+                    const u = (Math.random() * 2.0 - 1.0) * 0.9;
+                    const baseAngle = Math.floor(Math.random() * 44) * goldenAngle;
+
+                    const targetPt = evaluateRosePetal(u, v, layer, baseAngle, true);
+
+                    const cloudR = randRange(3.6, 11.5);
+                    const cloudAng = baseAngle + randRange(-2.4, 2.4);
+                    const cloudY = randRange(-4.5, 6.2);
+
+                    aPosCloud[i3]     = Math.cos(cloudAng) * cloudR;
+                    aPosCloud[i3 + 1] = cloudY;
+                    aPosCloud[i3 + 2] = Math.sin(cloudAng) * cloudR;
+
+                    aPosTarget[i3]     = targetPt.x;
+                    aPosTarget[i3 + 1] = targetPt.y;
+                    aPosTarget[i3 + 2] = targetPt.z;
+
+                    const col = new THREE.Color().lerpColors(cCrimson, cHotPink, v);
+                    if (v > 0.72) col.lerp(cSoftPink, 0.55);
+
+                    aColor[i3]     = col.r;
+                    aColor[i3 + 1] = col.g;
+                    aColor[i3 + 2] = col.b;
+
+                    aMeta[i4]     = randRange(0.11, 0.19);
+                    aMeta[i4 + 1] = Math.floor(Math.random() * CONFIG.atlasRows);
+                    aMeta[i4 + 2] = 0.0; // Convergence role
+                    aMeta[i4 + 3] = frac;
+                } else {
+                    // Subtle ambient floating words kept cleanly outside the rose silhouette
+                    const rad = randRange(4.8, 12.2);
+                    const ang = Math.random() * Math.PI * 2;
+                    const y   = randRange(-6.2, 5.4);
+
+                    aPosCloud[i3]     = Math.cos(ang) * rad;
+                    aPosCloud[i3 + 1] = y;
+                    aPosCloud[i3 + 2] = Math.sin(ang) * rad;
+
+                    aPosTarget[i3]     = aPosCloud[i3];
+                    aPosTarget[i3 + 1] = aPosCloud[i3 + 1];
+                    aPosTarget[i3 + 2] = aPosCloud[i3 + 2];
+
+                    const col = (y < -1.8 && Math.random() > 0.4)
+                        ? cEmerald.clone().multiplyScalar(randRange(0.6, 1.0))
+                        : new THREE.Color().lerpColors(cCrimson, cSoftPink, randRange(0.3, 0.9));
+
+                    aColor[i3]     = col.r;
+                    aColor[i3 + 1] = col.g;
+                    aColor[i3 + 2] = col.b;
+
+                    aMeta[i4]     = randRange(0.09, 0.15);
+                    aMeta[i4 + 1] = Math.floor(Math.random() * CONFIG.atlasRows);
+                    aMeta[i4 + 2] = 1.0; // Ambient whisper role
+                    aMeta[i4 + 3] = Math.random();
+                }
+            }
+
+            geometry.setAttribute('aPosCloud',  new THREE.InstancedBufferAttribute(aPosCloud, 3));
+            geometry.setAttribute('aPosTarget', new THREE.InstancedBufferAttribute(aPosTarget, 3));
+            geometry.setAttribute('aColor',     new THREE.InstancedBufferAttribute(aColor, 3));
+            geometry.setAttribute('aMeta',      new THREE.InstancedBufferAttribute(aMeta, 4));
+            geometry.instanceCount = total;
+
+            swarmUniforms = {
+                uAtlas:         { value: swarmAtlas },
+                uAtlasRows:     { value: CONFIG.atlasRows },
+                uAspect:        { value: CONFIG.quadAspect },
+                uTime:          { value: 0.0 },
+                uBudProgress:   { value: 0.0 },
+                uBloomProgress: { value: 0.0 }
+            };
+
+            const material = new THREE.ShaderMaterial({
+                uniforms: swarmUniforms,
+                vertexShader: `
+                    attribute vec3 aPosCloud;
+                    attribute vec3 aPosTarget;
+                    attribute vec3 aColor;
+                    attribute vec4 aMeta; // x=scale, y=atlasRow, z=role, w=order
+
+                    uniform float uAtlasRows;
+                    uniform float uAspect;
+                    uniform float uTime;
+                    uniform float uBudProgress;
+                    uniform float uBloomProgress;
+
+                    varying vec2 vUv;
+                    varying vec3 vColor;
+                    varying float vAlpha;
+
+                    float easeOutCubic(float x) {
+                        float t = clamp(x, 0.0, 1.0);
+                        return 1.0 - pow(1.0 - t, 3.0);
+                    }
+
+                    void main() {
+                        float scale    = aMeta.x;
+                        float atlasRow = aMeta.y;
+                        float role     = aMeta.z;
+                        float order    = aMeta.w;
+
+                        vec3 centerPos;
+                        float alpha = 1.0;
+
+                        if (role < 0.5) {
+                            // Swirling convergence into bud, then gracefully dissolving as sculpted petals take over
+                            float local = easeOutCubic((uBudProgress * 1.35) - order * 0.35);
+                            float swirl = (1.0 - local) * (2.8 + order * 2.2);
+                            float cs = cos(swirl);
+                            float sn = sin(swirl);
+                            vec3 swirled = vec3(
+                                aPosCloud.x * cs - aPosCloud.z * sn,
+                                aPosCloud.y,
+                                aPosCloud.x * sn + aPosCloud.z * cs
+                            );
+                            centerPos = mix(swirled, aPosTarget, local);
+
+                            // Fade out cleanly once the solid rosebud & bloom have materialized
+                            float fadeOut = 1.0 - smoothstep(0.68, 1.0, uBudProgress) * 0.85
+                                                - smoothstep(0.0, 0.25, uBloomProgress) * 0.15;
+                            alpha = smoothstep(0.0, 0.15, local) * max(0.0, fadeOut) * 0.68;
+                            scale *= (1.0 - 0.35 * smoothstep(0.7, 1.0, uBudProgress));
+                        } else {
+                            // Soft romantic floating ambient whispers
+                            centerPos = aPosTarget;
+                            centerPos.y += sin(uTime * 0.42 + order * 19.0) * 0.45;
+                            centerPos.x += cos(uTime * 0.32 + order * 13.0) * 0.35;
+                            alpha = 0.14 + 0.14 * sin(uTime * 0.85 + order * 17.0);
+                        }
+
+                        vec3 camRight = normalize(vec3(modelViewMatrix[0][0], modelViewMatrix[1][0], modelViewMatrix[2][0]));
+                        vec3 camUp    = normalize(vec3(modelViewMatrix[0][1], modelViewMatrix[1][1], modelViewMatrix[2][1]));
+
+                        vec3 vertexPos = centerPos
+                            + camRight * (position.x * scale * uAspect)
+                            + camUp    * (position.y * scale);
+
+                        gl_Position = projectionMatrix * modelViewMatrix * vec4(vertexPos, 1.0);
+
+                        float vMin = atlasRow / uAtlasRows;
+                        float vMax = (atlasRow + 1.0) / uAtlasRows;
+                        vUv = vec2(uv.x, mix(vMax, vMin, uv.y));
+                        vColor = aColor;
+                        vAlpha = alpha;
+                    }
+                `,
+                fragmentShader: `
+                    uniform sampler2D uAtlas;
+                    varying vec2 vUv;
+                    varying vec3 vColor;
+                    varying float vAlpha;
+
+                    void main() {
+                        if (vAlpha <= 0.01) discard;
+                        float mask = texture2D(uAtlas, vUv).a;
+                        if (mask < 0.04) discard;
+                        gl_FragColor = vec4(vColor * (0.95 + mask * 0.4), mask * vAlpha);
+                    }
+                `,
+                transparent: true,
+                depthWrite: false,
+                blending: THREE.AdditiveBlending,
+                side: THREE.DoubleSide
+            });
+
+            swarmMesh = new THREE.Mesh(geometry, material);
+            swarmMesh.frustumCulled = false;
+            scene.add(swarmMesh);
+        }
+
+        /**
+         * Orchestrates creation of all rose textures and sculpted 3D meshes.
+         */
+        function buildTypographicRose() {
+            const surfaceTex = createSurfaceTypographyTexture();
+            const swarmAtlas = createSwarmAtlas();
+
+            buildSculptedRosePetals(surfaceTex);
+            buildSculptedStemAndLeaves(surfaceTex);
+            buildGlowingHeartCenter();
+            buildSwirlingWordSwarm(swarmAtlas);
+
+            // Update counter denominator in UI
+            const maxSpan = document.querySelector('#counter-words + span');
+            if (maxSpan) {
+                maxSpan.textContent = '/ ' + CONFIG.displayWordTotal.toLocaleString();
+            }
+        }
+
+        /**
+         * Adds a subtle field of micro luminous pollen/star sparkles in the background.
+         */
+        function buildAmbientSparkles() {
+            const count = 380;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+            const pink = new THREE.Color('#ff80b5');
+            const mint = new THREE.Color('#66ffb2');
+
+            for (let i = 0; i < count; i++) {
+                const r = randRange(5.5, 22.0);
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.acos(randRange(-1, 1));
+
+                positions[i * 3]     = r * Math.sin(phi) * Math.cos(theta);
+                positions[i * 3 + 1] = r * Math.cos(phi);
+                positions[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+
+                const c = Math.random() > 0.25 ? pink : mint;
+                colors[i * 3]     = c.r;
+                colors[i * 3 + 1] = c.g;
+                colors[i * 3 + 2] = c.b;
+            }
+
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            const mat = new THREE.PointsMaterial({
+                size: 0.052,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.52,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            starField = new THREE.Points(geo, mat);
+            scene.add(starField);
+        }
+
+        /**
+         * Computes responsive default zoom distance so the blooming rose fits
+         * gracefully on both narrow mobile portraits and wide desktop monitors.
+         */
+        function getResponsiveBaseRadius() {
+            const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+            if (aspect < 0.72) return 15.8;  // Mobile portrait
+            if (aspect < 1.05) return 13.8;  // Tablet / square
+            return 11.6;                     // Desktop widescreen
+        }
+
+        /**
+         * Updates the 4-stage cinematic animation uniforms, camera choreography,
+         * active UI phase pills, word counter, and final quote reveal.
+         */
+        function updateTimeline(dt) {
+            ambientClock += dt;
+
+            if (isPlaying) {
+                timelineTime += dt;
+            }
+
+            const t = timelineTime;
+
+            // Compute normalized stage progresses
+            const budProgress   = THREE.MathUtils.clamp(t / 4.8, 0.0, 1.0);
+            const stemProgress  = THREE.MathUtils.clamp((t - 4.8) / 4.5, 0.0, 1.0);
+            const bloomProgress = THREE.MathUtils.clamp((t - 8.8) / 8.5, 0.0, 1.0);
+
+            // Sync all GPU shader uniforms
+            if (petalUniforms) {
+                petalUniforms.uTime.value = ambientClock;
+                petalUniforms.uBudProgress.value = budProgress;
+                petalUniforms.uBloomProgress.value = bloomProgress;
+            }
+            if (stemUniforms) {
+                stemUniforms.uTime.value = ambientClock;
+                stemUniforms.uStemProgress.value = stemProgress;
+            }
+            if (coreUniforms) {
+                coreUniforms.uTime.value = ambientClock;
+                coreUniforms.uBloomProgress.value = bloomProgress;
+            }
+            if (swarmUniforms) {
+                swarmUniforms.uTime.value = ambientClock;
+                swarmUniforms.uBudProgress.value = budProgress;
+                swarmUniforms.uBloomProgress.value = bloomProgress;
+            }
+
+            // Update left telemetry sentence counter smoothly
+            const activeFrac = Math.min(1.0, budProgress * 0.58 + stemProgress * 0.24 + bloomProgress * 0.18);
+            const shownWords = Math.round(activeFrac * CONFIG.displayWordTotal);
+            const counterEl = document.getElementById('counter-words');
+            if (counterEl) {
+                counterEl.textContent = shownWords.toLocaleString();
+            }
+
+            // Update bottom timer readout (MM:SS)
+            const clampedSec = Math.min(Math.floor(t), 99 * 60 + 59);
+            const mins = String(Math.floor(clampedSec / 60)).padStart(2, '0');
+            const secs = String(clampedSec % 60).padStart(2, '0');
+            const timerEl = document.getElementById('timer-display');
+            if (timerEl) timerEl.textContent = `${mins}:${secs}`;
+
+            // Determine current active phase pill
+            let currentPhase = 'bud';
+            if (t >= CONFIG.phaseTimes.quote) currentPhase = 'quote';
+            else if (t >= CONFIG.phaseTimes.bloom) currentPhase = 'bloom';
+            else if (t >= CONFIG.phaseTimes.stem) currentPhase = 'stem';
+
+            document.querySelectorAll('.phase-btn').forEach((btn) => {
+                const isAct = btn.dataset.phase === currentPhase;
+                btn.classList.toggle('active', isAct);
+                btn.classList.toggle('text-pink-100/90', isAct);
+                btn.classList.toggle('text-pink-100/55', !isAct);
+            });
+
+            // Reveal poetic quote gently in final stage
+            const quoteEl = document.getElementById('quote-overlay');
+            if (quoteEl) {
+                if (t >= CONFIG.phaseTimes.quote) {
+                    quoteEl.classList.remove('quote-hidden');
+                    quoteEl.classList.add('quote-visible');
+                } else {
+                    quoteEl.classList.add('quote-hidden');
+                    quoteEl.classList.remove('quote-visible');
+                }
+            }
+
+            // Cinematic camera choreography (smoothly pauses whenever user drags/zooms)
+            if (!camState.userInteracting) {
+                if (camState.userOverrideTimer > 0) {
+                    camState.userOverrideTimer = Math.max(0, camState.userOverrideTimer - dt);
+                    camState.targetTheta += dt * 0.14;
+                } else {
+                    const baseR = getResponsiveBaseRadius();
+                    camState.targetTheta += dt * 0.22;
+
+                    if (t < 5.0) {
+                        // Frame the forming glowing rosebud dead center
+                        camState.targetLookAt.set(0, 0.72, 0);
+                        camState.targetPhi = THREE.MathUtils.lerp(camState.targetPhi, 1.28, dt * 1.5);
+                        camState.targetRadius = THREE.MathUtils.lerp(camState.targetRadius, baseR * 0.72, dt * 1.2);
+                    } else if (t < 9.5) {
+                        // Tilt down & pull back gracefully as emerald stem and serrated leaves emerge
+                        camState.targetLookAt.set(0, -1.05, 0);
+                        camState.targetPhi = THREE.MathUtils.lerp(camState.targetPhi, 1.38, dt * 1.3);
+                        camState.targetRadius = THREE.MathUtils.lerp(camState.targetRadius, baseR * 1.02, dt * 1.1);
+                    } else if (t < 16.0) {
+                        // Sweep overhead to admire the concentric spiral unfurling & glowing heart
+                        const p = (t - 9.5) / 6.5;
+                        camState.targetLookAt.set(0, -0.35 + Math.sin(p * Math.PI) * 0.85, 0);
+                        const targetAngle = 1.24 - Math.sin(p * Math.PI) * 0.62;
+                        camState.targetPhi = THREE.MathUtils.lerp(camState.targetPhi, targetAngle, dt * 1.4);
+                        camState.targetRadius = THREE.MathUtils.lerp(camState.targetRadius, baseR * (0.94 - Math.sin(p * Math.PI) * 0.22), dt * 1.3);
+                    } else {
+                        // Classic 3/4 portrait showcase showing both the full rose bloom & emerald leaves
+                        camState.targetLookAt.set(0, -0.95, 0);
+                        camState.targetPhi = THREE.MathUtils.lerp(camState.targetPhi, 1.12, dt * 1.2);
+                        camState.targetRadius = THREE.MathUtils.lerp(camState.targetRadius, baseR * 1.0, dt * 1.2);
+                    }
+                }
+            }
+
+            // Smooth damped spherical camera interpolation
+            const damp = Math.min(1.0, dt * 6.0);
+            camState.theta  += (camState.targetTheta  - camState.theta)  * damp;
+            camState.phi    += (camState.targetPhi    - camState.phi)    * damp;
+            camState.radius += (camState.targetRadius - camState.radius) * damp;
+            camState.lookAt.lerp(camState.targetLookAt, Math.min(1.0, dt * 3.0));
+
+            const sinPhi = Math.sin(camState.phi);
+            camera.position.set(
+                camState.lookAt.x + camState.radius * sinPhi * Math.sin(camState.theta),
+                camState.lookAt.y + camState.radius * Math.cos(camState.phi),
+                camState.lookAt.z + camState.radius * sinPhi * Math.cos(camState.theta)
+            );
+            camera.lookAt(camState.lookAt);
+
+            // Subtle slow starfield rotation for cosmic depth
+            if (starField) {
+                starField.rotation.y = ambientClock * 0.025;
+                starField.rotation.x = Math.sin(ambientClock * 0.015) * 0.08;
+            }
+        }
+
+        /**
+         * Sets up smooth mouse + touch orbit & pinch-zoom controls on the canvas.
+         */
+        function initInteractionControls(domElement) {
+            // --- Mouse Orbit ---
+            domElement.addEventListener('mousedown', (e) => {
+                camState.isDragging = true;
+                camState.userInteracting = true;
+                camState.prevX = e.clientX;
+                camState.prevY = e.clientY;
+            });
+
+            window.addEventListener('mousemove', (e) => {
+                if (!camState.isDragging) return;
+                const dx = e.clientX - camState.prevX;
+                const dy = e.clientY - camState.prevY;
+                camState.prevX = e.clientX;
+                camState.prevY = e.clientY;
+
+                camState.targetTheta -= dx * 0.0075;
+                camState.targetPhi = THREE.MathUtils.clamp(camState.targetPhi - dy * 0.0065, 0.25, 2.75);
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (camState.isDragging) {
+                    camState.isDragging = false;
+                    camState.userInteracting = false;
+                    camState.userOverrideTimer = 6.0;
+                }
+            });
+
+            // --- Mouse Wheel Zoom (Zoom right inside the petals!) ---
+            domElement.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camState.userOverrideTimer = 6.0;
+                camState.targetRadius = THREE.MathUtils.clamp(
+                    camState.targetRadius + e.deltaY * 0.0085,
+                    3.2,
+                    26.0
+                );
+            }, { passive: false });
+
+            // --- Touch Orbit & Two-Finger Pinch Zoom ---
+            domElement.addEventListener('touchstart', (e) => {
+                camState.userInteracting = true;
+                if (e.touches.length === 1) {
+                    camState.isDragging = true;
+                    camState.prevX = e.touches[0].clientX;
+                    camState.prevY = e.touches[0].clientY;
+                } else if (e.touches.length === 2) {
+                    camState.isDragging = false;
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    camState.pinchDist = Math.hypot(dx, dy);
+                }
+            }, { passive: true });
+
+            domElement.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && camState.isDragging) {
+                    const dx = e.touches[0].clientX - camState.prevX;
+                    const dy = e.touches[0].clientY - camState.prevY;
+                    camState.prevX = e.touches[0].clientX;
+                    camState.prevY = e.touches[0].clientY;
+
+                    camState.targetTheta -= dx * 0.009;
+                    camState.targetPhi = THREE.MathUtils.clamp(camState.targetPhi - dy * 0.008, 0.25, 2.75);
+                } else if (e.touches.length === 2) {
+                    const dx = e.touches[0].clientX - e.touches[1].clientX;
+                    const dy = e.touches[0].clientY - e.touches[1].clientY;
+                    const dist = Math.hypot(dx, dy);
+                    if (camState.pinchDist > 0) {
+                        const delta = camState.pinchDist - dist;
+                        camState.targetRadius = THREE.MathUtils.clamp(
+                            camState.targetRadius + delta * 0.032,
+                            3.2,
+                            26.0
+                        );
+                    }
+                    camState.pinchDist = dist;
+                }
+            }, { passive: true });
+
+            domElement.addEventListener('touchend', (e) => {
+                if (e.touches.length === 0) {
+                    camState.isDragging = false;
+                    camState.userInteracting = false;
+                    camState.pinchDist = 0;
+                    camState.userOverrideTimer = 6.0;
+                }
+            });
+        }
+
+        /**
+         * Connects HUD buttons (Phase Jump, Replay, Play/Pause, Toggle UI).
+         */
+        function initUIControls() {
+            const btnPlayPause = document.getElementById('btn-play-pause');
+            const iconPause = document.getElementById('icon-pause');
+            const iconPlay = document.getElementById('icon-play');
+            const btnReplay = document.getElementById('btn-replay');
+            const btnToggleHud = document.getElementById('btn-toggle-hud');
+            const statsHud = document.getElementById('stats-hud');
+            const bottomHud = document.getElementById('bottom-hud');
+
+            function syncPlayIcons() {
+                if (isPlaying) {
+                    iconPause.classList.remove('hidden');
+                    iconPlay.classList.add('hidden');
+                } else {
+                    iconPause.classList.add('hidden');
+                    iconPlay.classList.remove('hidden');
+                }
+            }
+
+            btnPlayPause.addEventListener('click', () => {
+                isPlaying = !isPlaying;
+                syncPlayIcons();
+            });
+
+            btnReplay.addEventListener('click', () => {
+                timelineTime = 0.0;
+                isPlaying = true;
+                camState.userOverrideTimer = 0.0;
+                syncPlayIcons();
+            });
+
+            btnToggleHud.addEventListener('click', () => {
+                hudVisible = !hudVisible;
+                statsHud.style.opacity = hudVisible ? '1' : '0';
+                bottomHud.style.opacity = hudVisible ? '1' : '0';
+                bottomHud.style.pointerEvents = hudVisible ? 'auto' : 'none';
+            });
+
+            // Jump to any of the 4 phases immediately on click/tap
+            document.querySelectorAll('.phase-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const phase = btn.dataset.phase;
+                    if (phase === 'bud')   timelineTime = 1.2;
+                    if (phase === 'stem')  timelineTime = 5.4;
+                    if (phase === 'bloom') timelineTime = 10.5;
+                    if (phase === 'quote') timelineTime = 18.6;
+                    camState.userOverrideTimer = 0.0;
+                    if (!isPlaying) {
+                        isPlaying = true;
+                        syncPlayIcons();
+                    }
+                });
+            });
+        }
+
+        /**
+         * Handles window resize cleanly without stretching the 3D scene.
+         */
+        function onWindowResize() {
+            if (!camera || !renderer) return;
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            camera.aspect = w / Math.max(1, h);
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        }
+
+        /**
+         * Main animation loop powered by requestAnimationFrame.
+         */
+        function animate(now) {
+            requestAnimationFrame(animate);
+            const current = now * 0.001;
+            const dt = lastFrameTime ? Math.min(0.05, current - lastFrameTime) : 0.016;
+            lastFrameTime = current;
+
+            updateTimeline(dt);
+            renderer.render(scene, camera);
+        }
+
+        /**
+         * Bootstraps Three.js, builds the typographic rose, and starts animating on load.
+         */
+        window.onload = function () {
+            try {
+                const container = document.getElementById('canvas-container');
+
+                scene = new THREE.Scene();
+
+                camera = new THREE.PerspectiveCamera(
+                    46,
+                    window.innerWidth / Math.max(1, window.innerHeight),
+                    0.1,
+                    120
+                );
+
+                // Initialize responsive camera distance
+                camState.radius = getResponsiveBaseRadius();
+                camState.targetRadius = camState.radius;
+
+                renderer = new THREE.WebGLRenderer({
+                    antialias: true,
+                    alpha: true,
+                    powerPreference: 'high-performance'
+                });
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                container.appendChild(renderer.domElement);
+
+                // Wait briefly for Google Fonts if ready so canvas text renders with Cormorant Garamond
+                const buildAndStart = () => {
+                    buildTypographicRose();
+                    buildAmbientSparkles();
+                    initInteractionControls(renderer.domElement);
+                    initUIControls();
+                    window.addEventListener('resize', onWindowResize);
+                    requestAnimationFrame(animate);
+                };
+
+                if (document.fonts && document.fonts.ready) {
+                    document.fonts.ready.then(buildAndStart).catch(buildAndStart);
+                } else {
+                    buildAndStart();
+                }
+            } catch (err) {
+                console.error('Initialization error:', err);
+                showError('Unable to start the 3D animation: ' + (err && err.message ? err.message : 'WebGL error'));
+            }
+        };
+    </script>
+</body>
+</html>

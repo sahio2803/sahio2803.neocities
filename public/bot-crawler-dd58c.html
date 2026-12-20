@@ -768,7 +768,7 @@
     };
 
     const APP_ID = 'sahio2803-hub';
-    const ADMIN_UID = 'pzafFIoiHIO4ktoaPiwckdq0QW12u';
+    const ADMIN_UID = 'HY9kuD1ocIcp8zlhr2uGEjnG6zq2';
     const SESSION_2FA_KEY = 'bot_logs_2fa_verified_uid';
     const DEFAULT_HOST = 'sahio2803.neocities.org';
     const PAGE_SIZE = 25;
@@ -1563,6 +1563,9 @@
       saveBtn.textContent = 'Saving...';
 
       try {
+        if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+          throw new Error('Session expired. Cancel and sign in again.');
+        }
         const secret = document.getElementById('setupSecretInput').value.trim().toUpperCase().replace(/[\s\-]+/g, '');
         const code = document.getElementById('setupTotpVerify').value.trim();
         const valid = await verifyTotp(secret, code);

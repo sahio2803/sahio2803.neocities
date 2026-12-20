@@ -3,862 +3,805 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bot Crawler Dashboard — (@sahio2803)</title>
-  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#09090B" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2309090B'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='%23FF9933' stroke-width='3'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Plus Jakarta Sans, Inter, sans-serif' font-weight='800' font-size='26' fill='%23FB923C'%3EBC%3C/text%3E%3C/svg%3E" />
+  <title>Bot Crawler — Admin Telemetry | sahio2803</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2309090B'/%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='none' stroke='%23FF9933' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='11' fill='none' stroke='%23FB923C' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23FF9933'/%3E%3C/svg%3E" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            obsidian: '#09090B',
-            card: '#121215',
-            surface: '#1A1A20',
-            saffron: '#FF9933',
-            saffronLight: '#FB923C'
-          },
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            display: ['Plus Jakarta Sans', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace']
-          }
-        }
-      }
-    };
-  </script>
-
-  <!-- Client-Side QR Code Generator (100% Local — TOTP Secret Never Leaves Browser) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
-
   <style>
     :root {
-      --bg-obsidian: #09090B;
-      --bg-card: #121215;
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --accent-primary: #FF9933;
-      --accent-glow: rgba(255, 153, 51, 0.16);
-      --accent-border-hover: rgba(255, 153, 51, 0.42);
-      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+      --bg: #09090B;
+      --card: #121215;
+      --surface: #1A1A20;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F4F4F6;
+      --muted: #A1A1AA;
+      --saffron: #FF9933;
+      --saffron-light: #FB923C;
+      --emerald: #10B981;
+      --danger: #F87171;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    *, *::before, *::after { box-sizing: border-box; }
     html, body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-obsidian);
-      color: #F4F4F6;
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-      -webkit-tap-highlight-color: transparent;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
     }
 
-    * {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    html::-webkit-scrollbar,
-    body::-webkit-scrollbar,
-    *::-webkit-scrollbar {
-      display: none;
-      width: 0;
-      height: 0;
+    h1, h2, h3, h4, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    button, input, select { font-family: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid rgba(255, 153, 51, 0.75);
+      outline-offset: 2px;
     }
 
-    h1, h2, h3, h4, .font-display {
+    .ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(circle at 50% 0%, rgba(255, 153, 51, 0.11), transparent 62%);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Shared Bento Cards */
+    .bento {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      padding: 1.25rem;
+      transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+    }
+    .bento:hover { border-color: rgba(255, 153, 51, 0.28); }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 3rem;
+    }
+    @media (min-width: 640px) { .container { padding: 2rem 1.5rem 4rem; } .bento { padding: 1.5rem; } }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.55rem 1rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.15s var(--ease), color 0.2s var(--ease);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: rgba(255, 153, 51, 0.55); background: rgba(255, 153, 51, 0.12); color: var(--saffron-light); }
+    .btn:active:not(:disabled) { transform: scale(0.975); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--saffron);
+      border-color: var(--saffron);
+      color: #09090B;
       font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
     }
-    code, pre, .font-mono {
+    .btn-primary:hover:not(:disabled) { background: var(--saffron-light); border-color: var(--saffron-light); color: #09090B; }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #34D399;
+    }
+    .btn-emerald:hover:not(:disabled) { background: rgba(16, 185, 129, 0.22); border-color: #10B981; color: #6EE7B7; }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.1);
+      border-color: rgba(248, 113, 113, 0.3);
+      color: #FCA5A5;
+    }
+    .btn-danger:hover:not(:disabled) { background: rgba(248, 113, 113, 0.2); border-color: #F87171; color: #FECACA; }
+
+    .input {
+      width: 100%;
+      padding: 0.65rem 0.9rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: #FFF;
+      font-size: 0.875rem;
+      transition: border-color 0.2s var(--ease);
+    }
+    .input:focus { border-color: var(--saffron); outline: none; }
+
+    /* Auth Gate */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(9, 9, 11, 0.96);
+      backdrop-filter: blur(12px);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid var(--border-strong);
+      border-radius: 1.5rem;
+      padding: 1.75rem;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+    }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: #D4D4D8;
+      margin-bottom: 0.35rem;
+    }
+    .totp-progress {
+      height: 3px;
+      width: 100%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 0.45rem;
+    }
+    .totp-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--saffron), var(--saffron-light));
+      transition: width 0.25s linear;
+    }
+
+    /* Header & KPI Grid */
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 9999px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: #34D399;
+      font-size: 0.72rem;
       font-family: 'JetBrains Mono', monospace;
     }
-
-    .saffron-ambient {
-      background: radial-gradient(circle at 50% 0%, rgba(255, 153, 51, 0.12), transparent 65%);
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--emerald);
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
     }
 
-    .bento-card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      transition: border-color 0.25s var(--ease-smooth),
-                  box-shadow 0.25s var(--ease-smooth),
-                  background-color 0.25s var(--ease-smooth);
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .kpi-label { font-size: 0.72rem; color: var(--muted); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 1.85rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-top: 0.35rem; line-height: 1.1; }
+    .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
+
+    /* Expandable Sections (7-Day Chart & Beacon Generator) */
+    .accordion-body {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.3s var(--ease), opacity 0.25s var(--ease), margin-top 0.3s var(--ease);
+    }
+    .accordion-body.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 1rem;
+    }
+    .accordion-inner { overflow: hidden; min-height: 0; }
+
+    /* 7-Day Trend Chart */
+    .chart-bars {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.65rem;
+      align-items: end;
+      height: 170px;
+      padding-top: 1.25rem;
+    }
+    .chart-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 0.35rem;
+    }
+    .bar-stack {
+      width: 100%;
+      max-width: 44px;
+      height: 120px;
+      border-radius: 0.6rem;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding: 2px;
+      gap: 2px;
+    }
+    .bar-seg { width: 100%; border-radius: 4px; transition: height 0.35s var(--ease); }
+    .bar-bot { background: linear-gradient(180deg, var(--saffron-light), var(--saffron)); }
+    .bar-human { background: linear-gradient(180deg, #34D399, #10B981); }
+
+    /* Beacon Generator Tabs & Code Block */
+    .beacon-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .beacon-tab {
+      padding: 0.48rem 0.9rem;
+      border-radius: 0.75rem;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+    }
+    .beacon-tab.is-active {
+      border-color: rgba(255, 153, 51, 0.55);
+      background: rgba(255, 153, 51, 0.14);
+      color: var(--saffron-light);
+    }
+    .code-box {
+      background: #0B0B0E;
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      padding: 0.9rem 1rem;
+      max-height: 250px;
+      overflow: auto;
+      font-size: 0.74rem;
+      line-height: 1.55;
+      color: #D4D4D8;
+      margin: 0;
+      white-space: pre;
     }
 
-    @keyframes newRowHighlight {
-      0% {
-        border-color: rgba(255, 153, 51, 0.85);
-        box-shadow: 0 0 22px rgba(255, 153, 51, 0.28);
-        background-color: rgba(255, 153, 51, 0.09);
-      }
-      100% {
-        border-color: rgba(255, 255, 255, 0.06);
-        box-shadow: none;
-        background-color: rgba(255, 255, 255, 0.03);
-      }
+    /* Filter Chips & Toolbar */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.03);
+      color: #D4D4D8;
+      font-size: 0.74rem;
+      font-family: 'JetBrains Mono', monospace;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
     }
-    .anim-new-row {
-      animation: newRowHighlight 3.2s var(--ease-smooth) forwards;
+    .chip:hover { border-color: rgba(255, 153, 51, 0.45); color: #FFF; }
+    .chip.is-active {
+      background: rgba(255, 153, 51, 0.16);
+      border-color: var(--saffron);
+      color: var(--saffron-light);
     }
 
-    /* Clean QR Code frame styling */
-    #setupQrCanvas img,
-    #setupQrCanvas canvas {
-      margin: 0 auto;
-      border-radius: 10px;
+    /* Switch Toggle */
+    .switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: #D4D4D8;
+      user-select: none;
+    }
+    .switch-track {
+      width: 40px;
+      height: 22px;
+      border-radius: 9999px;
+      background: #27272A;
+      border: 1px solid var(--border-strong);
+      position: relative;
+      transition: background-color 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 9999px;
+      background: #A1A1AA;
+      transition: transform 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+    .switch.is-on .switch-track { background: rgba(16, 185, 129, 0.25); border-color: var(--emerald); }
+    .switch.is-on .switch-thumb { transform: translateX(18px); background: #34D399; }
+
+    /* Log Rows (Expandable Single-Line User-Agent Cards) */
+    .log-list { display: flex; flex-direction: column; gap: 0.65rem; margin-top: 1rem; }
+    .log-card {
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 1rem;
+      padding: 0.85rem 1rem;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+    .log-card:hover { border-color: rgba(255, 153, 51, 0.35); background: rgba(255, 255, 255, 0.04); }
+    .log-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .badge-bot { background: rgba(255, 153, 51, 0.14); border: 1px solid rgba(255, 153, 51, 0.35); color: var(--saffron-light); }
+    .badge-human { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.32); color: #34D399; }
+    .badge-lock { background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); color: var(--muted); font-size: 0.68rem; }
+
+    .ua-line {
+      margin-top: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+    }
+    .log-card.is-expanded .ua-line {
+      white-space: normal;
+      word-break: break-all;
+      color: #D4D4D8;
+    }
+    .log-meta-extra {
+      display: none;
+      margin-top: 0.65rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .log-card.is-expanded .log-meta-extra { display: flex; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 50%;
+      transform: translate(-50%, 14px);
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      padding: 0.65rem 1.15rem;
+      border-radius: 9999px;
+      background: #1A1A22;
+      border: 1px solid rgba(255, 153, 51, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+    }
+    .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 </head>
-<body class="min-h-screen antialiased selection:bg-saffron selection:text-obsidian relative">
+<body>
+  <div class="ambient" aria-hidden="true"></div>
 
-  <!-- Ambient Top Radial Glow -->
-  <div class="pointer-events-none fixed inset-0 saffron-ambient z-0" aria-hidden="true"></div>
-
-  <!-- =========================================================================
-       LOGIN GATE (PASSCODE + AES-256-GCM ENCRYPTED RFC 6238 TOTP 2FA)
-       ========================================================================= -->
-  <section id="loginGate" class="relative z-10 min-h-screen flex items-center justify-center px-4 py-10">
-    <div class="bento-card w-full max-w-md rounded-3xl p-6 sm:p-8 shadow-2xl shadow-black/70">
-      <div class="flex items-center justify-between gap-3 mb-5">
-        <div class="inline-flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-saffron/15 border border-saffron/30 flex items-center justify-center text-saffron shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="10" rx="2.5"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              <circle cx="12" cy="16" r="1.2" fill="currentColor"></circle>
-            </svg>
-          </div>
-          <div>
-            <h1 class="font-display text-lg sm:text-xl font-extrabold text-white">Bot Crawler Vault</h1>
-            <p class="font-mono text-[11px] text-zinc-400">bot-crawler-dd58c • @sahio2803</p>
-          </div>
-        </div>
-        <span class="px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/30 font-mono text-[10px] text-saffronLight">
-          PRIVATE
-        </span>
+  <!-- ============================================================
+       ADMIN AUTH GATE (Firebase Email/Password + TOTP 2FA)
+       ============================================================ -->
+  <div id="adminAuthGate" class="auth-gate">
+    <div class="auth-card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;margin-bottom:0.35rem;">
+        <h1 class="font-display" style="font-size:1.3rem;font-weight:800;">Bot Crawler Admin</h1>
+        <span class="badge badge-bot">Zero-Read Rules</span>
       </div>
+      <p class="font-mono" style="font-size:0.74rem;color:var(--muted);margin:0 0 1.25rem;">
+        Firebase Email/Password + TOTP 2FA Gate
+      </p>
 
-      <form id="loginForm" class="space-y-4">
-        <div>
-          <label for="loginPasscodeInput" class="block font-mono text-xs text-zinc-400 mb-1.5">
-            Factor 1 — Private Passcode
+      <!-- Standard Sign-In Form -->
+      <form id="adminLoginForm" autocomplete="on">
+        <div style="margin-bottom:0.85rem;">
+          <label class="field-label" for="adminEmail"><span>Admin ID (Email)</span></label>
+          <input id="adminEmail" class="input" type="email" required autocomplete="username" placeholder="admin@example.com" />
+        </div>
+
+        <div style="margin-bottom:0.85rem;">
+          <label class="field-label" for="adminPassword"><span>Password</span></label>
+          <input id="adminPassword" class="input" type="password" required autocomplete="current-password" placeholder="••••••••" />
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <label class="field-label" for="adminTotp">
+            <span>6-Digit 2FA Code</span>
+            <span id="totpTimerLabel" class="font-mono" style="color:var(--saffron-light);">30s</span>
           </label>
           <input
-            id="loginPasscodeInput"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Enter dashboard passcode"
-            required
-            class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-sm text-white placeholder-zinc-500 outline-none transition"
-          />
-        </div>
-
-        <div id="loginTotpFieldWrapper">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="loginTotpInput" class="block font-mono text-xs text-zinc-400">
-              Factor 2 — 6-Digit Authenticator Code
-            </label>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="totp-countdown-label font-mono text-[10px] text-zinc-400"></span>
-              <span id="login2faBadge" class="font-mono text-[10px] text-zinc-500">Checking 2FA...</span>
-            </div>
-          </div>
-          <input
-            id="loginTotpInput"
+            id="adminTotp"
+            class="input font-mono"
             type="text"
             inputmode="numeric"
-            pattern="[0-9]*"
             maxlength="6"
             autocomplete="one-time-code"
-            placeholder="000000 (if 2FA enabled)"
-            class="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-sm tracking-[0.25em] text-white placeholder-zinc-500 outline-none transition"
+            placeholder="000000"
+            style="text-align:center;letter-spacing:0.28em;font-size:1.05rem;color:var(--saffron-light);"
           />
+          <div class="totp-progress" aria-hidden="true">
+            <div id="totpProgressBar" class="totp-progress-bar" style="width:100%;"></div>
+          </div>
+          <p class="font-mono" style="font-size:0.68rem;color:var(--muted);margin:0.4rem 0 0;">
+            Leave 2FA blank only on your very first login to enroll a new secret.
+          </p>
         </div>
 
-        <p id="loginErrorMsg" class="hidden font-mono text-xs text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+        <p id="adminAuthError" role="alert" class="hidden font-mono" style="margin:0 0 0.85rem;font-size:0.74rem;color:var(--danger);"></p>
 
-        <button
-          type="submit"
-          id="loginSubmitBtn"
-          class="w-full py-2.5 px-4 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-sm transition cursor-pointer"
-        >
-          Unlock Telemetry Dashboard
+        <button id="adminLoginBtn" type="submit" class="btn btn-primary" style="width:100%;padding:0.72rem;">
+          Verify &amp; Unlock
         </button>
       </form>
 
-      <div class="mt-5 pt-4 border-t border-white/[0.07] flex items-center justify-between gap-2 font-mono text-[11px] text-zinc-500">
-        <span>Zero-Knowledge AES-GCM 2FA</span>
-        <a href="index.html" class="text-saffronLight hover:underline">← Portfolio Hub</a>
-      </div>
-    </div>
-  </section>
+      <!-- First-Time 2FA Enrollment Panel (only shown if private/admin_2fa does not exist yet) -->
+      <form id="setup2faForm" class="hidden">
+        <p style="font-size:0.82rem;color:#D4D4D8;margin:0 0 0.85rem;line-height:1.5;">
+          No 2FA secret found in <code style="color:var(--saffron-light);">private/admin_2fa</code> yet. Add this Base32 key to Google Authenticator / Authy (or paste your existing Base32 key), then enter the 6-digit code to lock it in.
+        </p>
 
-  <!-- =========================================================================
-       MAIN TELEMETRY DASHBOARD (UNLOCKED VIEW)
-       ========================================================================= -->
-  <main id="dashboard" class="hidden relative z-10 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
-
-    <!-- Top Header & Action Toolbar -->
-    <header class="bento-card rounded-3xl p-4 sm:p-5 mb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-10 h-10 rounded-2xl bg-saffron/15 border border-saffron/30 flex items-center justify-center text-saffron shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 3v4M12 17v4M3 12h4M17 12h4"></path>
-              <circle cx="12" cy="12" r="2.2" fill="#FF9933" stroke="none"></circle>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-2">
-              <h1 class="font-display text-base sm:text-lg font-extrabold text-white truncate">Bot Crawler Telemetry</h1>
-              <span id="connStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-300">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>CONNECTING...</span>
-              </span>
-            </div>
-            <p id="activeSiteSubtitle" class="font-mono text-[11px] text-zinc-400 truncate mt-0.5">
-              bot-crawler-dd58c • All Connected Sites
-            </p>
-          </div>
+        <div style="margin-bottom:0.85rem;">
+          <label class="field-label" for="setupSecretInput">
+            <span>Base32 Secret Key</span>
+            <button type="button" id="copySetupSecretBtn" class="font-mono" style="background:none;border:0;color:var(--saffron-light);cursor:pointer;font-size:0.72rem;padding:0;">Copy Key</button>
+          </label>
+          <input id="setupSecretInput" class="input font-mono" type="text" required style="font-size:0.82rem;letter-spacing:0.08em;color:var(--saffron-light);" />
         </div>
+
+        <div style="margin-bottom:0.9rem;">
+          <label class="field-label" for="setupTotpVerify">
+            <span>Confirm 6-Digit Code</span>
+            <span id="setupTimerLabel" class="font-mono" style="color:var(--saffron-light);">30s</span>
+          </label>
+          <input id="setupTotpVerify" class="input font-mono" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required placeholder="000000" style="text-align:center;letter-spacing:0.28em;font-size:1.05rem;color:var(--saffron-light);" />
+        </div>
+
+        <p id="setup2faError" role="alert" class="hidden font-mono" style="margin:0 0 0.85rem;font-size:0.74rem;color:var(--danger);"></p>
+
+        <div style="display:flex;gap:0.5rem;">
+          <button type="button" id="cancelSetupBtn" class="btn" style="flex:1;">Cancel</button>
+          <button type="submit" id="saveSetupBtn" class="btn btn-primary" style="flex:2;">Save 2FA &amp; Enter</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MAIN TELEMETRY DASHBOARD
+       ============================================================ -->
+  <main id="dashboardShell" class="container hidden">
+
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div>
+        <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+          <h1 class="font-display" style="font-size:1.55rem;font-weight:800;letter-spacing:-0.02em;">Bot Crawler Telemetry</h1>
+          <span class="live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="liveStatusText">LIVE SYNC</span>
+          </span>
+        </div>
+        <p class="font-mono" style="font-size:0.76rem;color:var(--muted);margin:0.25rem 0 0;">
+          sahio2803-hub • Split Head Bot + Body Human Architecture
+        </p>
       </div>
 
-      <!-- Compact Responsive Action Controls -->
-      <div class="flex flex-wrap items-center gap-2">
-        <label for="siteSelector" class="sr-only">Filter by connected website</label>
-        <select
-          id="siteSelector"
-          class="h-9 px-3 rounded-xl bg-surface border border-white/12 focus:border-saffron font-mono text-xs text-zinc-200 outline-none cursor-pointer max-w-full"
-        >
-          <option value="ALL">All Connected Sites</option>
-        </select>
-
-        <button
-          type="button"
-          id="toggleAddSiteBtn"
-          aria-expanded="false"
-          aria-controls="addSitePanel"
-          class="h-9 inline-flex items-center justify-center px-3.5 rounded-xl bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer whitespace-nowrap"
-        >
-          + Add Site
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
+        <button type="button" id="toggleBeaconsBtn" class="btn btn-primary" aria-expanded="true" aria-controls="beaconPanel">
+          Copy Beacons (2)
         </button>
-
-        <button
-          type="button"
-          id="toggleControlsBtn"
-          aria-expanded="false"
-          aria-controls="controlsPanel"
-          class="h-9 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl bg-surface hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-zinc-200 transition cursor-pointer whitespace-nowrap"
-        >
-          <span aria-hidden="true">⚙</span>
-          <span>Controls</span>
-        </button>
-
-        <button
-          type="button"
-          id="verifyConnBtn"
-          class="h-9 inline-flex items-center justify-center px-3 rounded-xl bg-surface hover:bg-emerald-500/15 border border-white/12 hover:border-emerald-500/40 font-mono text-xs text-zinc-200 hover:text-emerald-300 transition cursor-pointer whitespace-nowrap"
-        >
-          Verify Conn
-        </button>
-
-        <button
-          type="button"
-          id="copyBeaconBtn"
-          class="h-9 inline-flex items-center justify-center px-3 rounded-xl bg-surface hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-saffronLight transition cursor-pointer whitespace-nowrap"
-        >
-          Copy Beacon
-        </button>
-
-        <button
-          type="button"
-          id="lockDashboardBtn"
-          title="Lock dashboard"
-          class="h-9 inline-flex items-center justify-center px-3 rounded-xl bg-white/[0.04] hover:bg-rose-500/15 border border-white/10 hover:border-rose-500/35 font-mono text-xs text-zinc-300 hover:text-rose-300 transition cursor-pointer whitespace-nowrap"
-        >
-          Lock
-        </button>
+        <button type="button" id="exportCsvBtn" class="btn">Export CSV</button>
+        <button type="button" id="purgeHumansBtn" class="btn btn-danger">Purge Humans</button>
+        <button type="button" id="signOutBtn" class="btn">Sign Out</button>
       </div>
     </header>
 
-    <!-- Collapsible + Add Site & Domain Manager Drawer (Upgrade F) -->
-    <div id="addSitePanel" class="hidden bento-card rounded-2xl p-4 sm:p-5 border-saffron/30 mb-4">
-      <div class="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 class="font-display font-bold text-sm sm:text-base text-white">Connect &amp; Manage Websites</h2>
-          <p class="font-mono text-xs text-zinc-400 mt-0.5">Add any Neocities, GitHub Pages, or custom domain to track crawlers in one place.</p>
-        </div>
-        <button
-          type="button"
-          id="closeAddSiteBtn"
-          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
-          aria-label="Close Add Site panel"
-        >✕</button>
+    <!-- KPI Bento Row -->
+    <section class="kpi-grid" aria-label="Telemetry Summary">
+      <div class="bento">
+        <div class="kpi-label">Total Logged</div>
+        <div id="kpiTotal" class="kpi-value">0</div>
+        <div id="kpiRangeSub" class="kpi-sub font-mono">Latest 500 hits</div>
       </div>
-
-      <form id="addSiteForm" class="flex flex-col sm:flex-row gap-2.5">
-        <label for="newSiteInput" class="sr-only">Website domain or URL</label>
-        <input
-          id="newSiteInput"
-          type="text"
-          placeholder="e.g. sahio2803.github.io"
-          required
-          class="flex-1 px-3.5 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white placeholder-zinc-500 outline-none transition"
-        />
-        <button
-          type="submit"
-          class="px-4 py-2 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition cursor-pointer whitespace-nowrap"
-        >
-          Save &amp; Switch Site
-        </button>
-      </form>
-
-      <p id="addSiteFeedback" class="hidden font-mono text-[11px] text-emerald-400 mt-2.5"></p>
-
-      <!-- Removable Saved Sites List -->
-      <div class="mt-3.5 pt-3 border-t border-white/[0.06]">
-        <div class="flex items-center justify-between gap-2 mb-2">
-          <span class="font-mono text-[11px] text-zinc-400">Saved Domains (click × to remove custom sites):</span>
-          <span id="savedSitesCountLabel" class="font-mono text-[10px] text-zinc-500">1 site</span>
-        </div>
-        <div id="savedSitesList" class="flex flex-wrap items-center gap-2"></div>
+      <div class="bento">
+        <div class="kpi-label">Bot Crawls</div>
+        <div id="kpiBots" class="kpi-value" style="color:var(--saffron-light);">0</div>
+        <div class="kpi-sub font-mono">&lt;head&gt; REST • Immutable</div>
       </div>
-
-      <p class="font-mono text-[11px] text-zinc-500 mt-3">
-        Reminder: Also whitelist any new domain in <span class="text-zinc-300">Firebase Console → Authentication → Settings → Authorized domains</span>.
-      </p>
-    </div>
-
-    <!-- Collapsible Security & Visitor Controls Drawer (Upgrade B) -->
-    <div id="controlsPanel" class="hidden bento-card rounded-2xl p-4 sm:p-5 border-saffron/30 mb-4">
-      <div class="flex items-start justify-between gap-3 mb-3">
-        <div>
-          <h2 class="font-display font-bold text-sm sm:text-base text-white">Security &amp; Tracking Controls</h2>
-          <p class="font-mono text-xs text-zinc-400 mt-0.5">Manage global human tracking, self-visit filtering, AES-256-GCM 2FA, and human log cleanup.</p>
-        </div>
-        <button
-          type="button"
-          id="closeControlsBtn"
-          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
-          aria-label="Close Controls panel"
-        >✕</button>
+      <div class="bento">
+        <div class="kpi-label">Human Visits</div>
+        <div id="kpiHumans" class="kpi-value" style="color:#34D399;">0</div>
+        <div class="kpi-sub font-mono">&lt;body&gt; SDK • Server-gated</div>
       </div>
-      <div class="flex flex-wrap items-center gap-2.5">
-        <button
-          type="button"
-          id="toggleHumanGlobalBtn"
-          title="Globally enable or disable recording human visitors on all connected sites"
-          class="px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-xs text-emerald-300 transition cursor-pointer"
-        >
-          Human Tracking: ON
-        </button>
-        <button
-          type="button"
-          id="open2faSetupBtn"
-          title="Link or rotate your Authenticator app (AES-256-GCM Encrypted)"
-          class="px-3.5 py-2 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer"
-        >
-          2FA App: Setup
-        </button>
-        <button
-          type="button"
-          id="openEraseHumanModalBtn"
-          title="Erase recorded human visitor entries (requires Passcode + Authenticator App 2FA if active)"
-          class="px-3.5 py-2 rounded-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/35 font-mono text-xs text-rose-300 transition cursor-pointer"
-        >
-          Erase Human Logs
-        </button>
-      </div>
-    </div>
-
-    <!-- Read-Only Health Check Feedback Banner -->
-    <div id="healthBanner" class="hidden bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4">
-      <div class="flex items-start justify-between gap-3">
-        <div>
-          <p id="healthTitle" class="font-display font-bold text-sm text-emerald-400">Connection Verified</p>
-          <p id="healthDetail" class="font-mono text-xs text-zinc-300 mt-1 leading-relaxed"></p>
-        </div>
-        <button
-          type="button"
-          id="closeHealthBannerBtn"
-          aria-label="Close health banner"
-          class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
-        >✕</button>
-      </div>
-    </div>
-
-    <!-- Time-Range Switcher Bar (Upgrade G) -->
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-      <span id="timeRangeSummary" class="font-mono text-[11px] text-zinc-400">Showing All-Time metrics</span>
-      <div class="inline-flex items-center p-1 rounded-xl bg-card border border-white/[0.08]" role="group" aria-label="Time range filter">
-        <button type="button" data-range="24H" class="range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer">24h</button>
-        <button type="button" data-range="7D" class="range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer">7d</button>
-        <button type="button" data-range="30D" class="range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer">30d</button>
-        <button type="button" data-range="ALL" class="range-pill px-2.5 py-1 rounded-lg bg-saffron text-obsidian font-mono text-[11px] font-semibold transition cursor-pointer">All</button>
-      </div>
-    </div>
-
-    <!-- 5 Stat Cards (Real Bot Crawls vs. Human Visitors) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mb-4">
-      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
-        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">REAL BOT CRAWLS</span>
-        <div id="statTotal" class="font-display text-2xl font-extrabold text-white mt-1.5">0</div>
-      </div>
-      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
-        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">BINGBOT</span>
-        <div id="statBing" class="font-display text-2xl font-extrabold text-saffron mt-1.5">0</div>
-      </div>
-      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
-        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">GOOGLEBOT</span>
-        <div id="statGoogle" class="font-display text-2xl font-extrabold text-emerald-400 mt-1.5">0</div>
-      </div>
-      <div class="bento-card rounded-2xl p-4 flex flex-col justify-between">
-        <span class="font-mono text-[11px] text-zinc-400 tracking-wide">AI BOTS</span>
-        <div id="statAi" class="font-display text-2xl font-extrabold text-saffronLight mt-1.5">0</div>
-      </div>
-      <div class="bento-card rounded-2xl p-4 col-span-2 sm:col-span-1 border-sky-500/25 flex flex-col justify-between">
-        <span class="font-mono text-[11px] text-sky-300 tracking-wide">HUMAN VISITORS</span>
-        <div id="statHuman" class="font-display text-2xl font-extrabold text-sky-400 mt-1.5">0</div>
-      </div>
-    </div>
-
-    <!-- Compact 7-Day Activity Bar Chart (Collapsed by Default • Expandable) -->
-    <section class="bento-card rounded-3xl p-4 sm:p-5 mb-4" aria-label="7-Day Traffic Activity Chart">
-      <button
-        type="button"
-        id="toggleChartBtn"
-        aria-expanded="false"
-        aria-controls="activityChartBody"
-        class="w-full flex flex-wrap items-center justify-between gap-3 text-left cursor-pointer group focus:outline-none"
-      >
-        <div>
-          <h2 class="font-display text-base font-bold text-white group-hover:text-saffronLight transition">7-Day Activity Trend</h2>
-          <p class="font-mono text-[11px] text-zinc-400 mt-0.5">Daily Bot vs. Human hits (IST)</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px]">
-          <span class="inline-flex items-center gap-1.5 text-saffronLight">
-            <span class="w-2.5 h-2.5 rounded-sm bg-saffron"></span>
-            <span>Bots (<span id="chart7dBotsTotal">0</span>)</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5 text-sky-300">
-            <span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span>
-            <span>Humans (<span id="chart7dHumansTotal">0</span>)</span>
-          </span>
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface group-hover:bg-saffron/15 border border-white/10 group-hover:border-saffron/35 text-zinc-300 group-hover:text-saffronLight transition">
-            <span id="chartToggleLabel">Expand</span>
-            <svg id="chartToggleChevron" class="w-3.5 h-3.5 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="6 9 12 15 18 9"></polyline>
-            </svg>
-          </span>
-        </div>
-      </button>
-
-      <div id="activityChartBody" class="hidden mt-4 pt-3 border-t border-white/[0.06]">
-        <p id="chartHoverDetail" class="font-mono text-[11px] text-zinc-400 mb-3">Daily Bot vs. Human hits (IST) • Hover or tap a day for details</p>
-        <div id="activityChartBars" class="grid grid-cols-7 gap-2 sm:gap-3 items-end h-36 pt-4 px-1 border-b border-white/[0.06]">
-          <!-- Populated dynamically by renderActivityChart() -->
-        </div>
+      <div class="bento">
+        <div class="kpi-label">Last 24 Hours</div>
+        <div id="kpi24h" class="kpi-value">0</div>
+        <div id="kpiDomainsSub" class="kpi-sub font-mono">0 active hosts</div>
       </div>
     </section>
 
-    <!-- Known Crawlers Directory (Upgrade E • Clickable 1-Tap Bot Filter) -->
-    <section class="bento-card rounded-3xl p-5 sm:p-6 mb-4">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div>
-          <h2 class="font-display text-base sm:text-lg font-bold text-white">Known Crawlers Directory</h2>
-          <p id="knownBotsSubtitle" class="font-mono text-xs text-zinc-400 mt-0.5">Showing only bots that have crawled your site • Click any bot to filter feed</p>
-        </div>
-        <div class="inline-flex items-center p-1 rounded-xl bg-surface border border-white/10">
-          <button
-            type="button"
-            id="toggleVisitedOnlyBtn"
-            class="px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer"
-          >
-            Visited Only (<span id="visitedBotsCount">0</span>)
+    <!-- Controls & Custom Domains Row -->
+    <section class="bento" style="margin-bottom:1rem;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;">
+          <!-- Server-Enforced Human Tracking Switch -->
+          <button type="button" id="humanTrackingToggle" class="switch is-on" role="switch" aria-checked="true" style="background:none;border:0;padding:0;">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Human Tracking: <strong id="humanTrackingLabel" style="color:#34D399;">ON</strong></span>
           </button>
-          <button
-            type="button"
-            id="toggleAllKnownBtn"
-            class="px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer"
-          >
-            All Known Bots (13)
-          </button>
-        </div>
-      </div>
 
-      <div id="knownBotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <!-- Populated dynamically by renderKnownBots() -->
-      </div>
-    </section>
-
-    <!-- Live Feed, Instant Search, Compact UA Toggle, Pagination & CSV Export (Upgrades C, D, G, H) -->
-    <section id="liveFeedSection" class="bento-card rounded-3xl p-5 sm:p-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-white/[0.08]">
-        <div class="flex flex-wrap items-center gap-1.5" id="filterBar">
-          <button type="button" data-filter="ALL" class="filter-pill px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold cursor-pointer">All Traffic</button>
-          <button type="button" data-filter="BOTS_ONLY" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Bots Only</button>
-          <button type="button" data-filter="HUMAN" class="filter-pill px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-xs cursor-pointer">Human Visitors</button>
-          <button type="button" data-filter="Bingbot" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Bingbot</button>
-          <button type="button" data-filter="Googlebot" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">Googlebot</button>
-          <button type="button" data-filter="AI" class="filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer">AI Crawlers</button>
-          <button
-            type="button"
-            id="activeCustomBotChip"
-            class="hidden px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-            title="Clear selected crawler filter"
-          >
-            <span id="activeCustomBotLabel">Bot</span>
-            <span aria-hidden="true">✕</span>
-          </button>
-        </div>
-        <span id="lastUpdatedText" class="font-mono text-[11px] text-zinc-400 shrink-0">Waiting for logs...</span>
-      </div>
-
-      <!-- Instant Search & CSV Export Bar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 py-3.5 mb-4 border-b border-white/[0.06]">
-        <div class="relative flex-1">
-          <label for="logSearchInput" class="sr-only">Search logs by bot, path, referrer, host, or user agent</label>
-          <input
-            id="logSearchInput"
-            type="text"
-            placeholder="Search bot, path, referrer, host, or User-Agent..."
-            class="w-full pl-3.5 pr-9 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white placeholder-zinc-500 outline-none transition"
-          />
-          <button
-            type="button"
-            id="clearSearchBtn"
-            aria-label="Clear search"
-            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1"
-          >✕</button>
-        </div>
-        <div class="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
-          <span id="feedMatchCount" class="font-mono text-[11px] text-zinc-400">0 entries</span>
-          <button
-            type="button"
-            id="exportCsvBtn"
-            class="px-3.5 py-2 rounded-xl bg-surface hover:bg-saffron/15 border border-white/12 hover:border-saffron/40 font-mono text-xs text-saffronLight transition cursor-pointer whitespace-nowrap"
-          >
-            Export CSV ↓
-          </button>
-        </div>
-      </div>
-
-      <!-- Logs Container -->
-      <div id="logsContainer" class="space-y-2.5">
-        <div class="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-          <p class="font-display font-bold text-sm text-zinc-300">No authentic crawler or human visits recorded yet</p>
-          <p class="font-mono text-xs text-zinc-400 mt-1.5 max-w-md mx-auto leading-relaxed">
-            Real crawlers (Googlebot, Bingbot, GPTBot) &amp; human visitors automatically appear here in real time.
-          </p>
-        </div>
-      </div>
-
-      <!-- Pagination / Show More Controls -->
-      <div id="logsPaginationWrap" class="hidden mt-4 pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2.5">
-        <span id="logsPaginationSummary" class="font-mono text-xs text-zinc-400">Showing 50 of 0 entries</span>
-        <button
-          type="button"
-          id="showMoreLogsBtn"
-          class="px-4 py-2 rounded-xl bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-xs font-semibold text-saffronLight transition cursor-pointer"
-        >
-          Show More (+50)
-        </button>
-      </div>
-    </section>
-
-    <footer class="mt-8 pt-4 border-t border-white/[0.06] text-center font-mono text-[11px] text-zinc-500">
-      bot-crawler-dd58c • Sahil Gupta (@sahio2803) • Private Real-Time Crawler Telemetry
-    </footer>
-  </main>
-
-  <!-- =========================================================================
-       MODAL 1: AES-256-GCM AUTHENTICATOR 2FA SETUP / ROTATION
-       ========================================================================= -->
-  <div id="modal2faSetup" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bento-card w-full max-w-md rounded-3xl p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 mb-4">
-        <div>
-          <h2 class="font-display font-bold text-base sm:text-lg text-white">Authenticator App 2FA (AES-256-GCM)</h2>
-          <p class="font-mono text-[11px] text-zinc-400 mt-0.5">Secret is encrypted client-side before saving to Firestore.</p>
-        </div>
-        <button type="button" id="close2faModalBtn" class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1" aria-label="Close 2FA modal">✕</button>
-      </div>
-
-      <!-- Step 1: Re-Auth Gate (Shown only when rotating an existing 2FA key) -->
-      <form id="reauth2faForm" class="hidden space-y-3">
-        <p class="font-mono text-xs text-saffronLight bg-saffron/10 border border-saffron/30 rounded-xl p-3">
-          2FA is already active. Verify your current Passcode + Authenticator code to rotate your secret key.
-        </p>
-        <div>
-          <label for="reauthPasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">Private Passcode</label>
-          <input
-            id="reauthPasscodeInput"
-            type="password"
-            required
-            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white outline-none"
-          />
-        </div>
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <label for="reauthCurrentTotpInput" class="block font-mono text-[11px] text-zinc-300">Current 6-Digit Authenticator Code</label>
-            <span class="totp-countdown-label font-mono text-[10px] text-zinc-400"></span>
-          </div>
-          <input
-            id="reauthCurrentTotpInput"
-            type="text"
-            inputmode="numeric"
-            maxlength="6"
-            required
-            placeholder="000000"
-            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs tracking-[0.2em] text-white outline-none"
-          />
-        </div>
-        <p id="reauthErrorMsg" class="hidden font-mono text-xs text-rose-400"></p>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs cursor-pointer">
-          Verify &amp; Generate New 2FA Key
-        </button>
-      </form>
-
-      <!-- Step 2: Scan QR & Verify New Secret -->
-      <div id="setup2faStepContent" class="hidden">
-        <div class="p-4 rounded-2xl bg-white text-center mb-3">
-          <div id="setupQrCanvas" class="inline-block"></div>
-        </div>
-        <div class="p-3 rounded-xl bg-surface border border-white/10 flex items-center justify-between gap-2 mb-3">
-          <div class="min-w-0">
-            <span class="block font-mono text-[10px] text-zinc-400">Manual Setup Key (Base32)</span>
-            <code id="setupSecretDisplay" class="font-mono text-xs text-saffronLight break-all"></code>
-          </div>
-          <button type="button" id="copySetupSecretBtn" class="px-2.5 py-1.5 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight shrink-0 cursor-pointer">
-            Copy
+          <!-- Local Ignore Own Visits Toggle -->
+          <button type="button" id="ignoreOwnToggle" class="switch is-on" role="switch" aria-checked="true" style="background:none;border:0;padding:0;">
+            <span class="switch-track"><span class="switch-thumb"></span></span>
+            <span>Ignore This Browser: <strong id="ignoreOwnLabel" style="color:#34D399;">ON</strong></span>
           </button>
         </div>
 
-        <form id="verifySetup2faForm" class="space-y-3 mt-4">
-          <div>
-            <label for="setupPasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">Confirm Passcode (Used as Encryption Key)</label>
-            <input
-              id="setupPasscodeInput"
-              type="password"
-              required
-              placeholder="Enter dashboard passcode"
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs text-white outline-none"
-            />
-          </div>
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <label for="setupTotpCodeInput" class="block font-mono text-[11px] text-zinc-300">Enter 6-Digit Code from Authenticator App</label>
-              <span class="totp-countdown-label font-mono text-[10px] text-zinc-400 shrink-0"></span>
-            </div>
-            <input
-              id="setupTotpCodeInput"
-              type="text"
-              inputmode="numeric"
-              maxlength="6"
-              required
-              placeholder="000000"
-              class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-saffron font-mono text-xs tracking-[0.2em] text-white outline-none"
-            />
-          </div>
-          <p id="setup2faErrorMsg" class="hidden font-mono text-xs text-rose-400"></p>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs cursor-pointer">
-            Encrypt &amp; Activate 2FA
-          </button>
+        <!-- Custom Domain Add & Selector (Synced to bot_settings/config) -->
+        <form id="addDomainForm" style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
+          <select id="domainFilterSelect" class="input font-mono" style="width:auto;min-width:190px;padding:0.45rem 0.75rem;font-size:0.76rem;" aria-label="Filter by domain">
+            <option value="ALL">All Domains</option>
+          </select>
+          <input id="newDomainInput" class="input font-mono" type="text" placeholder="add domain (e.g. my-site.org)" style="width:205px;padding:0.45rem 0.75rem;font-size:0.76rem;" />
+          <button type="submit" class="btn" style="padding:0.45rem 0.85rem;">+ Add</button>
         </form>
       </div>
-    </div>
-  </div>
 
-  <!-- =========================================================================
-       MODAL 2: ERASE HUMAN VISITOR LOGS (PROTECTED ACTION)
-       ========================================================================= -->
-  <div id="modalEraseHuman" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bento-card w-full max-w-md rounded-3xl p-6 border-rose-500/35 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 mb-4">
+      <!-- Synced Custom Domain Pills -->
+      <div id="customDomainsRow" class="chip-row" style="margin-top:0.85rem;"></div>
+    </section>
+
+    <!-- ============================================================
+         UPDATED SPLIT COPY BEACONS PANEL (Head Bot + Body Human)
+         ============================================================ -->
+    <section class="bento" style="margin-bottom:1rem;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
         <div>
-          <h2 class="font-display font-bold text-base sm:text-lg text-rose-300">Erase Human Visitor Logs</h2>
-          <p class="font-mono text-[11px] text-zinc-400 mt-0.5">Deletes only Human entries. Search &amp; AI Bot logs are strictly preserved.</p>
+          <h2 class="font-display" style="font-size:1.05rem;font-weight:700;">Zero-Read Anonymous Beacons (Split Ownership)</h2>
+          <p class="font-mono" style="font-size:0.73rem;color:var(--muted);margin:0.2rem 0 0;">
+            Paste Beacon 1 inside &lt;head&gt; (100% Bots) and Beacon 2 before &lt;/body&gt; (100% Humans) — zero double-logging, zero anonymous reads.
+          </p>
         </div>
-        <button type="button" id="closeEraseModalBtn" class="font-mono text-xs text-zinc-400 hover:text-white cursor-pointer p-1" aria-label="Close Erase modal">✕</button>
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <button type="button" id="copyHeadBeaconBtn" class="btn btn-primary">Copy &lt;head&gt; Bot Beacon</button>
+          <button type="button" id="copyBodyBeaconBtn" class="btn btn-emerald">Copy &lt;body&gt; Human Beacon</button>
+        </div>
       </div>
 
-      <form id="eraseHumanForm" class="space-y-3.5">
-        <div>
-          <label for="erasePasscodeInput" class="block font-mono text-[11px] text-zinc-300 mb-1">Factor 1 — Private Passcode</label>
-          <input
-            id="erasePasscodeInput"
-            type="password"
-            required
-            placeholder="Enter dashboard passcode"
-            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-rose-400 font-mono text-xs text-white outline-none"
-          />
-        </div>
-
-        <div id="eraseTotpWrapper">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <label for="eraseTotpInput" class="block font-mono text-[11px] text-zinc-300">Factor 2 — 6-Digit Authenticator Code</label>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="totp-countdown-label font-mono text-[10px] text-zinc-400"></span>
-              <button type="button" id="switchTo2faSetupLink" class="font-mono text-[10px] text-saffronLight hover:underline cursor-pointer">
-                Rotate / Setup
+      <div id="beaconPanel" class="accordion-body is-open">
+        <div class="accordion-inner">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.65rem;">
+            <div class="beacon-tabs" style="margin-bottom:0;" role="tablist" aria-label="Beacon Preview Tabs">
+              <button type="button" id="tabHeadBeacon" class="beacon-tab is-active" role="tab" aria-selected="true">
+                1. &lt;head&gt; Bot Beacon (REST + keepalive)
+              </button>
+              <button type="button" id="tabBodyBeacon" class="beacon-tab" role="tab" aria-selected="false">
+                2. &lt;body&gt; Human Beacon (ES Module • Zero-Read)
               </button>
             </div>
+
+            <label class="font-mono" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.72rem;color:var(--muted);">
+              <span>Fallback Host:</span>
+              <select id="beaconHostSelect" class="input font-mono" style="width:auto;padding:0.32rem 0.65rem;font-size:0.72rem;"></select>
+            </label>
           </div>
-          <input
-            id="eraseTotpInput"
-            type="text"
-            inputmode="numeric"
-            maxlength="6"
-            placeholder="000000 (if 2FA active)"
-            class="w-full px-3 py-2 rounded-xl bg-surface border border-white/10 focus:border-rose-400 font-mono text-xs tracking-[0.2em] text-white outline-none"
-          />
-        </div>
 
-        <p id="eraseHumanStatus" class="hidden font-mono text-xs rounded-xl px-3 py-2"></p>
-
-        <div class="flex items-center justify-end gap-2 pt-1">
-          <button type="button" id="cancelEraseBtn" class="px-4 py-2 rounded-xl bg-surface border border-white/10 font-mono text-xs text-zinc-300 hover:text-white cursor-pointer">
-            Cancel
-          </button>
-          <button type="submit" id="confirmEraseHumanBtn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-obsidian font-display font-bold text-xs cursor-pointer">
-            Erase Human Logs
-          </button>
+          <pre id="beaconPreviewCode" class="code-box"></pre>
         </div>
-      </form>
-    </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         DEFAULT-COLLAPSED, EXPANDABLE 7-DAY TREND CHART
+         ============================================================ -->
+    <section class="bento" style="margin-bottom:1rem;">
+      <button
+        type="button"
+        id="toggleTrendBtn"
+        aria-expanded="false"
+        aria-controls="trendAccordion"
+        style="width:100%;background:none;border:0;padding:0;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;cursor:pointer;text-align:left;"
+      >
+        <div>
+          <h2 class="font-display" style="font-size:1rem;font-weight:700;">7-Day Crawl &amp; Visitor Trend</h2>
+          <p id="trendSummaryLine" class="font-mono" style="font-size:0.73rem;color:var(--muted);margin:0.2rem 0 0;">
+            Click to expand daily breakdown (Bots vs. Humans)
+          </p>
+        </div>
+        <span id="trendChevron" class="badge badge-bot">Expand ▾</span>
+      </button>
+
+      <div id="trendAccordion" class="accordion-body" aria-hidden="true">
+        <div class="accordion-inner">
+          <div style="display:flex;align-items:center;gap:1rem;font-size:0.72rem;font-family:'JetBrains Mono',monospace;color:var(--muted);">
+            <span style="display:inline-flex;align-items:center;gap:0.35rem;"><span style="width:10px;height:10px;border-radius:3px;background:var(--saffron);"></span> Bots</span>
+            <span style="display:inline-flex;align-items:center;gap:0.35rem;"><span style="width:10px;height:10px;border-radius:3px;background:var(--emerald);"></span> Humans</span>
+          </div>
+          <div id="trendChartBars" class="chart-bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FILTERABLE LOG FEED (Search + Clickable Chips + Pagination)
+         ============================================================ -->
+    <section class="bento">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.85rem;">
+        <div>
+          <h2 class="font-display" style="font-size:1.05rem;font-weight:700;">Live Telemetry Feed</h2>
+          <p id="feedCountMeta" class="font-mono" style="font-size:0.73rem;color:var(--muted);margin:0.2rem 0 0;">Waiting for records...</p>
+        </div>
+        <div style="width:100%;max-width:300px;">
+          <input id="logSearchInput" class="input font-mono" type="search" placeholder="Search bot, path, host, UA..." style="padding:0.48rem 0.85rem;font-size:0.78rem;" />
+        </div>
+      </div>
+
+      <!-- Clickable Crawler Filter Pills -->
+      <div id="crawlerFilterChips" class="chip-row"></div>
+
+      <!-- Expandable Single-Line User-Agent Cards -->
+      <div id="logFeedList" class="log-list"></div>
+
+      <!-- Pagination -->
+      <div id="paginationBar" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;margin-top:1.15rem;padding-top:0.9rem;border-top:1px solid var(--border);">
+        <button type="button" id="prevPageBtn" class="btn">← Prev</button>
+        <span id="pageIndicator" class="font-mono" style="font-size:0.75rem;color:var(--muted);">Page 1 of 1</span>
+        <button type="button" id="nextPageBtn" class="btn">Next →</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span style="width:8px;height:8px;border-radius:9999px;background:var(--saffron);flex-shrink:0;"></span>
+    <span id="toastMsg">Ready</span>
   </div>
 
-  <!-- Floating Live Crawl & Status Toast (Upgrade I) -->
-  <div
-    id="liveCrawlToast"
-    role="status"
-    aria-live="polite"
-    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300 max-w-[92vw]"
-  >
-    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1A1A22] border border-saffron/45 shadow-2xl shadow-black/80 font-mono text-xs text-white">
-      <span id="liveCrawlToastDot" class="w-2 h-2 rounded-full bg-saffron animate-pulse shrink-0"></span>
-      <span id="liveCrawlToastText" class="truncate">Ready</span>
-    </div>
-  </div>
-
-  <!-- =========================================================================
-       DASHBOARD ENGINE (FIREBASE V11, CRYPTO TOTP/AES-GCM, CHARTS & LIVE FEED)
-       ========================================================================= -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import { getAuth, signInAnonymously, signInWithCustomToken } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, deleteDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+    import {
+      getAuth,
+      setPersistence,
+      browserSessionPersistence,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      writeBatch
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
 
-    // =========================================================================
-    // 1. CONFIGURATION & CONSTANTS
-    // =========================================================================
-    const PRIVATE_PASSCODE = 'sahio2803';
-    const DEFAULT_SITE = 'https://sahio2803.neocities.org';
-    const STATIC_FILTERS = ['ALL', 'BOTS_ONLY', 'HUMAN', 'Bingbot', 'Googlebot', 'AI'];
-
-    const MANUAL_FIREBASE_CONFIG = {
-      apiKey: 'AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0',
-      authDomain: 'bot-crawler-dd58c.firebaseapp.com',
-      projectId: 'bot-crawler-dd58c',
-      storageBucket: 'bot-crawler-dd58c.firebasestorage.app',
-      messagingSenderId: '480962214314',
-      appId: '1:480962214314:web:9d719a2f5c216627cf93d3'
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0",
+      authDomain: "bot-crawler-dd58c.firebaseapp.com",
+      projectId: "bot-crawler-dd58c",
+      storageBucket: "bot-crawler-dd58c.firebasestorage.app",
+      messagingSenderId: "480962214314",
+      appId: "1:480962214314:web:9d719a2f5c216627cf93d3"
     };
 
-    const firebaseConfig = typeof __firebase_config !== 'undefined'
-      ? JSON.parse(__firebase_config)
-      : MANUAL_FIREBASE_CONFIG;
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sahio2803-hub';
+    const APP_ID = 'sahio2803-hub';
+    const ADMIN_UID = 'HY9kuD1ocIcp8zlhr2uGEjnG6zq2';
+    const SESSION_2FA_KEY = 'bot_logs_2fa_verified_uid';
+    const DEFAULT_HOST = 'sahio2803.neocities.org';
+    const PAGE_SIZE = 25;
+    const BASE_TITLE = document.title;
 
-    const KNOWN_BOTS = [
-      { name: 'Googlebot', vendor: 'Google Search & Vertex', category: 'Search / AI' },
-      { name: 'Bingbot', vendor: 'Microsoft Bing', category: 'Search Engine' },
-      { name: 'OpenAI / GPTBot', vendor: 'OpenAI & ChatGPT', category: 'AI Search' },
-      { name: 'PerplexityBot', vendor: 'Perplexity AI', category: 'AI Search' },
-      { name: 'ClaudeBot', vendor: 'Anthropic Claude', category: 'AI Assistant' },
-      { name: 'Applebot', vendor: 'Apple Search & Siri', category: 'Search / AI' },
-      { name: 'DuckDuckBot', vendor: 'DuckDuckGo', category: 'Search Engine' },
-      { name: 'YandexBot', vendor: 'Yandex Search', category: 'Search Engine' },
-      { name: 'Bytespider', vendor: 'ByteDance / TikTok', category: 'AI Crawler' },
-      { name: 'Meta / FacebookBot', vendor: 'Meta External Agent', category: 'Social / AI' },
-      { name: 'PetalBot', vendor: 'Huawei Petal Search', category: 'Search Engine' },
-      { name: 'Headless / Stealth Bot', vendor: 'WebDriver / Masked UA', category: 'Automation' },
-      { name: 'Other Crawler', vendor: 'Archival / Audit / Social', category: 'Misc Bot' }
-    ];
+    const app = initializeApp(FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
-    const RANGE_LABELS = {
-      '24H': 'Showing Last 24 Hours metrics',
-      '7D': 'Showing Last 7 Days metrics',
-      '30D': 'Showing Last 30 Days metrics',
-      'ALL': 'Showing All-Time metrics'
+    const crawlsColRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'bot_crawls');
+    const configDocRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'bot_settings', 'config');
+    const admin2faDocRef = doc(db, 'artifacts', APP_ID, 'private', 'admin_2fa');
+
+    const state = {
+      logs: [],
+      humanTrackingEnabled: true,
+      customDomains: [DEFAULT_HOST],
+      activeFilter: 'ALL',
+      domainFilter: 'ALL',
+      search: '',
+      page: 1,
+      activeBeaconTab: 'head',
+      selectedBeaconHost: DEFAULT_HOST,
+      initialSnapshotDone: false,
+      unsubCrawls: null,
+      unsubConfig: null,
+      titleFlashTimer: null,
+      toastTimer: null
     };
 
-    // =========================================================================
-    // 2. APPLICATION STATE
-    // =========================================================================
-    let db = null;
-    let authInstance = null;
-    let unsubscribeCrawls = null;
-    let unsubscribeSettings = null;
-    let encryptedTotpRecord = null;
-    let pendingSetupSecret = null;
-    let allLogs = [];
-    let savedSites = [DEFAULT_SITE];
-    let currentFilter = 'ALL';
-    let currentSiteFilter = 'ALL';
-    let currentTimeRange = 'ALL';
-    let currentSearchQuery = '';
-    let visibleLogLimit = 50;
-    let showAllKnownBots = false;
-    let humanTrackingEnabled = true;
-    let hasCompletedInitialSync = false;
-    const knownLogIds = new Set();
-    const recentlyArrivedIds = new Set();
-    const expandedUaIds = new Set();
-    const originalDocTitle = document.title;
-    let titleResetTimer = null;
-    let liveToastTimer = null;
-
-    // DOM References
-    const loginGate = document.getElementById('loginGate');
-    const dashboard = document.getElementById('dashboard');
-    const siteSelector = document.getElementById('siteSelector');
-    const addSitePanel = document.getElementById('addSitePanel');
-    const addSiteFeedback = document.getElementById('addSiteFeedback');
-    const toggleAddSiteBtn = document.getElementById('toggleAddSiteBtn');
-    const controlsPanel = document.getElementById('controlsPanel');
-    const toggleControlsBtn = document.getElementById('toggleControlsBtn');
-    const toggleChartBtn = document.getElementById('toggleChartBtn');
-    const activityChartBody = document.getElementById('activityChartBody');
-    const chartToggleLabel = document.getElementById('chartToggleLabel');
-    const chartToggleChevron = document.getElementById('chartToggleChevron');
-    const logSearchInput = document.getElementById('logSearchInput');
-    const clearSearchBtn = document.getElementById('clearSearchBtn');
-    const activeCustomBotChip = document.getElementById('activeCustomBotChip');
-    const activeCustomBotLabel = document.getElementById('activeCustomBotLabel');
-
-    // Collapsible 7-Day Activity Trend Chart Toggle
-    toggleChartBtn.addEventListener('click', () => {
-      const willOpen = activityChartBody.classList.contains('hidden');
-      activityChartBody.classList.toggle('hidden');
-      toggleChartBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      chartToggleLabel.textContent = willOpen ? 'Collapse' : 'Expand';
-      chartToggleChevron.classList.toggle('rotate-180', willOpen);
-    });
-
-    // =========================================================================
-    // 3. UTILITIES (ESCAPE, CLIPBOARD, TOAST, HOST NORMALIZATION)
-    // =========================================================================
-    function escapeHtml(str) {
-      return String(str ?? '')
+    // --- Helpers (XSS-safe + CSV-safe) ---
+    function escapeHtml(value) {
+      return String(value == null ? '' : value)
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -866,74 +809,61 @@
         .replace(/'/g, '&#39;');
     }
 
-    function normalizeHost(raw) {
-      let s = String(raw || '').trim().toLowerCase();
-      if (!s) return '';
-      s = s.replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0].trim();
-      if (!s || !s.includes('.')) return '';
-      return `https://${s}`.slice(0, 120);
+    function isHumanLabel(botName) {
+      return /^Human/.test(String(botName || ''));
     }
 
-    function copyToClipboard(text, successMessage) {
+    function normalizeHost(raw) {
+      return String(raw || '')
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/^www\./, '')
+        .replace(/\/.*$/, '')
+        .replace(/[^a-z0-9.-]/g, '');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      toast.classList.add('is-visible');
+      clearTimeout(state.toastTimer);
+      state.toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2600);
+    }
+
+    async function copyToClipboard(text, message) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          showToast(message);
+          return;
+        }
+      } catch (_) {}
       const ta = document.createElement('textarea');
       ta.value = text;
+      ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
       ta.select();
       try {
         document.execCommand('copy');
-        showLiveCrawlToast(successMessage, false);
+        showToast(message);
       } catch (_) {
-        showLiveCrawlToast('Unable to copy automatically', false);
+        showToast('Clipboard blocked by browser');
       }
       document.body.removeChild(ta);
     }
 
-    function showLiveCrawlToast(message, isHuman = false) {
-      const toast = document.getElementById('liveCrawlToast');
-      const text = document.getElementById('liveCrawlToastText');
-      const dot = document.getElementById('liveCrawlToastDot');
-      if (!toast || !text || !dot) return;
-
-      text.textContent = message;
-      dot.className = isHuman
-        ? 'w-2 h-2 rounded-full bg-sky-400 animate-pulse shrink-0'
-        : 'w-2 h-2 rounded-full bg-saffron animate-pulse shrink-0';
-
-      toast.classList.remove('opacity-0', 'translate-y-3');
-      toast.classList.add('opacity-100', 'translate-y-0');
-      clearTimeout(liveToastTimer);
-      liveToastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100', 'translate-y-0');
-        toast.classList.add('opacity-0', 'translate-y-3');
-      }, 3600);
+    function flashTabTitle(newCount) {
+      clearTimeout(state.titleFlashTimer);
+      document.title = `(+${newCount} New) ${BASE_TITLE}`;
+      state.titleFlashTimer = setTimeout(() => {
+        document.title = BASE_TITLE;
+      }, 4500);
     }
 
-    function flashTabTitle(label) {
-      document.title = `● ${label}`;
-      clearTimeout(titleResetTimer);
-      titleResetTimer = setTimeout(() => {
-        document.title = originalDocTitle;
-      }, 6500);
-    }
-
-    window.addEventListener('focus', () => {
-      if (document.title !== originalDocTitle) {
-        clearTimeout(titleResetTimer);
-        document.title = originalDocTitle;
-      }
-    });
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && document.title !== originalDocTitle) {
-        clearTimeout(titleResetTimer);
-        document.title = originalDocTitle;
-      }
-    });
-
-    // =========================================================================
-    // 4. WEB CRYPTO: RFC 6238 TOTP & AES-256-GCM ENCRYPTION
-    // =========================================================================
+    // --- Pure Web Crypto RFC 6238 TOTP ---
     const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
     function generateBase32Secret(byteLen = 20) {
@@ -950,1383 +880,960 @@
           bits -= 5;
         }
       }
-      if (bits > 0) {
-        output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
-      }
+      if (bits > 0) output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
       return output;
     }
 
-    function base32ToBytes(base32) {
-      const cleaned = String(base32 || '').toUpperCase().replace(/[^A-Z2-7]/g, '');
+    function decodeBase32(base32) {
+      const clean = String(base32 || '').toUpperCase().replace(/[\s\-=]+/g, '');
+      if (!clean) throw new Error('Empty Base32 secret');
       let bits = 0;
       let value = 0;
       const out = [];
-      for (let i = 0; i < cleaned.length; i++) {
-        const idx = BASE32_ALPHABET.indexOf(cleaned[i]);
-        if (idx === -1) continue;
+      for (let i = 0; i < clean.length; i++) {
+        const idx = BASE32_ALPHABET.indexOf(clean[i]);
+        if (idx === -1) throw new Error('Invalid Base32 secret format');
         value = (value << 5) | idx;
         bits += 5;
         if (bits >= 8) {
-          out.push((value >>> (bits - 8)) & 255);
+          out.push((value >>> (bits - 8)) & 0xff);
           bits -= 8;
         }
       }
       return new Uint8Array(out);
     }
 
-    async function computeTotpCode(secretBase32, stepOffset = 0) {
-      const keyBytes = base32ToBytes(secretBase32);
-      const counter = Math.floor(Date.now() / 1000 / 30) + stepOffset;
+    async function generateTotp(secretBase32, counter) {
+      const keyBytes = decodeBase32(secretBase32);
+      const cryptoKey = await crypto.subtle.importKey('raw', keyBytes, { name: 'HMAC', hash: 'SHA-1' }, false, ['sign']);
       const buf = new ArrayBuffer(8);
       const view = new DataView(buf);
       view.setUint32(0, Math.floor(counter / 0x100000000), false);
       view.setUint32(4, counter >>> 0, false);
 
-      const cryptoKey = await crypto.subtle.importKey(
-        'raw',
-        keyBytes,
-        { name: 'HMAC', hash: 'SHA-1' },
-        false,
-        ['sign']
-      );
-      const sig = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, buf));
-      const offset = sig[sig.length - 1] & 0x0f;
+      const hmac = new Uint8Array(await crypto.subtle.sign('HMAC', cryptoKey, buf));
+      const offset = hmac[hmac.length - 1] & 0x0f;
       const binary =
-        ((sig[offset] & 0x7f) << 24) |
-        ((sig[offset + 1] & 0xff) << 16) |
-        ((sig[offset + 2] & 0xff) << 8) |
-        (sig[offset + 3] & 0xff);
+        ((hmac[offset] & 0x7f) << 24) |
+        ((hmac[offset + 1] & 0xff) << 16) |
+        ((hmac[offset + 2] & 0xff) << 8) |
+        (hmac[offset + 3] & 0xff);
       return String(binary % 1000000).padStart(6, '0');
     }
 
-    async function verifyTotp(secretBase32, userInput) {
-      const clean = String(userInput || '').replace(/\s+/g, '');
+    async function verifyTotp(secretBase32, code) {
+      const clean = String(code || '').replace(/\s+/g, '');
       if (!/^\d{6}$/.test(clean)) return false;
-      for (const offset of [-1, 0, 1]) {
-        const expected = await computeTotpCode(secretBase32, offset);
-        if (expected === clean) return true;
+      const step = Math.floor(Date.now() / 1000 / 30);
+      for (const drift of [-1, 0, 1]) {
+        if (await generateTotp(secretBase32, step + drift) === clean) return true;
       }
       return false;
     }
 
-    function bytesToBase64(bytes) {
-      let binary = '';
-      bytes.forEach((b) => { binary += String.fromCharCode(b); });
-      return btoa(binary);
+    // Live 30s TOTP Countdown Bar
+    function updateTotpCountdown() {
+      const sec = Math.floor(Date.now() / 1000) % 30;
+      const remaining = 30 - sec;
+      const pct = (remaining / 30) * 100;
+      const lbl = document.getElementById('totpTimerLabel');
+      const setupLbl = document.getElementById('setupTimerLabel');
+      const bar = document.getElementById('totpProgressBar');
+      if (lbl) lbl.textContent = `${remaining}s`;
+      if (setupLbl) setupLbl.textContent = `${remaining}s`;
+      if (bar) bar.style.width = `${pct}%`;
+    }
+    updateTotpCountdown();
+    setInterval(updateTotpCountdown, 500);
+
+    // --- Updated Split Beacon Generators (Exact Match to sahio2803 + Zero-Read Rules) ---
+    function buildHeadBotBeacon(fallbackHost) {
+      const safeHost = normalizeHost(fallbackHost) || DEFAULT_HOST;
+      const openTag = '<scr' + 'ipt>';
+      const closeTag = '</scr' + 'ipt>';
+      return [
+        '<!-- 1. HEAD BOT BEACON (Paste inside <head> — Zero-Read Anonymous, 100% Bots & Stealth Crawlers) -->',
+        openTag,
+        '  (function instantCrawlerBeacon() {',
+        '    try {',
+        '      var ua = navigator.userAgent || \'\';',
+        '      var botPatterns = [',
+        '        { name: \'Bingbot\', regex: /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i },',
+        '        { name: \'Googlebot\', regex: /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i },',
+        '        { name: \'OpenAI / GPTBot\', regex: /gptbot|oai-searchbot|chatgpt-user/i },',
+        '        { name: \'PerplexityBot\', regex: /perplexitybot|perplexity-user/i },',
+        '        { name: \'ClaudeBot\', regex: /claudebot|claude-web|claude-user|anthropic-ai/i },',
+        '        { name: \'Applebot\', regex: /applebot|applebot-extended/i },',
+        '        { name: \'DuckDuckBot\', regex: /duckduckbot|duckassistbot/i },',
+        '        { name: \'YandexBot\', regex: /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i },',
+        '        { name: \'Bytespider\', regex: /bytespider|tiktokspider/i },',
+        '        { name: \'Meta / FacebookBot\', regex: /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i },',
+        '        { name: \'PetalBot\', regex: /petalbot/i },',
+        '        { name: \'Other Crawler\', regex: /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i }',
+        '      ];',
+        '',
+        '      var matched = null;',
+        '      for (var i = 0; i < botPatterns.length; i++) {',
+        '        if (botPatterns[i].regex.test(ua)) {',
+        '          matched = botPatterns[i];',
+        '          break;',
+        '        }',
+        '      }',
+        '',
+        '      var hasEmptyLangs = Array.isArray(navigator.languages) && navigator.languages.length === 0;',
+        '      var isStealthBot = !matched && (navigator.webdriver === true || hasEmptyLangs);',
+        '',
+        '      // Head owns 100% of bots & stealth crawlers; body beacon owns 100% of humans',
+        '      if (!matched && !isStealthBot) return;',
+        '',
+        '      var botLabel = matched ? matched.name : \'Headless / Stealth Bot\';',
+        '      var rawHost = (location.hostname || \'' + safeHost + '\').toLowerCase().replace(/^www\\./, \'\');',
+        '      var currentSiteUrl = (\'https://\' + rawHost).slice(0, 120);',
+        '      var rawPath = location.pathname || \'/\';',
+        '      var pagePath = (rawPath.charAt(0) === \'/\' ? rawPath : \'/\' + rawPath).slice(0, 200);',
+        '      var dedupeKey = \'bot_head_logged_\' + botLabel + \'_\' + currentSiteUrl + \'_\' + pagePath;',
+        '',
+        '      window.__seenBotKeys = window.__seenBotKeys || {};',
+        '      if (window.__seenBotKeys[dedupeKey]) return;',
+        '      try {',
+        '        if (sessionStorage.getItem(dedupeKey)) return;',
+        '      } catch (_) {}',
+        '      window.__seenBotKeys[dedupeKey] = \'pending\';',
+        '',
+        '      var apiKey = \'' + FIREBASE_CONFIG.apiKey + '\';',
+        '      var projectId = \'' + FIREBASE_CONFIG.projectId + '\';',
+        '      var appId = \'' + APP_ID + '\';',
+        '',
+        '      fetch(\'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=\' + apiKey, {',
+        '        method: \'POST\',',
+        '        headers: { \'Content-Type\': \'application/json\' },',
+        '        body: JSON.stringify({ returnSecureToken: true }),',
+        '        keepalive: true',
+        '      })',
+        '        .then(function (r) { return r.ok ? r.json() : null; })',
+        '        .then(function (authData) {',
+        '          if (!authData || !authData.idToken) {',
+        '            delete window.__seenBotKeys[dedupeKey];',
+        '            return null;',
+        '          }',
+        '          var docUrl = \'https://firestore.googleapis.com/v1/projects/\' + projectId +',
+        '            \'/databases/(default)/documents/artifacts/\' + appId + \'/public/data/bot_crawls\';',
+        '          return fetch(docUrl, {',
+        '            method: \'POST\',',
+        '            headers: {',
+        '              \'Content-Type\': \'application/json\',',
+        '              \'Authorization\': \'Bearer \' + authData.idToken',
+        '            },',
+        '            keepalive: true,',
+        '            body: JSON.stringify({',
+        '              fields: {',
+        '                botName: { stringValue: botLabel },',
+        '                host: { stringValue: currentSiteUrl },',
+        '                userAgent: { stringValue: ua.slice(0, 500) },',
+        '                path: { stringValue: pagePath },',
+        '                referrer: { stringValue: (document.referrer || \'\').slice(0, 300) },',
+        '                timestamp: { integerValue: String(Date.now()) }',
+        '              }',
+        '            })',
+        '          });',
+        '        })',
+        '        .then(function (writeRes) {',
+        '          if (writeRes && writeRes.ok) {',
+        '            window.__seenBotKeys[dedupeKey] = \'1\';',
+        '            try { sessionStorage.setItem(dedupeKey, \'1\'); } catch (_) {}',
+        '          } else {',
+        '            delete window.__seenBotKeys[dedupeKey];',
+        '          }',
+        '        })',
+        '        .catch(function () {',
+        '          delete window.__seenBotKeys[dedupeKey];',
+        '        });',
+        '    } catch (_) {}',
+        '  })();',
+        closeTag
+      ].join('\n');
     }
 
-    function base64ToBytes(b64) {
-      const binary = atob(b64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-      return bytes;
+    function buildBodyHumanBeacon(fallbackHost) {
+      const safeHost = normalizeHost(fallbackHost) || DEFAULT_HOST;
+      const openTag = '<scr' + 'ipt type="module">';
+      const closeTag = '</scr' + 'ipt>';
+      return [
+        '<!-- 2. BODY HUMAN BEACON (Paste before </body> — Zero-Read Anonymous, 100% Humans Only) -->',
+        openTag,
+        '  (async function recordHumanVisit() {',
+        '    try {',
+        '      const ua = navigator.userAgent || \'\';',
+        '      const botPatterns = [',
+        '        /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i,',
+        '        /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i,',
+        '        /gptbot|oai-searchbot|chatgpt-user/i,',
+        '        /perplexitybot|perplexity-user/i,',
+        '        /claudebot|claude-web|claude-user|anthropic-ai/i,',
+        '        /applebot|applebot-extended/i,',
+        '        /duckduckbot|duckassistbot/i,',
+        '        /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i,',
+        '        /bytespider|tiktokspider/i,',
+        '        /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i,',
+        '        /petalbot/i,',
+        '        /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i',
+        '      ];',
+        '',
+        '      const isBot = botPatterns.some((regex) => regex.test(ua));',
+        '      const hasEmptyLangs = Array.isArray(navigator.languages) && navigator.languages.length === 0;',
+        '      const isStealthBot = !isBot && (navigator.webdriver === true || hasEmptyLangs);',
+        '      const isHuman = !isBot && !isStealthBot;',
+        '',
+        '      // Split ownership: <head> REST beacon handles 100% of bots & stealth crawlers',
+        '      if (!isHuman) return;',
+        '',
+        '      try {',
+        '        if (localStorage.getItem(\'sahio_ignore_own_visits\') === \'1\') return;',
+        '      } catch (_) {}',
+        '',
+        '      const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);',
+        '      const visitorLabel = isMobile ? \'Human • Mobile\' : \'Human • Desktop\';',
+        '',
+        '      const rawHost = (location.hostname || \'' + safeHost + '\').toLowerCase().replace(/^www\\./, \'\');',
+        '      const currentSiteUrl = (\'https://\' + rawHost).slice(0, 120);',
+        '      const rawPath = location.pathname || \'/\';',
+        '      const pagePath = (rawPath.charAt(0) === \'/\' ? rawPath : \'/\' + rawPath).slice(0, 200);',
+        '      const sessionKey = \'visit_logged_\' + visitorLabel + \'_\' + currentSiteUrl + \'_\' + pagePath;',
+        '',
+        '      window.__seenBotKeys = window.__seenBotKeys || {};',
+        '      if (window.__seenBotKeys[sessionKey]) return;',
+        '      try {',
+        '        if (sessionStorage.getItem(sessionKey)) return;',
+        '      } catch (_) {}',
+        '      window.__seenBotKeys[sessionKey] = \'pending\';',
+        '',
+        '      const FIREBASE_CONFIG = {',
+        '        apiKey: "' + FIREBASE_CONFIG.apiKey + '",',
+        '        authDomain: "' + FIREBASE_CONFIG.authDomain + '",',
+        '        projectId: "' + FIREBASE_CONFIG.projectId + '",',
+        '        storageBucket: "' + FIREBASE_CONFIG.storageBucket + '",',
+        '        messagingSenderId: "' + FIREBASE_CONFIG.messagingSenderId + '",',
+        '        appId: "' + FIREBASE_CONFIG.appId + '"',
+        '      };',
+        '      const APP_ID = \'' + APP_ID + '\';',
+        '',
+        '      const { initializeApp } = await import(\'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js\');',
+        '      const { getAuth, signInAnonymously } = await import(\'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js\');',
+        '      const { getFirestore, collection, addDoc } = await import(\'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js\');',
+        '',
+        '      const app = initializeApp(FIREBASE_CONFIG, \'human-beacon\');',
+        '      const auth = getAuth(app);',
+        '      const db = getFirestore(app);',
+        '',
+        '      await signInAnonymously(auth);',
+        '      if (!auth.currentUser) {',
+        '        delete window.__seenBotKeys[sessionKey];',
+        '        return;',
+        '      }',
+        '',
+        '      // Zero-Read Anonymous: Firestore rules enforce humanTrackingEnabled server-side',
+        '      await addDoc(collection(db, \'artifacts\', APP_ID, \'public\', \'data\', \'bot_crawls\'), {',
+        '        botName: visitorLabel,',
+        '        host: currentSiteUrl,',
+        '        userAgent: ua.slice(0, 500),',
+        '        path: pagePath,',
+        '        referrer: (document.referrer || \'\').slice(0, 300),',
+        '        timestamp: Date.now()',
+        '      });',
+        '',
+        '      window.__seenBotKeys[sessionKey] = \'1\';',
+        '      try {',
+        '        sessionStorage.setItem(sessionKey, \'1\');',
+        '      } catch (_) {}',
+        '    } catch (_) {',
+        '      // Fail silently when humanTrackingEnabled is OFF or network blocks Firebase',
+        '    }',
+        '  })();',
+        closeTag
+      ].join('\n');
     }
 
-    async function deriveAesKey(passcode, saltBytes) {
-      const enc = new TextEncoder();
-      const baseKey = await crypto.subtle.importKey(
-        'raw',
-        enc.encode(passcode),
-        'PBKDF2',
-        false,
-        ['deriveKey']
-      );
-      return crypto.subtle.deriveKey(
-        { name: 'PBKDF2', salt: saltBytes, iterations: 100000, hash: 'SHA-256' },
-        baseKey,
-        { name: 'AES-GCM', length: 256 },
-        false,
-        ['encrypt', 'decrypt']
-      );
+    function renderBeaconPreview() {
+      const codeEl = document.getElementById('beaconPreviewCode');
+      const headTab = document.getElementById('tabHeadBeacon');
+      const bodyTab = document.getElementById('tabBodyBeacon');
+      const isHead = state.activeBeaconTab === 'head';
+      headTab.classList.toggle('is-active', isHead);
+      headTab.setAttribute('aria-selected', String(isHead));
+      bodyTab.classList.toggle('is-active', !isHead);
+      bodyTab.setAttribute('aria-selected', String(!isHead));
+      codeEl.textContent = isHead
+        ? buildHeadBotBeacon(state.selectedBeaconHost)
+        : buildBodyHumanBeacon(state.selectedBeaconHost);
     }
 
-    async function encryptTotpSecret(plainSecret, passcode) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveAesKey(passcode, salt);
-      const encoded = new TextEncoder().encode(plainSecret);
-      const cipherBuf = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, encoded);
-      return {
-        iv: bytesToBase64(iv),
-        salt: bytesToBase64(salt),
-        ciphertext: bytesToBase64(new Uint8Array(cipherBuf))
-      };
-    }
-
-    async function decryptTotpSecret(encObj, passcode) {
-      const salt = base64ToBytes(encObj.salt);
-      const iv = base64ToBytes(encObj.iv);
-      const cipherBytes = base64ToBytes(encObj.ciphertext);
-      const key = await deriveAesKey(passcode, salt);
-      const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, cipherBytes);
-      return new TextDecoder().decode(plainBuf);
-    }
-
-    // Live 30-Second TOTP Countdown Indicator (Upgrade I)
-    function updateTotpCountdowns() {
-      const remaining = 30 - (Math.floor(Date.now() / 1000) % 30);
-      const urgent = remaining <= 5;
-      document.querySelectorAll('.totp-countdown-label').forEach((el) => {
-        el.textContent = `Resets in ${remaining}s`;
-        el.className = urgent
-          ? 'totp-countdown-label font-mono text-[10px] text-rose-400 font-semibold shrink-0'
-          : 'totp-countdown-label font-mono text-[10px] text-zinc-400 shrink-0';
-      });
-    }
-    updateTotpCountdowns();
-    setInterval(updateTotpCountdowns, 1000);
-
-    // =========================================================================
-    // 5. FIREBASE INIT & AUTH (RULE 3: AUTH BEFORE QUERIES)
-    // =========================================================================
-    async function initFirebase() {
-      if (db && authInstance?.currentUser) return true;
-      try {
-        const app = initializeApp(firebaseConfig, 'bot-dashboard-v2');
-        authInstance = getAuth(app);
-        db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(authInstance, __initial_auth_token);
-        } else {
-          await signInAnonymously(authInstance);
+    // --- Dashboard Rendering ---
+    function getFilteredLogs() {
+      const q = state.search.trim().toLowerCase();
+      return state.logs.filter((item) => {
+        if (state.domainFilter !== 'ALL') {
+          const itemHost = normalizeHost(item.host);
+          if (itemHost !== state.domainFilter) return false;
         }
-        return Boolean(authInstance.currentUser);
-      } catch (err) {
-        console.error('Firebase init error:', err);
-        setConnStatus(false, 'AUTH / INIT FAILED');
-        return false;
-      }
-    }
-
-    function settingsDocRef() {
-      return doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config');
-    }
-
-    function crawlsColRef() {
-      return collection(db, 'artifacts', appId, 'public', 'data', 'bot_crawls');
-    }
-
-    async function loadInitialSecurityState() {
-      const badge = document.getElementById('login2faBadge');
-      const ok = await initFirebase();
-      if (!ok || !authInstance.currentUser) {
-        if (badge) badge.textContent = 'Offline / Check Firebase';
-        return;
-      }
-      try {
-        const snap = await getDoc(settingsDocRef());
-        if (snap.exists()) {
-          applySettingsData(snap.data());
+        if (state.activeFilter === 'BOTS' && isHumanLabel(item.botName)) return false;
+        if (state.activeFilter === 'HUMANS' && !isHumanLabel(item.botName)) return false;
+        if (state.activeFilter !== 'ALL' && state.activeFilter !== 'BOTS' && state.activeFilter !== 'HUMANS') {
+          if (item.botName !== state.activeFilter) return false;
         }
-        if (badge) {
-          badge.textContent = encryptedTotpRecord ? '2FA Active • Required' : 'Optional (Not Set Up)';
-          badge.className = encryptedTotpRecord
-            ? 'font-mono text-[10px] text-emerald-400 font-semibold'
-            : 'font-mono text-[10px] text-zinc-400';
+        if (q) {
+          const haystack = `${item.botName} ${item.host} ${item.path} ${item.referrer} ${item.userAgent}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
         }
-      } catch (err) {
-        console.error('Settings pre-load error:', err);
-        if (badge) badge.textContent = 'Check Firestore Rules';
-      }
-    }
-
-    function applySettingsData(data) {
-      if (!data) return;
-      if (typeof data.humanTrackingEnabled === 'boolean') {
-        humanTrackingEnabled = data.humanTrackingEnabled;
-      }
-      if (data.encryptedTotp && data.encryptedTotp.ciphertext) {
-        encryptedTotpRecord = data.encryptedTotp;
-      }
-      if (Array.isArray(data.savedSites) && data.savedSites.length) {
-        const normalized = data.savedSites.map(normalizeHost).filter(Boolean);
-        savedSites = Array.from(new Set([DEFAULT_SITE, ...normalized]));
-      }
-      updateControlButtonsUi();
-      updateSiteDropdown();
-    }
-
-    async function persistSavedSitesToFirestore() {
-      if (!db || !authInstance?.currentUser) return;
-      try {
-        await setDoc(settingsDocRef(), { savedSites }, { merge: true });
-      } catch (err) {
-        console.error('Failed to save sites list:', err);
-      }
-    }
-
-    function setConnStatus(ok, text) {
-      const badge = document.getElementById('connStatusBadge');
-      if (!badge) return;
-      badge.className = ok
-        ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/35 font-mono text-[10px] text-emerald-300'
-        : 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/35 font-mono text-[10px] text-rose-300';
-      badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-400 animate-pulse' : 'bg-rose-400'}"></span><span>${escapeHtml(text)}</span>`;
-    }
-
-    function updateControlButtonsUi() {
-      const humanBtn = document.getElementById('toggleHumanGlobalBtn');
-      const twoFaBtn = document.getElementById('open2faSetupBtn');
-      if (humanBtn) {
-        humanBtn.textContent = humanTrackingEnabled ? 'Human Tracking: ON' : 'Human Tracking: OFF';
-        humanBtn.className = humanTrackingEnabled
-          ? 'px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-xs text-emerald-300 transition cursor-pointer'
-          : 'px-3.5 py-2 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-white/15 font-mono text-xs text-zinc-400 transition cursor-pointer';
-      }
-      if (twoFaBtn) {
-        twoFaBtn.textContent = encryptedTotpRecord ? '2FA App: Active (Rotate)' : '2FA App: Setup';
-        twoFaBtn.className = encryptedTotpRecord
-          ? 'px-3.5 py-2 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/35 font-mono text-xs text-emerald-300 transition cursor-pointer'
-          : 'px-3.5 py-2 rounded-full bg-saffron/10 hover:bg-saffron/20 border border-saffron/35 font-mono text-xs text-saffronLight transition cursor-pointer';
-      }
-    }
-
-    // =========================================================================
-    // 6. LOGIN HANDLER & REALTIME SUBSCRIPTIONS
-    // =========================================================================
-    document.getElementById('loginForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('loginErrorMsg');
-      const btn = document.getElementById('loginSubmitBtn');
-      const passcode = document.getElementById('loginPasscodeInput').value.trim();
-      const totpInput = document.getElementById('loginTotpInput').value.trim();
-
-      errEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-
-      try {
-        if (passcode !== PRIVATE_PASSCODE) {
-          throw new Error('Incorrect private passcode.');
-        }
-
-        const authed = await initFirebase();
-        if (!authed || !authInstance.currentUser) {
-          throw new Error('Unable to connect to Firebase Auth.');
-        }
-
-        // Refresh settings to ensure latest encryptedTotp status
-        const snap = await getDoc(settingsDocRef());
-        if (snap.exists()) {
-          applySettingsData(snap.data());
-        }
-
-        if (encryptedTotpRecord) {
-          if (!/^\d{6}$/.test(totpInput)) {
-            throw new Error('Enter your 6-digit Authenticator app code.');
-          }
-          let secret;
-          try {
-            secret = await decryptTotpSecret(encryptedTotpRecord, passcode);
-          } catch (_) {
-            throw new Error('Failed to decrypt 2FA vault with this passcode.');
-          }
-          const valid = await verifyTotp(secret, totpInput);
-          if (!valid) {
-            throw new Error('Invalid or expired 6-digit Authenticator code.');
-          }
-        }
-
-        // Unlock Dashboard
-        loginGate.classList.add('hidden');
-        dashboard.classList.remove('hidden');
-        document.getElementById('loginPasscodeInput').value = '';
-        document.getElementById('loginTotpInput').value = '';
-        startLiveListeners();
-      } catch (err) {
-        errEl.textContent = err.message || 'Authentication failed.';
-        errEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Unlock Telemetry Dashboard';
-      }
-    });
-
-    document.getElementById('lockDashboardBtn').addEventListener('click', () => {
-      if (unsubscribeCrawls) { unsubscribeCrawls(); unsubscribeCrawls = null; }
-      if (unsubscribeSettings) { unsubscribeSettings(); unsubscribeSettings = null; }
-      dashboard.classList.add('hidden');
-      loginGate.classList.remove('hidden');
-      loadInitialSecurityState();
-    });
-
-    function startLiveListeners() {
-      if (!db || !authInstance?.currentUser) return;
-      if (unsubscribeCrawls) unsubscribeCrawls();
-      if (unsubscribeSettings) unsubscribeSettings();
-
-      setConnStatus(true, 'LIVE SYNC');
-
-      // 1. Settings listener
-      unsubscribeSettings = onSnapshot(
-        settingsDocRef(),
-        (snap) => {
-          if (snap.exists()) {
-            applySettingsData(snap.data());
-          }
-        },
-        (err) => {
-          console.error('Settings snapshot error:', err);
-        }
-      );
-
-      // 2. Crawl logs listener (Rule 2: No orderBy/where/limit in Firestore query)
-      unsubscribeCrawls = onSnapshot(
-        crawlsColRef(),
-        (snapshot) => {
-          const incomingDocs = snapshot.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0));
-
-          if (hasCompletedInitialSync) {
-            const newlyArrived = incomingDocs.filter((d) => d.id && !knownLogIds.has(d.id));
-            if (newlyArrived.length) {
-              newlyArrived.forEach((d) => recentlyArrivedIds.add(d.id));
-              setTimeout(() => {
-                newlyArrived.forEach((d) => recentlyArrivedIds.delete(d.id));
-              }, 3500);
-
-              const latest = newlyArrived[0];
-              const isHuman = isHumanLog(latest);
-              const label = latest.botName || 'Visitor';
-              const path = latest.path || '/';
-              showLiveCrawlToast(
-                newlyArrived.length === 1
-                  ? `Live: ${label} visited ${path}`
-                  : `Live: ${newlyArrived.length} new visits (latest: ${label})`,
-                isHuman
-              );
-              if (document.hidden || !document.hasFocus()) {
-                flashTabTitle(`New ${label} hit!`);
-              }
-            }
-          }
-
-          incomingDocs.forEach((d) => { if (d.id) knownLogIds.add(d.id); });
-          hasCompletedInitialSync = true;
-          allLogs = incomingDocs;
-
-          updateSiteDropdown();
-          refreshAllViews();
-          document.getElementById('lastUpdatedText').textContent =
-            `Synced ${new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`;
-        },
-        (err) => {
-          console.error('Crawls snapshot error:', err);
-          setConnStatus(false, 'FIRESTORE READ BLOCKED');
-        }
-      );
-    }
-
-    // =========================================================================
-    // 7. DATA SCOPING, RELATIVE TIME & REFERRER PARSING
-    // =========================================================================
-    function isHumanLog(log) {
-      return /^Human/i.test(String(log.botName || ''));
-    }
-
-    function getSiteFilteredLogs() {
-      if (currentSiteFilter === 'ALL') return allLogs;
-      return allLogs.filter((l) => (normalizeHost(l.host) || DEFAULT_SITE) === currentSiteFilter);
-    }
-
-    function getTimeRangeCutoff() {
-      const now = Date.now();
-      if (currentTimeRange === '24H') return now - 24 * 60 * 60 * 1000;
-      if (currentTimeRange === '7D') return now - 7 * 24 * 60 * 60 * 1000;
-      if (currentTimeRange === '30D') return now - 30 * 24 * 60 * 60 * 1000;
-      return 0;
-    }
-
-    function getScopedLogs() {
-      const siteLogs = getSiteFilteredLogs();
-      const cutoff = getTimeRangeCutoff();
-      if (!cutoff) return siteLogs;
-      return siteLogs.filter((l) => (Number(l.timestamp) || 0) >= cutoff);
-    }
-
-    function getFilteredFeedLogs() {
-      const scopedLogs = getScopedLogs();
-      return scopedLogs.filter((item) => {
-        const human = isHumanLog(item);
-        let matchesFilter = true;
-        if (currentFilter === 'ALL') matchesFilter = true;
-        else if (currentFilter === 'BOTS_ONLY') matchesFilter = !human;
-        else if (currentFilter === 'HUMAN') matchesFilter = human;
-        else if (currentFilter === 'AI') {
-          matchesFilter = ['OpenAI / GPTBot', 'PerplexityBot', 'ClaudeBot', 'Bytespider'].includes(item.botName);
-        } else {
-          matchesFilter = item.botName === currentFilter;
-        }
-        if (!matchesFilter) return false;
-
-        if (!currentSearchQuery) return true;
-        const haystack = [
-          item.botName,
-          item.host,
-          item.path,
-          item.referrer,
-          item.userAgent
-        ].join(' ').toLowerCase();
-        return haystack.includes(currentSearchQuery);
+        return true;
       });
     }
 
-    function formatRelativeTime(ts) {
-      const time = Number(ts);
-      if (!time) return '';
-      const diffSec = Math.max(0, Math.floor((Date.now() - time) / 1000));
-      if (diffSec < 45) return 'Just now';
-      const diffMin = Math.floor(diffSec / 60);
-      if (diffMin < 60) return `${diffMin}m ago`;
-      const diffHr = Math.floor(diffMin / 60);
-      if (diffHr < 24) return `${diffHr}h ago`;
-      const diffDay = Math.floor(diffHr / 24);
-      if (diffDay < 30) return `${diffDay}d ago`;
-      const diffMo = Math.floor(diffDay / 30);
-      return `${diffMo}mo ago`;
+    function renderKpis() {
+      const total = state.logs.length;
+      let bots = 0;
+      let humans = 0;
+      let last24h = 0;
+      const hosts = new Set();
+      const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+
+      state.logs.forEach((l) => {
+        if (isHumanLabel(l.botName)) humans += 1;
+        else bots += 1;
+        if (Number(l.timestamp) >= cutoff) last24h += 1;
+        const h = normalizeHost(l.host);
+        if (h) hosts.add(h);
+      });
+
+      document.getElementById('kpiTotal').textContent = total.toLocaleString();
+      document.getElementById('kpiBots').textContent = bots.toLocaleString();
+      document.getElementById('kpiHumans').textContent = humans.toLocaleString();
+      document.getElementById('kpi24h').textContent = last24h.toLocaleString();
+      document.getElementById('kpiDomainsSub').textContent = `${hosts.size} active ${hosts.size === 1 ? 'host' : 'hosts'}`;
     }
 
-    function parseReferrerDisplay(ref, siteHost) {
-      const raw = String(ref || '').trim();
-      if (!raw) return { label: 'Direct', full: 'Direct visit (no referrer)', isDirect: true };
-      try {
-        const parsed = new URL(raw);
-        const host = parsed.hostname.replace(/^www\./, '');
-        const cleanSite = String(siteHost || '').replace(/^https?:\/\//, '').replace(/^www\./, '');
-        if (cleanSite && host === cleanSite) {
-          return { label: 'Internal', full: raw, isDirect: true };
-        }
-        return { label: `From: ${host}`, full: raw, isDirect: false };
-      } catch (_) {
-        return { label: `From: ${raw.slice(0, 28)}`, full: raw, isDirect: false };
+    function renderTrendChart() {
+      const days = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = d.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric' });
+        days.push({ key, label, bots: 0, humans: 0 });
       }
-    }
+      const dayMap = Object.fromEntries(days.map((d) => [d.key, d]));
 
-    function getIstDayKey(ts) {
-      try {
-        return new Intl.DateTimeFormat('en-CA', {
-          timeZone: 'Asia/Kolkata',
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit'
-        }).format(new Date(ts));
-      } catch (_) {
-        return new Date(ts).toISOString().slice(0, 10);
-      }
-    }
+      state.logs.forEach((l) => {
+        const d = new Date(Number(l.timestamp));
+        if (Number.isNaN(d.getTime())) return;
+        const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const bucket = dayMap[key];
+        if (!bucket) return;
+        if (isHumanLabel(l.botName)) bucket.humans += 1;
+        else bucket.bots += 1;
+      });
 
-    // =========================================================================
-    // 8. RENDERERS (SITES, STATS, 7-DAY CHART, KNOWN BOTS, COMPACT LOG FEED)
-    // =========================================================================
-    function updateSiteDropdown() {
-      const discovered = allLogs.map((l) => normalizeHost(l.host)).filter(Boolean);
-      const merged = Array.from(new Set([DEFAULT_SITE, ...savedSites, ...discovered]));
-      const optionsHtml = [
-        `<option value="ALL">All Connected Sites (${merged.length})</option>`,
-        ...merged.map((site) => `<option value="${escapeHtml(site)}">${escapeHtml(site.replace(/^https?:\/\//, ''))}</option>`)
-      ].join('');
-      siteSelector.innerHTML = optionsHtml;
-      if (currentSiteFilter !== 'ALL' && !merged.includes(currentSiteFilter)) {
-        currentSiteFilter = 'ALL';
-      }
-      siteSelector.value = currentSiteFilter;
+      const maxTotal = Math.max(1, ...days.map((d) => d.bots + d.humans));
+      const sum7d = days.reduce((acc, d) => acc + d.bots + d.humans, 0);
+      document.getElementById('trendSummaryLine').textContent =
+        `${sum7d} hits over last 7 days — click to expand daily breakdown`;
 
-      const subtitle = document.getElementById('activeSiteSubtitle');
-      if (subtitle) {
-        subtitle.textContent = currentSiteFilter === 'ALL'
-          ? `bot-crawler-dd58c • All Connected Sites (${merged.length})`
-          : `bot-crawler-dd58c • ${currentSiteFilter.replace(/^https?:\/\//, '')}`;
-      }
-      renderSavedSitesList();
-    }
-
-    function renderSavedSitesList() {
-      const listEl = document.getElementById('savedSitesList');
-      const countEl = document.getElementById('savedSitesCountLabel');
-      if (!listEl) return;
-      if (countEl) {
-        countEl.textContent = `${savedSites.length} site${savedSites.length === 1 ? '' : 's'}`;
-      }
-      listEl.innerHTML = savedSites.map((site) => {
-        const isPrimary = site === DEFAULT_SITE;
-        const shortName = site.replace(/^https?:\/\//, '');
+      const container = document.getElementById('trendChartBars');
+      container.innerHTML = days.map((d) => {
+        const total = d.bots + d.humans;
+        const botPct = Math.round((d.bots / maxTotal) * 100);
+        const humanPct = Math.round((d.humans / maxTotal) * 100);
         return `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface border ${isPrimary ? 'border-saffron/35 text-saffronLight' : 'border-white/12 text-zinc-300'} font-mono text-[11px]">
-            <span>${escapeHtml(shortName)}</span>
-            ${
-              isPrimary
-                ? '<span class="px-1.5 py-0.5 rounded-full bg-saffron/15 text-[9px] text-saffronLight">PRIMARY</span>'
-                : `<button type="button" data-remove-site="${escapeHtml(site)}" aria-label="Remove ${escapeHtml(shortName)}" class="text-zinc-400 hover:text-rose-400 transition cursor-pointer font-bold px-0.5">×</button>`
-            }
+          <div class="chart-col" title="${escapeHtml(d.label)}: ${d.bots} bots, ${d.humans} humans">
+            <span class="font-mono" style="font-size:0.7rem;color:#D4D4D8;">${total}</span>
+            <div class="bar-stack">
+              ${d.humans > 0 ? `<div class="bar-seg bar-human" style="height:${Math.max(4, humanPct)}%;"></div>` : ''}
+              ${d.bots > 0 ? `<div class="bar-seg bar-bot" style="height:${Math.max(4, botPct)}%;"></div>` : ''}
+            </div>
+            <span class="font-mono" style="font-size:0.68rem;color:var(--muted);">${escapeHtml(d.label)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDomainControls() {
+      const seen = new Set([DEFAULT_HOST, ...state.customDomains.map(normalizeHost).filter(Boolean)]);
+      state.logs.forEach((l) => {
+        const h = normalizeHost(l.host);
+        if (h) seen.add(h);
+      });
+      const allHosts = Array.from(seen);
+
+      const filterSel = document.getElementById('domainFilterSelect');
+      const prevFilter = state.domainFilter;
+      filterSel.innerHTML = `<option value="ALL">All Domains (${allHosts.length})</option>` +
+        allHosts.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      filterSel.value = allHosts.includes(prevFilter) ? prevFilter : 'ALL';
+
+      const beaconSel = document.getElementById('beaconHostSelect');
+      beaconSel.innerHTML = allHosts.map((h) => `<option value="${escapeHtml(h)}">${escapeHtml(h)}</option>`).join('');
+      if (!allHosts.includes(state.selectedBeaconHost)) state.selectedBeaconHost = DEFAULT_HOST;
+      beaconSel.value = state.selectedBeaconHost;
+
+      const pillsRow = document.getElementById('customDomainsRow');
+      const saved = Array.from(new Set([DEFAULT_HOST, ...state.customDomains.map(normalizeHost).filter(Boolean)]));
+      pillsRow.innerHTML = saved.map((host) => {
+        const removable = host !== DEFAULT_HOST;
+        return `
+          <span class="chip ${state.domainFilter === host ? 'is-active' : ''}" data-domain-chip="${escapeHtml(host)}">
+            <span>${escapeHtml(host)}</span>
+            ${removable ? `<button type="button" data-remove-domain="${escapeHtml(host)}" aria-label="Remove ${escapeHtml(host)}" style="background:none;border:0;color:var(--danger);cursor:pointer;padding:0 0 0 4px;font-weight:700;">×</button>` : ''}
           </span>
         `;
       }).join('');
+
+      renderBeaconPreview();
     }
 
-    function renderStats() {
-      const scopedLogs = getScopedLogs();
-      const botLogs = scopedLogs.filter((l) => !isHumanLog(l));
-      const humanLogs = scopedLogs.filter((l) => isHumanLog(l));
+    function renderFilterChips() {
+      const counts = new Map();
+      let botCount = 0;
+      let humanCount = 0;
 
-      document.getElementById('statTotal').textContent = botLogs.length;
-      document.getElementById('statBing').textContent = botLogs.filter((l) => l.botName === 'Bingbot').length;
-      document.getElementById('statGoogle').textContent = botLogs.filter((l) => l.botName === 'Googlebot').length;
-      document.getElementById('statAi').textContent = botLogs.filter((l) =>
-        ['OpenAI / GPTBot', 'PerplexityBot', 'ClaudeBot', 'Bytespider'].includes(l.botName)
-      ).length;
-      document.getElementById('statHuman').textContent = humanLogs.length;
-    }
-
-    function renderActivityChart() {
-      const container = document.getElementById('activityChartBars');
-      const botsTotalEl = document.getElementById('chart7dBotsTotal');
-      const humansTotalEl = document.getElementById('chart7dHumansTotal');
-      const detailEl = document.getElementById('chartHoverDetail');
-      if (!container) return;
-
-      const siteLogs = getSiteFilteredLogs();
-      const days = [];
-      const dayMap = {};
-      const now = Date.now();
-
-      for (let i = 6; i >= 0; i--) {
-        const ts = now - i * 24 * 60 * 60 * 1000;
-        const key = getIstDayKey(ts);
-        const shortLabel = new Intl.DateTimeFormat('en-IN', {
-          timeZone: 'Asia/Kolkata',
-          day: '2-digit',
-          month: 'short'
-        }).format(new Date(ts));
-        const dayObj = { key, label: shortLabel, bots: 0, humans: 0 };
-        days.push(dayObj);
-        dayMap[key] = dayObj;
-      }
-
-      siteLogs.forEach((l) => {
-        if (!l.timestamp) return;
-        const key = getIstDayKey(Number(l.timestamp));
-        if (!dayMap[key]) return;
-        if (isHumanLog(l)) dayMap[key].humans += 1;
-        else dayMap[key].bots += 1;
+      state.logs.forEach((l) => {
+        if (state.domainFilter !== 'ALL' && normalizeHost(l.host) !== state.domainFilter) return;
+        const name = l.botName || 'Unknown';
+        counts.set(name, (counts.get(name) || 0) + 1);
+        if (isHumanLabel(name)) humanCount += 1;
+        else botCount += 1;
       });
 
-      const sumBots = days.reduce((acc, d) => acc + d.bots, 0);
-      const sumHumans = days.reduce((acc, d) => acc + d.humans, 0);
-      if (botsTotalEl) botsTotalEl.textContent = sumBots;
-      if (humansTotalEl) humansTotalEl.textContent = sumHumans;
+      const sorted = Array.from(counts.entries()).sort((a, b) => b[1] - a[1]);
+      const baseChips = [
+        { key: 'ALL', label: `All (${botCount + humanCount})` },
+        { key: 'BOTS', label: `Bots (${botCount})` },
+        { key: 'HUMANS', label: `Humans (${humanCount})` }
+      ];
 
-      const maxVal = Math.max(1, ...days.map((d) => Math.max(d.bots, d.humans)));
-
-      container.innerHTML = days.map((d) => {
-        const botH = d.bots > 0 ? Math.max(8, Math.round((d.bots / maxVal) * 86)) : 3;
-        const humH = d.humans > 0 ? Math.max(8, Math.round((d.humans / maxVal) * 86)) : 3;
-        const total = d.bots + d.humans;
-        return `
-          <button
-            type="button"
-            data-chart-day="${escapeHtml(d.label)}"
-            data-chart-bots="${d.bots}"
-            data-chart-humans="${d.humans}"
-            title="${escapeHtml(d.label)}: ${d.bots} bot(s), ${d.humans} human(s)"
-            class="group flex flex-col items-center justify-end gap-1.5 h-full cursor-pointer focus:outline-none"
-          >
-            <span class="font-mono text-[10px] ${total > 0 ? 'text-zinc-300' : 'text-zinc-600'} group-hover:text-white transition">${total}</span>
-            <div class="w-full flex items-end justify-center gap-1 h-[86px]">
-              <span
-                style="height: ${botH}px;"
-                class="w-2.5 sm:w-3.5 rounded-t-md ${d.bots > 0 ? 'bg-saffron group-hover:bg-saffronLight' : 'bg-white/[0.06]'} transition-all duration-300"
-              ></span>
-              <span
-                style="height: ${humH}px;"
-                class="w-2.5 sm:w-3.5 rounded-t-md ${d.humans > 0 ? 'bg-sky-400 group-hover:bg-sky-300' : 'bg-white/[0.06]'} transition-all duration-300"
-              ></span>
-            </div>
-            <span class="font-mono text-[10px] text-zinc-400 group-hover:text-saffronLight transition truncate max-w-full pb-1">${escapeHtml(d.label)}</span>
-          </button>
-        `;
-      }).join('');
-
-      container.onmouseover = (e) => {
-        const btn = e.target.closest('[data-chart-day]');
-        if (!btn || !detailEl) return;
-        detailEl.textContent = `${btn.dataset.chartDay} (IST) — ${btn.dataset.chartBots} Bot crawl(s) • ${btn.dataset.chartHumans} Human visit(s)`;
-      };
-      container.onclick = (e) => {
-        const btn = e.target.closest('[data-chart-day]');
-        if (!btn || !detailEl) return;
-        detailEl.textContent = `${btn.dataset.chartDay} (IST) — ${btn.dataset.chartBots} Bot crawl(s) • ${btn.dataset.chartHumans} Human visit(s)`;
-      };
-      container.onmouseleave = () => {
-        if (detailEl) detailEl.textContent = 'Daily Bot vs. Human hits (IST) • Hover or tap a day for details';
-      };
+      const row = document.getElementById('crawlerFilterChips');
+      row.innerHTML = [
+        ...baseChips.map((c) => `<button type="button" class="chip ${state.activeFilter === c.key ? 'is-active' : ''}" data-filter="${escapeHtml(c.key)}">${escapeHtml(c.label)}</button>`),
+        ...sorted.map(([name, count]) => `<button type="button" class="chip ${state.activeFilter === name ? 'is-active' : ''}" data-filter="${escapeHtml(name)}">${escapeHtml(name)} (${count})</button>`)
+      ].join('');
     }
 
-    function renderKnownBots() {
-      const grid = document.getElementById('knownBotsGrid');
-      const scopedLogs = getScopedLogs();
-      const botStats = {};
-
-      scopedLogs.forEach((l) => {
-        if (isHumanLog(l)) return;
-        const key = l.botName || 'Other Crawler';
-        if (!botStats[key]) botStats[key] = { count: 0, lastSeen: 0 };
-        botStats[key].count += 1;
-        if ((Number(l.timestamp) || 0) > botStats[key].lastSeen) {
-          botStats[key].lastSeen = Number(l.timestamp) || 0;
-        }
-      });
-
-      const visitedBots = KNOWN_BOTS.filter((b) => (botStats[b.name]?.count || 0) > 0);
-      document.getElementById('visitedBotsCount').textContent = visitedBots.length;
-
-      const listToRender = showAllKnownBots ? KNOWN_BOTS : visitedBots;
-
-      if (!listToRender.length) {
-        grid.innerHTML = `
-          <div class="col-span-full p-6 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-            <p class="font-display font-bold text-sm text-zinc-300">No search or AI bots recorded in this window</p>
-            <p class="font-mono text-xs text-zinc-400 mt-1">
-              Click <span class="text-saffronLight">All Known Bots (13)</span> above or widen the time range.
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = listToRender.map((bot) => {
-        const info = botStats[bot.name] || { count: 0, lastSeen: 0 };
-        const hasVisited = info.count > 0;
-        const isSelected = currentFilter === bot.name;
-        const lastTime = hasVisited
-          ? `${formatRelativeTime(info.lastSeen)} • ${new Date(info.lastSeen).toLocaleString('en-IN', {
-              timeZone: 'Asia/Kolkata',
-              day: '2-digit',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: true
-            })}`
-          : 'Not visited yet';
-
-        const cardStyle = isSelected
-          ? 'bg-saffron/10 border-saffron ring-1 ring-saffron/40'
-          : hasVisited
-            ? 'bg-white/[0.04] border-saffron/30 hover:border-saffron/60 hover:bg-white/[0.06]'
-            : 'bg-white/[0.02] border-white/[0.06] hover:border-white/20';
-
-        return `
-          <button
-            type="button"
-            data-bot-card="${escapeHtml(bot.name)}"
-            aria-pressed="${isSelected ? 'true' : 'false'}"
-            class="text-left p-3.5 rounded-2xl ${cardStyle} border flex flex-col justify-between gap-2 transition cursor-pointer w-full"
-          >
-            <div class="flex items-start justify-between gap-2 w-full">
-              <div class="min-w-0">
-                <div class="font-display font-bold text-sm text-white truncate">${escapeHtml(bot.name)}</div>
-                <div class="font-mono text-[11px] text-zinc-400 truncate">${escapeHtml(bot.vendor)}</div>
-              </div>
-              <span class="px-2 py-0.5 rounded-full font-mono text-[11px] shrink-0 ${
-                isSelected
-                  ? 'bg-saffron text-obsidian font-semibold'
-                  : hasVisited
-                    ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-300'
-                    : 'bg-white/[0.04] border border-white/[0.08] text-zinc-500'
-              }">
-                ${hasVisited ? `${info.count} hit${info.count === 1 ? '' : 's'}` : '0 hits'}
-              </span>
-            </div>
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-white/[0.05] font-mono text-[10px] w-full">
-              <span class="text-saffronLight shrink-0">${escapeHtml(bot.category)}</span>
-              <span class="text-zinc-400 truncate">${escapeHtml(lastTime)}</span>
-            </div>
-          </button>
-        `;
-      }).join('');
+    function formatIstTimestamp(ts) {
+      const d = new Date(Number(ts));
+      if (Number.isNaN(d.getTime())) return 'Unknown time';
+      return d.toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: true
+      }) + ' IST';
     }
 
     function renderLogs() {
-      const container = document.getElementById('logsContainer');
-      const matchCountEl = document.getElementById('feedMatchCount');
-      const paginationWrap = document.getElementById('logsPaginationWrap');
-      const paginationSummary = document.getElementById('logsPaginationSummary');
-      const showMoreBtn = document.getElementById('showMoreLogsBtn');
+      const filtered = getFilteredLogs();
+      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+      if (state.page > totalPages) state.page = totalPages;
+      const start = (state.page - 1) * PAGE_SIZE;
+      const slice = filtered.slice(start, start + PAGE_SIZE);
 
-      const filtered = getFilteredFeedLogs();
-      if (matchCountEl) {
-        matchCountEl.textContent = `${filtered.length} entr${filtered.length === 1 ? 'y' : 'ies'}`;
-      }
+      document.getElementById('feedCountMeta').textContent =
+        `Showing ${slice.length} of ${filtered.length} matching records (${state.logs.length} total loaded)`;
+      document.getElementById('pageIndicator').textContent = `Page ${state.page} of ${totalPages}`;
+      document.getElementById('prevPageBtn').disabled = state.page <= 1;
+      document.getElementById('nextPageBtn').disabled = state.page >= totalPages;
 
-      if (!filtered.length) {
-        container.innerHTML = `
-          <div class="p-8 text-center rounded-2xl bg-white/[0.02] border border-white/[0.06]">
-            <p class="font-display font-bold text-sm text-zinc-300">No entries match your active filters</p>
-            <p class="font-mono text-xs text-zinc-400 mt-1">Try clearing the search query or switching the time range.</p>
-          </div>
-        `;
-        if (paginationWrap) paginationWrap.classList.add('hidden');
+      const listEl = document.getElementById('logFeedList');
+      if (!slice.length) {
+        listEl.innerHTML = `<div class="font-mono" style="padding:2rem 1rem;text-align:center;color:var(--muted);font-size:0.8rem;">No records match the current filter.</div>`;
         return;
       }
 
-      const visibleSlice = filtered.slice(0, visibleLogLimit);
-
-      container.innerHTML = visibleSlice.map((log, idx) => {
-        const logKey = log.id || `row-${idx}`;
-        const dt = log.timestamp
-          ? new Date(Number(log.timestamp)).toLocaleString('en-IN', {
-              timeZone: 'Asia/Kolkata',
-              day: '2-digit',
-              month: 'short',
-              hour: '2-digit',
-              minute: '2-digit',
-              second: '2-digit',
-              hour12: true
-            })
-          : 'Unknown time';
-
-        const rel = formatRelativeTime(log.timestamp);
-        const refInfo = parseReferrerDisplay(log.referrer, log.host);
-        const human = isHumanLog(log);
-        const isFresh = log.id && recentlyArrivedIds.has(log.id);
-        const isUaExpanded = expandedUaIds.has(logKey);
-        const uaText = log.userAgent || 'No User-Agent reported';
-
-        const badgeClass = human
-          ? 'bg-sky-500/15 border-sky-500/35 text-sky-300'
-          : log.botName === 'Bingbot'
-            ? 'bg-saffron/15 border-saffron/35 text-saffronLight'
-            : log.botName === 'Googlebot'
-              ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-300'
-              : 'bg-white/[0.05] border-white/15 text-zinc-200';
-
-        const siteBadge = log.host
-          ? `<span class="px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.08] font-mono text-[10px] text-zinc-300">${escapeHtml(String(log.host).replace(/^https?:\/\//, ''))}</span>`
-          : '';
-
-        const refBadge = `<span title="${escapeHtml(refInfo.full)}" class="px-2 py-0.5 rounded-md ${
-          refInfo.isDirect
-            ? 'bg-white/[0.03] border border-white/[0.06] text-zinc-500'
-            : 'bg-saffron/10 border border-saffron/25 text-saffronLight'
-        } font-mono text-[10px] max-w-[190px] truncate">${escapeHtml(refInfo.label)}</span>`;
-
+      listEl.innerHTML = slice.map((item) => {
+        const human = isHumanLabel(item.botName);
+        const hostDisplay = normalizeHost(item.host) || DEFAULT_HOST;
+        const pathDisplay = item.path || '/';
+        const uaText = item.userAgent || '(empty user-agent)';
+        const refText = item.referrer || 'Direct / None';
         return `
-          <article class="p-3.5 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/30 transition ${isFresh ? 'anim-new-row' : ''}">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex flex-wrap items-center gap-1.5 min-w-0">
-                <span class="px-2.5 py-0.5 rounded-full border text-xs font-mono font-semibold ${badgeClass}">
-                  ${escapeHtml(log.botName || 'Unknown')}
-                </span>
-                ${siteBadge}
-                ${refBadge}
-                <span class="font-mono text-xs text-zinc-400 truncate max-w-[200px]">${escapeHtml(log.path || '/')}</span>
+          <article class="log-card" data-log-id="${escapeHtml(item.id)}">
+            <div class="log-top">
+              <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                <span class="badge ${human ? 'badge-human' : 'badge-bot'}">${escapeHtml(item.botName || 'Unknown')}</span>
+                <span class="font-mono" style="font-size:0.74rem;color:#E4E4E7;">${escapeHtml(hostDisplay)}<span style="color:var(--saffron-light);">${escapeHtml(pathDisplay)}</span></span>
               </div>
-              <div class="flex items-center gap-2 font-mono text-[11px] shrink-0">
-                ${rel ? `<span class="px-2 py-0.5 rounded-full bg-white/[0.05] text-zinc-200 text-[10px]">${escapeHtml(rel)}</span>` : ''}
-                <span class="text-zinc-400">${escapeHtml(dt)} IST</span>
+              <div style="display:flex;align-items:center;gap:0.5rem;">
+                <span class="font-mono" style="font-size:0.7rem;color:var(--muted);">${escapeHtml(formatIstTimestamp(item.timestamp))}</span>
+                ${human
+                  ? `<button type="button" class="btn btn-danger" data-delete-id="${escapeHtml(item.id)}" style="padding:0.22rem 0.6rem;font-size:0.68rem;">Delete</button>`
+                  : `<span class="badge badge-lock" title="Firestore rules protect bot crawls from deletion">Immutable</span>`
+                }
               </div>
             </div>
-
-            <!-- Compact Single-Line User-Agent with Expand / Copy UA Actions (Upgrade C) -->
-            <div class="mt-2.5 flex items-start justify-between gap-2.5">
-              <p class="font-mono text-[11px] text-zinc-400 leading-relaxed min-w-0 flex-1 ${isUaExpanded ? 'break-all' : 'truncate'}">
-                ${escapeHtml(uaText)}
-              </p>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  data-toggle-ua="${escapeHtml(logKey)}"
-                  class="px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[10px] text-zinc-300 transition cursor-pointer"
-                >
-                  ${isUaExpanded ? 'Collapse' : 'Expand UA'}
-                </button>
-                <button
-                  type="button"
-                  data-copy-ua="${escapeHtml(uaText)}"
-                  class="px-2 py-0.5 rounded-md bg-saffron/10 hover:bg-saffron/20 border border-saffron/25 font-mono text-[10px] text-saffronLight transition cursor-pointer"
-                >
-                  Copy UA
-                </button>
-              </div>
+            <div class="ua-line" data-toggle-expand title="Click to expand User-Agent &amp; Referrer">${escapeHtml(uaText)}</div>
+            <div class="log-meta-extra">
+              <span>Referrer: <strong style="color:#E4E4E7;">${escapeHtml(refText)}</strong></span>
+              <button type="button" class="btn" data-copy-ua="${escapeHtml(uaText)}" style="padding:0.22rem 0.65rem;font-size:0.68rem;">Copy UA</button>
             </div>
           </article>
         `;
       }).join('');
-
-      if (paginationWrap && paginationSummary && showMoreBtn) {
-        if (filtered.length > visibleLogLimit) {
-          const remaining = filtered.length - visibleLogLimit;
-          paginationSummary.textContent = `Showing ${visibleSlice.length} of ${filtered.length} matching entries`;
-          showMoreBtn.textContent = `Show More (+${Math.min(50, remaining)})`;
-          paginationWrap.classList.remove('hidden');
-        } else {
-          paginationWrap.classList.add('hidden');
-        }
-      }
     }
 
-    function refreshAllViews() {
-      renderStats();
-      renderActivityChart();
-      renderKnownBots();
+    function renderAll() {
+      renderKpis();
+      renderDomainControls();
+      renderFilterChips();
+      renderTrendChart();
       renderLogs();
     }
 
-    // =========================================================================
-    // 9. INTERACTIVE CONTROLS, FILTERS, SEARCH, CSV & MODALS
-    // =========================================================================
-    function applyFilterSelection(nextFilter, { scrollToFeed = false } = {}) {
-      currentFilter = nextFilter;
-      visibleLogLimit = 50;
+    function syncIgnoreOwnUi() {
+      let ignored = false;
+      try { ignored = localStorage.getItem('sahio_ignore_own_visits') === '1'; } catch (_) {}
+      const btn = document.getElementById('ignoreOwnToggle');
+      const lbl = document.getElementById('ignoreOwnLabel');
+      btn.classList.toggle('is-on', ignored);
+      btn.setAttribute('aria-checked', String(ignored));
+      lbl.textContent = ignored ? 'ON' : 'OFF';
+      lbl.style.color = ignored ? '#34D399' : '#A1A1AA';
+    }
 
-      const isStatic = STATIC_FILTERS.includes(currentFilter);
-      document.querySelectorAll('.filter-pill').forEach((b) => {
-        const isActive = isStatic && b.dataset.filter === currentFilter;
-        if (b.dataset.filter === 'HUMAN') {
-          b.className = isActive
-            ? 'filter-pill px-3 py-1.5 rounded-full bg-sky-400 text-obsidian font-mono text-xs font-semibold cursor-pointer'
-            : 'filter-pill px-3 py-1.5 rounded-full bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 text-sky-300 font-mono text-xs cursor-pointer';
-        } else {
-          b.className = isActive
-            ? 'filter-pill px-3 py-1.5 rounded-full bg-saffron text-obsidian font-mono text-xs font-semibold cursor-pointer'
-            : 'filter-pill px-3 py-1.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 font-mono text-xs cursor-pointer';
+    function syncHumanTrackingUi() {
+      const enabled = state.humanTrackingEnabled !== false;
+      const btn = document.getElementById('humanTrackingToggle');
+      const lbl = document.getElementById('humanTrackingLabel');
+      btn.classList.toggle('is-on', enabled);
+      btn.setAttribute('aria-checked', String(enabled));
+      lbl.textContent = enabled ? 'ON' : 'OFF';
+      lbl.style.color = enabled ? '#34D399' : '#FCA5A5';
+    }
+
+    async function persistConfig() {
+      await setDoc(configDocRef, {
+        humanTrackingEnabled: Boolean(state.humanTrackingEnabled),
+        customDomains: Array.from(new Set([DEFAULT_HOST, ...state.customDomains.map(normalizeHost).filter(Boolean)]))
+      }, { merge: true });
+    }
+
+    // --- Real-Time Firestore Subscriptions ---
+    function stopListeners() {
+      if (state.unsubCrawls) { state.unsubCrawls(); state.unsubCrawls = null; }
+      if (state.unsubConfig) { state.unsubConfig(); state.unsubConfig = null; }
+      state.initialSnapshotDone = false;
+    }
+
+    function startDashboard() {
+      document.getElementById('adminAuthGate').classList.add('hidden');
+      document.getElementById('dashboardShell').classList.remove('hidden');
+
+      try {
+        if (localStorage.getItem('sahio_ignore_own_visits') === null) {
+          localStorage.setItem('sahio_ignore_own_visits', '1');
         }
+      } catch (_) {}
+      syncIgnoreOwnUi();
+      renderBeaconPreview();
+
+      stopListeners();
+
+      state.unsubConfig = onSnapshot(configDocRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          state.humanTrackingEnabled = data.humanTrackingEnabled !== false;
+          if (Array.isArray(data.customDomains)) {
+            state.customDomains = data.customDomains;
+          }
+        } else {
+          state.humanTrackingEnabled = true;
+          state.customDomains = [DEFAULT_HOST];
+        }
+        syncHumanTrackingUi();
+        renderDomainControls();
+      }, (err) => {
+        showToast('Config sync error: ' + (err.code || err.message));
       });
 
-      if (!isStatic) {
-        activeCustomBotLabel.textContent = currentFilter;
-        activeCustomBotChip.classList.remove('hidden');
+      const q = query(crawlsColRef, orderBy('timestamp', 'desc'), limit(500));
+      state.unsubCrawls = onSnapshot(q, (snap) => {
+        if (state.initialSnapshotDone) {
+          const added = snap.docChanges().filter((c) => c.type === 'added');
+          if (added.length > 0) {
+            const first = added[0].doc.data();
+            showToast(`New hit: ${first.botName || 'Visitor'} on ${first.path || '/'}`);
+            flashTabTitle(added.length);
+          }
+        }
+        state.logs = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+        state.initialSnapshotDone = true;
+        renderAll();
+      }, (err) => {
+        document.getElementById('liveStatusText').textContent = 'PERMISSION ERROR';
+        showToast('Firestore read blocked: ' + (err.code || err.message));
+      });
+    }
+
+    // --- Auth & 2FA Handlers ---
+    const loginForm = document.getElementById('adminLoginForm');
+    const setupForm = document.getElementById('setup2faForm');
+    const authErrEl = document.getElementById('adminAuthError');
+    const setupErrEl = document.getElementById('setup2faError');
+
+    function showAuthError(msg) {
+      authErrEl.textContent = msg;
+      authErrEl.classList.remove('hidden');
+    }
+
+    onAuthStateChanged(auth, (user) => {
+      const verifiedUid = sessionStorage.getItem(SESSION_2FA_KEY);
+      if (user && !user.isAnonymous && user.uid === ADMIN_UID && verifiedUid === user.uid) {
+        startDashboard();
       } else {
-        activeCustomBotChip.classList.add('hidden');
-      }
-
-      renderKnownBots();
-      renderLogs();
-
-      if (scrollToFeed) {
-        const feedEl = document.getElementById('liveFeedSection');
-        if (feedEl) feedEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }
-
-    // Filter pills & custom bot chip
-    document.querySelectorAll('.filter-pill').forEach((btn) => {
-      btn.addEventListener('click', () => applyFilterSelection(btn.dataset.filter));
-    });
-    activeCustomBotChip.addEventListener('click', () => applyFilterSelection('ALL'));
-
-    // Known bots Visited Only / All Known toggle
-    const visitedOnlyBtn = document.getElementById('toggleVisitedOnlyBtn');
-    const allKnownBtn = document.getElementById('toggleAllKnownBtn');
-    visitedOnlyBtn.addEventListener('click', () => {
-      showAllKnownBots = false;
-      visitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
-      allKnownBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
-      document.getElementById('knownBotsSubtitle').textContent = 'Showing only bots that have crawled your site • Click any bot to filter feed';
-      renderKnownBots();
-    });
-    allKnownBtn.addEventListener('click', () => {
-      showAllKnownBots = true;
-      allKnownBtn.className = 'px-3 py-1.5 rounded-lg bg-saffron text-obsidian font-mono text-xs font-semibold transition cursor-pointer';
-      visitedOnlyBtn.className = 'px-3 py-1.5 rounded-lg text-zinc-300 hover:text-white font-mono text-xs transition cursor-pointer';
-      document.getElementById('knownBotsSubtitle').textContent = 'Showing all 13 tracked crawler families • Click any bot to filter feed';
-      renderKnownBots();
-    });
-
-    // Clickable Known Bots Grid (Event Delegation)
-    document.getElementById('knownBotsGrid').addEventListener('click', (e) => {
-      const cardBtn = e.target.closest('[data-bot-card]');
-      if (!cardBtn) return;
-      const botName = cardBtn.getAttribute('data-bot-card');
-      if (!botName) return;
-      if (currentFilter === botName) applyFilterSelection('ALL');
-      else applyFilterSelection(botName, { scrollToFeed: true });
-    });
-
-    // Compact UA Expand / Copy delegation
-    document.getElementById('logsContainer').addEventListener('click', (e) => {
-      const toggleBtn = e.target.closest('[data-toggle-ua]');
-      if (toggleBtn) {
-        const key = toggleBtn.getAttribute('data-toggle-ua');
-        if (expandedUaIds.has(key)) expandedUaIds.delete(key);
-        else expandedUaIds.add(key);
-        renderLogs();
-        return;
-      }
-      const copyBtn = e.target.closest('[data-copy-ua]');
-      if (copyBtn) {
-        copyToClipboard(copyBtn.getAttribute('data-copy-ua') || '', 'User-Agent copied!');
+        stopListeners();
+        document.getElementById('dashboardShell').classList.add('hidden');
+        document.getElementById('adminAuthGate').classList.remove('hidden');
       }
     });
 
-    // Site selector & drawers
-    siteSelector.addEventListener('change', (e) => {
-      currentSiteFilter = e.target.value;
-      visibleLogLimit = 50;
-      updateSiteDropdown();
-      refreshAllViews();
-    });
-
-    toggleAddSiteBtn.addEventListener('click', () => {
-      controlsPanel.classList.add('hidden');
-      toggleControlsBtn.setAttribute('aria-expanded', 'false');
-      const willOpen = addSitePanel.classList.contains('hidden');
-      addSitePanel.classList.toggle('hidden');
-      toggleAddSiteBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-      if (willOpen) {
-        renderSavedSitesList();
-        document.getElementById('newSiteInput').focus();
-      }
-    });
-    document.getElementById('closeAddSiteBtn').addEventListener('click', () => {
-      addSitePanel.classList.add('hidden');
-      toggleAddSiteBtn.setAttribute('aria-expanded', 'false');
-    });
-
-    toggleControlsBtn.addEventListener('click', () => {
-      addSitePanel.classList.add('hidden');
-      toggleAddSiteBtn.setAttribute('aria-expanded', 'false');
-      const willOpen = controlsPanel.classList.contains('hidden');
-      controlsPanel.classList.toggle('hidden');
-      toggleControlsBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
-    document.getElementById('closeControlsBtn').addEventListener('click', () => {
-      controlsPanel.classList.add('hidden');
-      toggleControlsBtn.setAttribute('aria-expanded', 'false');
-    });
-
-    // Add & Remove Saved Sites
-    document.getElementById('addSiteForm').addEventListener('submit', async (e) => {
+    loginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const inputEl = document.getElementById('newSiteInput');
-      const cleanHost = normalizeHost(inputEl.value);
-      if (!cleanHost) {
-        addSiteFeedback.textContent = 'Please enter a valid domain (e.g. sahio2803.github.io).';
-        addSiteFeedback.className = 'font-mono text-[11px] text-rose-400 mt-2.5';
-        addSiteFeedback.classList.remove('hidden');
+      authErrEl.classList.add('hidden');
+      const btn = document.getElementById('adminLoginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      const email = document.getElementById('adminEmail').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      const totpCode = document.getElementById('adminTotp').value.trim();
+
+      try {
+        await setPersistence(auth, browserSessionPersistence);
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+
+        if (!cred.user || cred.user.uid !== ADMIN_UID) {
+          await signOut(auth);
+          throw new Error('Unauthorized UID.');
+        }
+
+        const secSnap = await getDoc(admin2faDocRef);
+        if (!secSnap.exists() || !secSnap.data().totpSecret) {
+          // Guided first-time 2FA enrollment (stored in admin-only private/admin_2fa)
+          document.getElementById('setupSecretInput').value = generateBase32Secret(20);
+          loginForm.classList.add('hidden');
+          setupForm.classList.remove('hidden');
+          document.getElementById('setupTotpVerify').focus();
+          return;
+        }
+
+        if (!/^\d{6}$/.test(totpCode)) {
+          await signOut(auth);
+          throw new Error('Enter your 6-digit 2FA code.');
+        }
+
+        const ok = await verifyTotp(secSnap.data().totpSecret, totpCode);
+        if (!ok) {
+          await signOut(auth);
+          throw new Error('Invalid 6-digit 2FA code.');
+        }
+
+        sessionStorage.setItem(SESSION_2FA_KEY, cred.user.uid);
+        document.getElementById('adminPassword').value = '';
+        document.getElementById('adminTotp').value = '';
+        startDashboard();
+      } catch (err) {
+        const code = err && err.code ? err.code : '';
+        if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+          showAuthError('Invalid admin email or password.');
+        } else if (code === 'auth/too-many-requests') {
+          showAuthError('Too many attempts. Wait a moment and retry.');
+        } else {
+          showAuthError(err.message || 'Sign-in failed.');
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Unlock';
+      }
+    });
+
+    setupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      setupErrEl.classList.add('hidden');
+      const saveBtn = document.getElementById('saveSetupBtn');
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      try {
+        if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+          throw new Error('Session expired. Cancel and sign in again.');
+        }
+        const secret = document.getElementById('setupSecretInput').value.trim().toUpperCase().replace(/[\s\-]+/g, '');
+        const code = document.getElementById('setupTotpVerify').value.trim();
+        const valid = await verifyTotp(secret, code);
+        if (!valid) throw new Error('Code did not match that Base32 secret.');
+
+        await setDoc(admin2faDocRef, { totpSecret: secret, updatedAt: Date.now() }, { merge: true });
+        sessionStorage.setItem(SESSION_2FA_KEY, auth.currentUser.uid);
+        setupForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+        document.getElementById('setupTotpVerify').value = '';
+        showToast('2FA secret saved to private/admin_2fa');
+        startDashboard();
+      } catch (err) {
+        setupErrEl.textContent = err.message || 'Could not save 2FA secret.';
+        setupErrEl.classList.remove('hidden');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save 2FA & Enter';
+      }
+    });
+
+    document.getElementById('copySetupSecretBtn').addEventListener('click', () => {
+      copyToClipboard(document.getElementById('setupSecretInput').value.trim(), '2FA Base32 secret copied!');
+    });
+
+    document.getElementById('cancelSetupBtn').addEventListener('click', async () => {
+      await signOut(auth);
+      setupForm.classList.add('hidden');
+      loginForm.classList.remove('hidden');
+    });
+
+    document.getElementById('signOutBtn').addEventListener('click', async () => {
+      try { sessionStorage.removeItem(SESSION_2FA_KEY); } catch (_) {}
+      stopListeners();
+      await signOut(auth);
+      showToast('Signed out');
+    });
+
+    // --- Dashboard Interactions ---
+    document.getElementById('toggleBeaconsBtn').addEventListener('click', () => {
+      const panel = document.getElementById('beaconPanel');
+      const open = panel.classList.toggle('is-open');
+      document.getElementById('toggleBeaconsBtn').setAttribute('aria-expanded', String(open));
+    });
+
+    document.getElementById('tabHeadBeacon').addEventListener('click', () => {
+      state.activeBeaconTab = 'head';
+      renderBeaconPreview();
+    });
+
+    document.getElementById('tabBodyBeacon').addEventListener('click', () => {
+      state.activeBeaconTab = 'body';
+      renderBeaconPreview();
+    });
+
+    document.getElementById('beaconHostSelect').addEventListener('change', (e) => {
+      state.selectedBeaconHost = e.target.value;
+      renderBeaconPreview();
+    });
+
+    document.getElementById('copyHeadBeaconBtn').addEventListener('click', () => {
+      state.activeBeaconTab = 'head';
+      renderBeaconPreview();
+      copyToClipboard(buildHeadBotBeacon(state.selectedBeaconHost), 'Copied <head> Bot Beacon!');
+    });
+
+    document.getElementById('copyBodyBeaconBtn').addEventListener('click', () => {
+      state.activeBeaconTab = 'body';
+      renderBeaconPreview();
+      copyToClipboard(buildBodyHumanBeacon(state.selectedBeaconHost), 'Copied <body> Human Beacon!');
+    });
+
+    document.getElementById('toggleTrendBtn').addEventListener('click', () => {
+      const body = document.getElementById('trendAccordion');
+      const open = body.classList.toggle('is-open');
+      body.setAttribute('aria-hidden', String(!open));
+      document.getElementById('toggleTrendBtn').setAttribute('aria-expanded', String(open));
+      document.getElementById('trendChevron').textContent = open ? 'Collapse ▴' : 'Expand ▾';
+    });
+
+    document.getElementById('humanTrackingToggle').addEventListener('click', async () => {
+      state.humanTrackingEnabled = !state.humanTrackingEnabled;
+      syncHumanTrackingUi();
+      try {
+        await persistConfig();
+        showToast(`Human tracking ${state.humanTrackingEnabled ? 'enabled' : 'disabled'} server-side`);
+      } catch (err) {
+        state.humanTrackingEnabled = !state.humanTrackingEnabled;
+        syncHumanTrackingUi();
+        showToast('Failed to update config: ' + (err.code || err.message));
+      }
+    });
+
+    document.getElementById('ignoreOwnToggle').addEventListener('click', () => {
+      try {
+        const next = localStorage.getItem('sahio_ignore_own_visits') === '1' ? '0' : '1';
+        localStorage.setItem('sahio_ignore_own_visits', next);
+        syncIgnoreOwnUi();
+        showToast(next === '1' ? 'This browser will be ignored on your site' : 'This browser will now log visits');
+      } catch (_) {
+        showToast('localStorage unavailable');
+      }
+    });
+
+    document.getElementById('addDomainForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('newDomainInput');
+      const host = normalizeHost(input.value);
+      if (!host || !host.includes('.')) {
+        showToast('Enter a valid domain (e.g. example.org)');
         return;
       }
-
-      if (!savedSites.includes(cleanHost)) {
-        savedSites.push(cleanHost);
-        await persistSavedSitesToFirestore();
+      if (!state.customDomains.includes(host)) {
+        state.customDomains = [...state.customDomains, host];
+        try {
+          await persistConfig();
+          input.value = '';
+          showToast(`Added ${host}`);
+        } catch (err) {
+          showToast('Failed to save domain');
+        }
+      } else {
+        input.value = '';
+        showToast(`${host} already saved`);
       }
-      currentSiteFilter = cleanHost;
-      visibleLogLimit = 50;
-      inputEl.value = '';
-      updateSiteDropdown();
-      refreshAllViews();
-
-      addSiteFeedback.textContent = `Added ${cleanHost} and switched view! Paste the Beacon script into its <head> to record crawls.`;
-      addSiteFeedback.className = 'font-mono text-[11px] text-emerald-400 mt-2.5';
-      addSiteFeedback.classList.remove('hidden');
     });
 
-    document.getElementById('savedSitesList').addEventListener('click', async (e) => {
-      const rmBtn = e.target.closest('[data-remove-site]');
-      if (!rmBtn) return;
-      const targetSite = rmBtn.getAttribute('data-remove-site');
-      if (!targetSite || targetSite === DEFAULT_SITE) return;
-      savedSites = savedSites.filter((s) => s !== targetSite);
-      await persistSavedSitesToFirestore();
-      if (currentSiteFilter === targetSite) currentSiteFilter = 'ALL';
-      updateSiteDropdown();
-      refreshAllViews();
-      addSiteFeedback.textContent = `Removed ${targetSite} from saved domains.`;
-      addSiteFeedback.className = 'font-mono text-[11px] text-saffronLight mt-2.5';
-      addSiteFeedback.classList.remove('hidden');
+    document.getElementById('domainFilterSelect').addEventListener('change', (e) => {
+      state.domainFilter = e.target.value;
+      state.page = 1;
+      renderFilterChips();
+      renderDomainControls();
+      renderLogs();
     });
 
-    // Time-range switcher
-    document.querySelectorAll('.range-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentTimeRange = btn.dataset.range;
-        visibleLogLimit = 50;
-        document.querySelectorAll('.range-pill').forEach((b) => {
-          const active = b.dataset.range === currentTimeRange;
-          b.className = active
-            ? 'range-pill px-2.5 py-1 rounded-lg bg-saffron text-obsidian font-mono text-[11px] font-semibold transition cursor-pointer'
-            : 'range-pill px-2.5 py-1 rounded-lg text-zinc-400 hover:text-white font-mono text-[11px] transition cursor-pointer';
-        });
-        document.getElementById('timeRangeSummary').textContent = RANGE_LABELS[currentTimeRange] || RANGE_LABELS.ALL;
-        renderStats();
-        renderKnownBots();
+    document.getElementById('customDomainsRow').addEventListener('click', async (e) => {
+      const rmBtn = e.target.closest('[data-remove-domain]');
+      if (rmBtn) {
+        e.stopPropagation();
+        const host = rmBtn.getAttribute('data-remove-domain');
+        state.customDomains = state.customDomains.filter((d) => normalizeHost(d) !== host);
+        if (state.domainFilter === host) state.domainFilter = 'ALL';
+        try {
+          await persistConfig();
+          showToast(`Removed ${host}`);
+        } catch (_) {
+          showToast('Failed to remove domain');
+        }
+        return;
+      }
+      const chip = e.target.closest('[data-domain-chip]');
+      if (chip) {
+        const host = chip.getAttribute('data-domain-chip');
+        state.domainFilter = state.domainFilter === host ? 'ALL' : host;
+        state.page = 1;
+        renderDomainControls();
+        renderFilterChips();
         renderLogs();
-      });
+      }
     });
 
-    // Instant Search
-    logSearchInput.addEventListener('input', (e) => {
-      currentSearchQuery = e.target.value.trim().toLowerCase();
-      visibleLogLimit = 50;
-      clearSearchBtn.classList.toggle('hidden', !currentSearchQuery);
-      renderLogs();
-    });
-    clearSearchBtn.addEventListener('click', () => {
-      logSearchInput.value = '';
-      currentSearchQuery = '';
-      visibleLogLimit = 50;
-      clearSearchBtn.classList.add('hidden');
-      renderLogs();
-      logSearchInput.focus();
-    });
-
-    // Show More (+50)
-    document.getElementById('showMoreLogsBtn').addEventListener('click', () => {
-      visibleLogLimit += 50;
+    document.getElementById('crawlerFilterChips').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      state.activeFilter = btn.getAttribute('data-filter');
+      state.page = 1;
+      renderFilterChips();
       renderLogs();
     });
 
-    // Export Filtered CSV
-    document.getElementById('exportCsvBtn').addEventListener('click', () => {
-      const rows = getFilteredFeedLogs();
-      if (!rows.length) {
-        showLiveCrawlToast('No matching logs to export right now.', false);
+    document.getElementById('logSearchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      state.page = 1;
+      renderLogs();
+    });
+
+    document.getElementById('prevPageBtn').addEventListener('click', () => {
+      if (state.page > 1) { state.page -= 1; renderLogs(); }
+    });
+    document.getElementById('nextPageBtn').addEventListener('click', () => {
+      state.page += 1;
+      renderLogs();
+    });
+
+    document.getElementById('logFeedList').addEventListener('click', async (e) => {
+      const delBtn = e.target.closest('[data-delete-id]');
+      if (delBtn) {
+        const id = delBtn.getAttribute('data-delete-id');
+        delBtn.disabled = true;
+        try {
+          await deleteDoc(doc(crawlsColRef, id));
+          showToast('Human visit deleted');
+        } catch (err) {
+          delBtn.disabled = false;
+          showToast('Delete failed: ' + (err.code || err.message));
+        }
         return;
       }
-      const csvCell = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
-      const header = ['botName', 'host', 'path', 'referrer', 'timestamp_ist', 'timestamp_ms', 'userAgent'];
-      const lines = [
-        header.join(','),
-        ...rows.map((l) => {
-          const ist = l.timestamp
-            ? new Date(Number(l.timestamp)).toLocaleString('en-IN', {
-                timeZone: 'Asia/Kolkata',
-                year: 'numeric',
-                month: 'short',
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                second: '2-digit',
-                hour12: true
-              })
-            : '';
-          return [
-            csvCell(l.botName || ''),
-            csvCell(l.host || DEFAULT_SITE),
-            csvCell(l.path || '/'),
-            csvCell(l.referrer || ''),
-            csvCell(ist),
-            csvCell(l.timestamp || ''),
-            csvCell(l.userAgent || '')
-          ].join(',');
-        })
-      ];
 
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const copyUaBtn = e.target.closest('[data-copy-ua]');
+      if (copyUaBtn) {
+        copyToClipboard(copyUaBtn.getAttribute('data-copy-ua'), 'User-Agent copied!');
+        return;
+      }
+
+      const uaLine = e.target.closest('[data-toggle-expand]');
+      if (uaLine) {
+        const card = uaLine.closest('.log-card');
+        if (card) card.classList.toggle('is-expanded');
+      }
+    });
+
+    document.getElementById('purgeHumansBtn').addEventListener('click', async () => {
+      const humanDocs = state.logs.filter((l) => isHumanLabel(l.botName));
+      if (!humanDocs.length) {
+        showToast('No human logs to purge');
+        return;
+      }
+      if (!window.confirm(`Delete all ${humanDocs.length} loaded human visit logs? (Bot logs remain immutable)`)) return;
+
+      try {
+        for (let i = 0; i < humanDocs.length; i += 400) {
+          const batch = writeBatch(db);
+          humanDocs.slice(i, i + 400).forEach((item) => {
+            batch.delete(doc(crawlsColRef, item.id));
+          });
+          await batch.commit();
+        }
+        showToast(`Purged ${humanDocs.length} human logs`);
+      } catch (err) {
+        showToast('Purge failed: ' + (err.code || err.message));
+      }
+    });
+
+    document.getElementById('exportCsvBtn').addEventListener('click', () => {
+      const rows = getFilteredLogs();
+      if (!rows.length) {
+        showToast('No records to export');
+        return;
+      }
+      const csvCell = (val) => {
+        let s = String(val == null ? '' : val);
+        if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+        return '"' + s.replace(/"/g, '""') + '"';
+      };
+      const header = ['Timestamp (IST)', 'Visitor / Bot', 'Host', 'Path', 'Referrer', 'User-Agent'];
+      const lines = [
+        header.map(csvCell).join(','),
+        ...rows.map((r) => [
+          formatIstTimestamp(r.timestamp),
+          r.botName || '',
+          r.host || '',
+          r.path || '',
+          r.referrer || '',
+          r.userAgent || ''
+        ].map(csvCell).join(','))
+      ];
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
-      const dateSlug = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `bot-crawler-dd58c-${currentTimeRange.toLowerCase()}-${dateSlug}.csv`;
+      a.download = `bot-crawler-logs-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showLiveCrawlToast(`Exported ${rows.length} log(s) to CSV`, false);
+      showToast(`Exported ${rows.length} rows to CSV`);
     });
-
-    // Global Human Tracking Toggle (Firestore)
-    document.getElementById('toggleHumanGlobalBtn').addEventListener('click', async () => {
-      if (!db || !authInstance?.currentUser) return;
-      const nextVal = !humanTrackingEnabled;
-      try {
-        await setDoc(settingsDocRef(), { humanTrackingEnabled: nextVal }, { merge: true });
-        humanTrackingEnabled = nextVal;
-        updateControlButtonsUi();
-        showLiveCrawlToast(`Global Human Tracking turned ${nextVal ? 'ON' : 'OFF'}`, nextVal);
-      } catch (err) {
-        console.error(err);
-        showLiveCrawlToast('Failed to update setting — check Firestore rules', false);
-      }
-    });
-
-    // Read-Only Connection Verification
-    document.getElementById('closeHealthBannerBtn').addEventListener('click', () => {
-      document.getElementById('healthBanner').classList.add('hidden');
-    });
-    document.getElementById('verifyConnBtn').addEventListener('click', async () => {
-      const banner = document.getElementById('healthBanner');
-      const title = document.getElementById('healthTitle');
-      const detail = document.getElementById('healthDetail');
-      banner.classList.remove('hidden');
-      title.textContent = 'Checking Firebase & Firestore...';
-      detail.textContent = 'Running read-only connectivity check (zero fake writes)...';
-
-      try {
-        if (!authInstance?.currentUser) throw new Error('Anonymous Auth session missing.');
-        const snap = await getDocs(crawlsColRef());
-        banner.className = 'bento-card rounded-2xl p-4 border-emerald-500/35 bg-emerald-500/10 mb-4';
-        title.className = 'font-display font-bold text-sm text-emerald-400';
-        title.textContent = 'Connection Verified (Read-Only)';
-        detail.textContent = `Project: ${firebaseConfig.projectId} • AppId: ${appId} • UID: ${authInstance.currentUser.uid} • Total records stored: ${snap.size}`;
-      } catch (err) {
-        banner.className = 'bento-card rounded-2xl p-4 border-rose-500/35 bg-rose-500/10 mb-4';
-        title.className = 'font-display font-bold text-sm text-rose-400';
-        title.textContent = 'Connection Check Failed';
-        detail.textContent = err.message || 'Check Firebase Auth & Firestore security rules.';
-      }
-    });
-
-    // Copy Universal Instant <head> REST Beacon Script (Synced with all expanded botPatterns)
-    document.getElementById('copyBeaconBtn').addEventListener('click', () => {
-      const beaconCode = `<!-- Instant Universal Bot & Human Telemetry Beacon (Paste inside <head>) -->
-<script>
-(function recordUniversalSiteVisit() {
-  try {
-    var ua = navigator.userAgent || '';
-    var botPatterns = [
-      { name: 'Bingbot', regex: /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i },
-      { name: 'Googlebot', regex: /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i },
-      { name: 'OpenAI / GPTBot', regex: /gptbot|oai-searchbot|chatgpt-user/i },
-      { name: 'PerplexityBot', regex: /perplexitybot|perplexity-user/i },
-      { name: 'ClaudeBot', regex: /claudebot|claude-web|claude-user|anthropic-ai/i },
-      { name: 'Applebot', regex: /applebot|applebot-extended/i },
-      { name: 'DuckDuckBot', regex: /duckduckbot|duckassistbot/i },
-      { name: 'YandexBot', regex: /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i },
-      { name: 'Bytespider', regex: /bytespider|tiktokspider/i },
-      { name: 'Meta / FacebookBot', regex: /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i },
-      { name: 'PetalBot', regex: /petalbot/i },
-      { name: 'Other Crawler', regex: /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i }
-    ];
-    var matched = null;
-    for (var i = 0; i < botPatterns.length; i++) {
-      if (botPatterns[i].regex.test(ua)) { matched = botPatterns[i]; break; }
-    }
-    var hasEmptyLangs = Array.isArray(navigator.languages) && navigator.languages.length === 0;
-    var isStealthBot = !matched && (navigator.webdriver === true || hasEmptyLangs);
-    var isHuman = !matched && !isStealthBot;
-    var isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
-    var label = matched ? matched.name : (isStealthBot ? 'Headless / Stealth Bot' : (isMobile ? 'Human • Mobile' : 'Human • Desktop'));
-    var rawHost = (location.hostname || 'sahio2803.neocities.org').toLowerCase().replace(/^www\\./, '');
-    var hostUrl = ('https://' + rawHost).slice(0, 120);
-    var pagePath = (location.pathname || '/').slice(0, 200);
-    var dedupeKey = 'visit_logged_' + label + '_' + hostUrl + '_' + pagePath;
-    window.__seenBotKeys = window.__seenBotKeys || {};
-    if (window.__seenBotKeys[dedupeKey]) return;
-    try { if (sessionStorage.getItem(dedupeKey)) return; } catch (_) {}
-    window.__seenBotKeys[dedupeKey] = 'pending';
-    var apiKey = '${firebaseConfig.apiKey}';
-    var projectId = '${firebaseConfig.projectId}';
-    var appId = '${appId}';
-    fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + apiKey, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ returnSecureToken: true }), keepalive: true
-    }).then(function(r){ return r.ok ? r.json() : null; }).then(function(authData){
-      if (!authData || !authData.idToken) { delete window.__seenBotKeys[dedupeKey]; return null; }
-      var base = 'https://firestore.googleapis.com/v1/projects/' + projectId + '/databases/(default)/documents/artifacts/' + appId + '/public/data';
-      var gate = isHuman
-        ? fetch(base + '/bot_settings/config', { headers: { 'Authorization': 'Bearer ' + authData.idToken }, keepalive: true })
-            .then(function(r){ return r.ok ? r.json() : null; })
-            .then(function(c){ return !(c && c.fields && c.fields.humanTrackingEnabled && c.fields.humanTrackingEnabled.booleanValue === false); })
-            .catch(function(){ return true; })
-        : Promise.resolve(true);
-      return gate.then(function(allowed){
-        if (!allowed) { delete window.__seenBotKeys[dedupeKey]; return null; }
-        return fetch(base + '/bot_crawls', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authData.idToken },
-          keepalive: true,
-          body: JSON.stringify({
-            fields: {
-              botName: { stringValue: label },
-              host: { stringValue: hostUrl },
-              userAgent: { stringValue: ua.slice(0, 500) },
-              path: { stringValue: pagePath },
-              referrer: { stringValue: (document.referrer || '').slice(0, 300) },
-              timestamp: { integerValue: String(Date.now()) }
-            }
-          })
-        });
-      });
-    }).then(function(w){
-      if (w && w.ok) { window.__seenBotKeys[dedupeKey] = '1'; try { sessionStorage.setItem(dedupeKey, '1'); } catch (_) {} }
-      else { delete window.__seenBotKeys[dedupeKey]; }
-    }).catch(function(){ delete window.__seenBotKeys[dedupeKey]; });
-  } catch (_) {}
-})();
-<\/script>`;
-      copyToClipboard(beaconCode, 'Universal Instant <head> Beacon copied!');
-    });
-
-    // =========================================================================
-    // 10. 2FA SETUP MODAL LOGIC
-    // =========================================================================
-    const modal2fa = document.getElementById('modal2faSetup');
-    const reauth2faForm = document.getElementById('reauth2faForm');
-    const setup2faStepContent = document.getElementById('setup2faStepContent');
-
-    function renderNew2faQr() {
-      pendingSetupSecret = generateBase32Secret(20);
-      document.getElementById('setupSecretDisplay').textContent = pendingSetupSecret;
-      const qrBox = document.getElementById('setupQrCanvas');
-      qrBox.innerHTML = '';
-      const otpAuthUri = `otpauth://totp/Sahio2803%20Bot%20Logs:sahio2803?secret=${pendingSetupSecret}&issuer=Sahio2803%20Bot%20Logs`;
-      if (typeof window.QRCode === 'function') {
-        new window.QRCode(qrBox, {
-          text: otpAuthUri,
-          width: 176,
-          height: 176,
-          colorDark: '#09090B',
-          colorLight: '#FFFFFF',
-          correctLevel: window.QRCode.CorrectLevel.M
-        });
-      } else {
-        qrBox.innerHTML = '<p class="font-mono text-xs text-zinc-700 p-3">QR library unavailable offline — copy the Base32 key below into Google Authenticator or Authy.</p>';
-      }
-      reauth2faForm.classList.add('hidden');
-      setup2faStepContent.classList.remove('hidden');
-    }
-
-    function open2faSetupModal() {
-      document.getElementById('reauthErrorMsg').classList.add('hidden');
-      document.getElementById('setup2faErrorMsg').classList.add('hidden');
-      document.getElementById('reauthPasscodeInput').value = '';
-      document.getElementById('reauthCurrentTotpInput').value = '';
-      document.getElementById('setupPasscodeInput').value = '';
-      document.getElementById('setupTotpCodeInput').value = '';
-
-      if (encryptedTotpRecord) {
-        setup2faStepContent.classList.add('hidden');
-        reauth2faForm.classList.remove('hidden');
-      } else {
-        renderNew2faQr();
-      }
-      modal2fa.classList.remove('hidden');
-    }
-
-    document.getElementById('open2faSetupBtn').addEventListener('click', open2faSetupModal);
-    document.getElementById('close2faModalBtn').addEventListener('click', () => modal2fa.classList.add('hidden'));
-    document.getElementById('copySetupSecretBtn').addEventListener('click', () => {
-      if (pendingSetupSecret) copyToClipboard(pendingSetupSecret, '2FA Base32 secret copied!');
-    });
-
-    reauth2faForm.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('reauthErrorMsg');
-      errEl.classList.add('hidden');
-      const pass = document.getElementById('reauthPasscodeInput').value.trim();
-      const code = document.getElementById('reauthCurrentTotpInput').value.trim();
-
-      try {
-        if (pass !== PRIVATE_PASSCODE) throw new Error('Incorrect passcode.');
-        const secret = await decryptTotpSecret(encryptedTotpRecord, pass);
-        const valid = await verifyTotp(secret, code);
-        if (!valid) throw new Error('Invalid current 6-digit code.');
-        renderNew2faQr();
-      } catch (err) {
-        errEl.textContent = err.message || 'Verification failed.';
-        errEl.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('verifySetup2faForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const errEl = document.getElementById('setup2faErrorMsg');
-      errEl.classList.add('hidden');
-      const pass = document.getElementById('setupPasscodeInput').value.trim();
-      const code = document.getElementById('setupTotpCodeInput').value.trim();
-
-      try {
-        if (pass !== PRIVATE_PASSCODE) throw new Error('Passcode does not match PRIVATE_PASSCODE.');
-        if (!pendingSetupSecret) throw new Error('No pending 2FA key generated.');
-        const valid = await verifyTotp(pendingSetupSecret, code);
-        if (!valid) throw new Error('6-digit code did not match. Wait for fresh code and try again.');
-
-        const encryptedTotp = await encryptTotpSecret(pendingSetupSecret, pass);
-        await setDoc(settingsDocRef(), { encryptedTotp }, { merge: true });
-        encryptedTotpRecord = encryptedTotp;
-        pendingSetupSecret = null;
-        updateControlButtonsUi();
-        modal2fa.classList.add('hidden');
-        showLiveCrawlToast('AES-256-GCM 2FA encrypted & activated!', false);
-      } catch (err) {
-        errEl.textContent = err.message || 'Failed to save 2FA.';
-        errEl.classList.remove('hidden');
-      }
-    });
-
-    // =========================================================================
-    // 11. ERASE HUMAN LOGS MODAL LOGIC
-    // =========================================================================
-    const modalErase = document.getElementById('modalEraseHuman');
-    const eraseStatusEl = document.getElementById('eraseHumanStatus');
-
-    document.getElementById('openEraseHumanModalBtn').addEventListener('click', () => {
-      eraseStatusEl.classList.add('hidden');
-      document.getElementById('erasePasscodeInput').value = '';
-      document.getElementById('eraseTotpInput').value = '';
-      modalErase.classList.remove('hidden');
-    });
-    document.getElementById('closeEraseModalBtn').addEventListener('click', () => modalErase.classList.add('hidden'));
-    document.getElementById('cancelEraseBtn').addEventListener('click', () => modalErase.classList.add('hidden'));
-    document.getElementById('switchTo2faSetupLink').addEventListener('click', () => {
-      modalErase.classList.add('hidden');
-      open2faSetupModal();
-    });
-
-    document.getElementById('eraseHumanForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('confirmEraseHumanBtn');
-      const pass = document.getElementById('erasePasscodeInput').value.trim();
-      const code = document.getElementById('eraseTotpInput').value.trim();
-
-      eraseStatusEl.classList.add('hidden');
-      btn.disabled = true;
-      btn.textContent = 'Verifying...';
-
-      try {
-        if (pass !== PRIVATE_PASSCODE) throw new Error('Incorrect passcode.');
-        if (encryptedTotpRecord) {
-          const secret = await decryptTotpSecret(encryptedTotpRecord, pass);
-          const valid = await verifyTotp(secret, code);
-          if (!valid) throw new Error('Invalid 6-digit Authenticator code.');
-        }
-
-        const humanDocs = allLogs.filter((l) => isHumanLog(l) && l.id);
-        if (!humanDocs.length) {
-          eraseStatusEl.textContent = 'No human visitor entries found to erase.';
-          eraseStatusEl.className = 'font-mono text-xs text-saffronLight bg-saffron/10 border border-saffron/30 rounded-xl px-3 py-2';
-          eraseStatusEl.classList.remove('hidden');
-          return;
-        }
-
-        btn.textContent = `Erasing (${humanDocs.length})...`;
-        for (const item of humanDocs) {
-          await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bot_crawls', item.id));
-        }
-
-        modalErase.classList.add('hidden');
-        showLiveCrawlToast(`Erased ${humanDocs.length} human visitor log(s). Bot logs preserved.`, false);
-      } catch (err) {
-        eraseStatusEl.textContent = err.message || 'Erase operation failed.';
-        eraseStatusEl.className = 'font-mono text-xs text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2';
-        eraseStatusEl.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Erase Human Logs';
-      }
-    });
-
-    // Close modals on Escape key
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        modal2fa.classList.add('hidden');
-        modalErase.classList.add('hidden');
-      }
-    });
-
-    // Refresh relative timestamps ("Just now" -> "1m ago") every 30s
-    setInterval(() => {
-      if (allLogs.length && !dashboard.classList.contains('hidden')) {
-        renderKnownBots();
-        renderLogs();
-      }
-    }, 30000);
-
-    // Boot: check 2FA state silently on login gate
-    loadInitialSecurityState();
   </script>
 </body>
 </html>

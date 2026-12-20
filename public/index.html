@@ -738,6 +738,7 @@
     }
 
     .bento-card {
+      position: relative;
       background-color: var(--bg-card);
       border: 1px solid var(--border-subtle);
       transition: transform 0.3s var(--ease-smooth),
@@ -746,10 +747,134 @@
                   background-color 0.3s var(--ease-smooth);
     }
 
+    .bento-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(255, 153, 51, 0.11),
+        transparent 62%
+      );
+      transition: opacity 0.3s var(--ease-smooth);
+      z-index: 0;
+    }
+
+    .bento-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .bento-card:hover::before {
+        opacity: 1;
+      }
+    }
+
     .bento-card:hover {
       transform: translateY(-2px);
       border-color: var(--accent-border-hover);
       box-shadow: 0 14px 36px -12px var(--accent-glow);
+    }
+
+    /* Tactile Spring Press Physics */
+    .tactile-press {
+      transition: transform 0.18s var(--ease-smooth),
+                  color 0.2s var(--ease-smooth),
+                  background-color 0.2s var(--ease-smooth),
+                  border-color 0.2s var(--ease-smooth),
+                  box-shadow 0.2s var(--ease-smooth);
+    }
+    .tactile-press:active {
+      transform: scale(0.975);
+    }
+
+    /* Smooth CSS Grid Accordion for All Certificate Preview Drawers */
+    .cert-accordion {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: grid-template-rows 0.32s var(--ease-smooth),
+                  opacity 0.26s var(--ease-smooth),
+                  margin-top 0.32s var(--ease-smooth),
+                  visibility 0s linear 0.32s;
+    }
+    .cert-accordion.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 1rem;
+      visibility: visible;
+      pointer-events: auto;
+      transition: grid-template-rows 0.32s var(--ease-smooth),
+                  opacity 0.26s var(--ease-smooth),
+                  margin-top 0.32s var(--ease-smooth),
+                  visibility 0s linear 0s;
+    }
+    .cert-accordion-inner {
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Active Certificate Card Highlight & Persistent Viewing Indicator */
+    .cert-card-active {
+      border-color: rgba(255, 153, 51, 0.55) !important;
+      background-color: rgba(255, 153, 51, 0.055) !important;
+      box-shadow: 0 0 0 1px rgba(255, 153, 51, 0.16), 0 10px 28px -14px rgba(255, 153, 51, 0.28);
+    }
+    .cert-card-active .cert-cue-pill {
+      opacity: 1 !important;
+    }
+    .cert-card-active .cert-cue-arrow {
+      animation: none !important;
+      transform: none !important;
+    }
+
+    /* Self-Drawing Checkmark Morph for Copy Handle Button */
+    .copy-icon-slot {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 0.875rem;
+      height: 0.875rem;
+    }
+    .copy-icon-copy,
+    .copy-icon-check {
+      position: absolute;
+      inset: 0;
+      transition: opacity 0.22s var(--ease-smooth), transform 0.22s var(--ease-smooth);
+    }
+    .copy-icon-check {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+    .copy-check-path {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.32s var(--ease-smooth) 0.05s;
+    }
+    .is-copied .copy-icon-copy {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+    .is-copied .copy-icon-check {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .is-copied .copy-check-path {
+      stroke-dashoffset: 0;
+    }
+
+    /* Auto-Pause Off-Screen SVG Animations for Battery & 120fps Scrolling */
+    .is-offscreen,
+    .is-offscreen * {
+      animation-play-state: paused !important;
     }
 
     /* Scroll-Reveal Entrance Animation for Bento Cards */
@@ -778,9 +903,18 @@
     }
 
     /* Warm Saffron Avatar Ring & Ambient Halo */
+    @keyframes avatarHaloBreath {
+      0%, 100% {
+        box-shadow: 0 0 32px rgba(255, 153, 51, 0.22), 0 0 0 4px rgba(255, 153, 51, 0.08);
+      }
+      50% {
+        box-shadow: 0 0 44px rgba(255, 153, 51, 0.34), 0 0 0 5px rgba(255, 153, 51, 0.13);
+      }
+    }
     .avatar-saffron-frame {
       border: 2px solid rgba(255, 153, 51, 0.65);
       box-shadow: 0 0 36px rgba(255, 153, 51, 0.24), 0 0 0 4px rgba(255, 153, 51, 0.08);
+      animation: avatarHaloBreath 5.5s var(--ease-sine) infinite;
     }
 
     /* Project Tag Interactive Hover */
@@ -1230,6 +1364,15 @@
         will-change: auto;
       }
 
+      .bento-card::before {
+        display: none !important;
+      }
+
+      .tactile-press:active {
+        transform: none !important;
+      }
+
+      .avatar-saffron-frame,
       .anim-runner-body,
       .anim-hip-a,
       .anim-knee-a,
@@ -1332,10 +1475,10 @@
         </div>
 
         <!-- Live Status & Time Pill below avatar -->
-        <div class="mt-5 inline-flex items-center gap-2 bg-[#1A1A20] border border-white/10 rounded-full px-4 py-1.5 text-xs font-mono">
+        <div id="mumbaiTimePill" title="Mumbai, India • IST" class="mt-5 inline-flex items-center gap-2 bg-[#1A1A20] border border-white/10 rounded-full px-4 py-1.5 text-xs font-mono">
           <span class="relative flex h-2 w-2" aria-hidden="true">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]"></span>
+            <span id="mumbaiStatusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
+            <span id="mumbaiStatusDot" class="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]"></span>
           </span>
           <span class="font-mono text-zinc-200">Mumbai, India</span>
           <span class="font-mono text-zinc-600" aria-hidden="true">|</span>
@@ -1349,16 +1492,22 @@
           </h1>
           <button
             type="button"
-            onclick="copyText('@sahio2803', 'Handle @sahio2803 copied!')"
+            id="copyHandleBtn"
+            onclick="copyHandleWithMorph(this)"
             aria-label="Copy handle @sahio2803 to clipboard"
             title="Click to copy @sahio2803"
-            class="border border-white/25 hover:border-saffron rounded-full px-3.5 py-1.5 text-sm font-mono text-saffron inline-flex items-center gap-1.5 transition cursor-pointer bg-white/[0.02] hover:bg-saffron/10"
+            class="tactile-press border border-white/25 hover:border-saffron rounded-full px-3.5 py-1.5 text-sm font-mono text-saffron inline-flex items-center gap-1.5 transition cursor-pointer bg-white/[0.02] hover:bg-saffron/10"
           >
             <span class="font-mono">@sahio2803</span>
-            <svg class="w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
-            </svg>
+            <span class="copy-icon-slot" aria-hidden="true">
+              <svg class="copy-icon-copy w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+              </svg>
+              <svg class="copy-icon-check w-3.5 h-3.5 text-saffronLight" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                <path class="copy-check-path" d="M5 13l4 4L19 7"></path>
+              </svg>
+            </span>
           </button>
         </div>
 
@@ -1370,14 +1519,14 @@
           Exploring ideas, late-night poetry, endurance running, and keeping things simple, authentic, and grounded in Mumbai.
         </p>
 
-        <!-- Centered GitHub Pill Button -->
-        <div class="mt-5">
+        <!-- Centered GitHub & Native Share Pill Actions -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
           <a
             href="https://github.com/sahio2803"
             target="_blank"
             rel="me noopener noreferrer"
             aria-label="Visit Sahil Gupta's GitHub profile (opens in new tab)"
-            class="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#1A1A20] border border-white/12 hover:border-saffron/60 hover:bg-saffron/10 transition group"
+            class="tactile-press inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#1A1A20] border border-white/12 hover:border-saffron/60 hover:bg-saffron/10 transition group"
           >
             <svg class="w-4 h-4 text-white group-hover:text-saffronLight transition-colors shrink-0 overflow-visible" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <circle class="anim2-ring" cx="12" cy="12" r="10.2" stroke="#FF9933" stroke-width="1.6" />
@@ -1390,6 +1539,23 @@
             <span class="text-zinc-400 font-mono text-xs">@sahio2803</span>
             <span class="anim-arrow-ne text-zinc-400 group-hover:text-saffron text-xs font-mono" aria-hidden="true">↗</span>
           </a>
+
+          <button
+            type="button"
+            onclick="sharePortfolio()"
+            aria-label="Share Sahil Gupta's portfolio link"
+            title="Share portfolio link"
+            class="tactile-press inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#1A1A20] border border-white/12 hover:border-saffron/60 hover:bg-saffron/10 transition group cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5 text-zinc-300 group-hover:text-saffronLight transition-colors shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="18" cy="5" r="3"></circle>
+              <circle cx="6" cy="12" r="3"></circle>
+              <circle cx="18" cy="19" r="3"></circle>
+              <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+              <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+            </svg>
+            <span class="font-mono text-xs text-zinc-300 group-hover:text-saffronLight transition-colors">Share</span>
+          </button>
         </div>
       </header>
 
@@ -1579,7 +1745,7 @@
             aria-expanded="false"
             aria-controls="citymaxCertBentoBox"
             aria-label="View Citymax Hotel experience certificate"
-            class="relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
+            class="tactile-press relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
           >
             <div class="flex items-start justify-between gap-2 w-full">
               <div class="min-w-0 flex-1">
@@ -1595,10 +1761,10 @@
                 Guest Relations, Front-of-House Coordination &amp; Service Excellence
               </p>
               <span
-                class="cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
+                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
               >
-                <span class="font-mono">Certificate</span>
-                <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                <span class="cert-cue-text font-mono">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
@@ -1611,7 +1777,7 @@
             aria-expanded="false"
             aria-controls="napsCertBentoBox"
             aria-label="View Fun City NAPS completion certificate"
-            class="relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
+            class="tactile-press relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
           >
             <div class="flex items-start justify-between gap-2 w-full">
               <div class="min-w-0 flex-1">
@@ -1625,130 +1791,132 @@
             <div class="relative flex items-center justify-between gap-2 mt-3 w-full">
               <p class="font-mono text-xs text-zinc-400 whitespace-nowrap">6 Months 20 Days • NAPS</p>
               <span
-                class="cert-hover-fade sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
+                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
               >
-                <span class="font-mono">Certificate</span>
-                <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                <span class="cert-cue-text font-mono">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
         </div>
 
         <!-- Inline Expandable Bento Certificate Preview Box (Citymax Hotel) -->
-        <div
-          id="citymaxCertBentoBox"
-          class="hidden mt-4 rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60 transition-all duration-300"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
-              <span class="font-display font-bold text-xs sm:text-sm text-white">Citymax Hotel Experience Certificate</span>
-              <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Hospitality &amp; Guest Services</span>
+        <div id="citymaxCertBentoBox" aria-hidden="true" class="cert-accordion">
+          <div class="cert-accordion-inner">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
+                  <span class="font-display font-bold text-xs sm:text-sm text-white">Citymax Hotel Experience Certificate</span>
+                  <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Hospitality &amp; Guest Services</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    id="citymaxCertFullViewLink"
+                    href="https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/view?usp=sharing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open Citymax Hotel experience certificate in full view (opens in new tab)"
+                    class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
+                  >
+                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                  </a>
+                  <button
+                    type="button"
+                    onclick="toggleCitymaxCertPreview(false)"
+                    aria-label="Close Citymax Hotel certificate preview"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
+                  >
+                    <span class="font-mono">Close</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
+                <div id="citymaxCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                  <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
+                  <span class="font-mono text-xs text-zinc-400">Loading Citymax Hotel Certificate...</span>
+                </div>
+                <iframe
+                  id="citymaxCertIframe"
+                  data-src="https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/preview"
+                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('citymaxCertLoader'); if (loader) loader.classList.add('hidden'); }"
+                  title="Citymax Hotel Experience Certificate Preview"
+                  class="hidden relative z-10 w-full h-full border-0"
+                  allow="autoplay"
+                ></iframe>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <a
-                id="citymaxCertFullViewLink"
-                href="https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Citymax Hotel experience certificate in full view (opens in new tab)"
-                class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
-              >
-                Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
-              </a>
-              <button
-                type="button"
-                onclick="toggleCitymaxCertPreview(false)"
-                aria-label="Close Citymax Hotel certificate preview"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
-              >
-                <span class="font-mono">Close</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 6L6 18M6 6l12 12"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-            <div id="citymaxCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
-              <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
-              <span class="font-mono text-xs text-zinc-400">Loading Citymax Hotel Certificate...</span>
-            </div>
-            <iframe
-              id="citymaxCertIframe"
-              data-src="https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/preview"
-              onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('citymaxCertLoader'); if (loader) loader.classList.add('hidden'); }"
-              title="Citymax Hotel Experience Certificate Preview"
-              class="hidden relative z-10 w-full h-full border-0"
-              allow="autoplay"
-            ></iframe>
           </div>
         </div>
 
         <!-- Inline Expandable Bento Certificate Preview Box (Fun City NAPS) -->
-        <div
-          id="napsCertBentoBox"
-          class="hidden mt-4 rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60 transition-all duration-300"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
-              <span class="font-display font-bold text-xs sm:text-sm text-white">NAPS Apprenticeship Certificate</span>
-              <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Fun City (Landmark Group)</span>
+        <div id="napsCertBentoBox" aria-hidden="true" class="cert-accordion">
+          <div class="cert-accordion-inner">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
+                  <span class="font-display font-bold text-xs sm:text-sm text-white">NAPS Apprenticeship Certificate</span>
+                  <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Fun City (Landmark Group)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    id="napsCertFullViewLink"
+                    href="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open Fun City NAPS completion certificate in full view (opens in new tab)"
+                    class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
+                  >
+                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                  </a>
+                  <button
+                    type="button"
+                    onclick="toggleNapsCertPreview(false)"
+                    aria-label="Close certificate preview"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
+                  >
+                    <span class="font-mono">Close</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
+                <div id="napsCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                  <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
+                  <span class="font-mono text-xs text-zinc-400">Loading NAPS Certificate...</span>
+                </div>
+                <div id="napsCertFallback" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#101015]/95">
+                  <p class="font-display font-bold text-sm text-white">Certificate PDF Unavailable Inline</p>
+                  <p class="font-mono text-xs text-zinc-400 mt-1.5 max-w-md leading-relaxed">
+                    Could not verify or embed <span class="text-saffronLight">https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view</span> inside this frame.
+                  </p>
+                  <a
+                    href="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="mt-4 px-4 py-2 rounded-full bg-saffron text-obsidian font-display font-bold text-xs hover:bg-saffronLight transition inline-flex items-center gap-1"
+                  >
+                    <span>Open PDF Directly</span>
+                    <span class="font-mono" aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <iframe
+                  id="napsCertIframe"
+                  data-src="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview"
+                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('napsCertLoader'); if (loader) loader.classList.add('hidden'); }"
+                  onerror="var loader = document.getElementById('napsCertLoader'); var fb = document.getElementById('napsCertFallback'); if (loader) loader.classList.add('hidden'); if (fb) fb.classList.remove('hidden');"
+                  title="NAPS Internship Certificate Preview"
+                  class="hidden relative z-10 w-full h-full border-0"
+                  allow="autoplay"
+                ></iframe>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <a
-                id="napsCertFullViewLink"
-                href="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Fun City NAPS completion certificate in full view (opens in new tab)"
-                class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
-              >
-                Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
-              </a>
-              <button
-                type="button"
-                onclick="toggleNapsCertPreview(false)"
-                aria-label="Close certificate preview"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
-              >
-                <span class="font-mono">Close</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 6L6 18M6 6l12 12"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-            <div id="napsCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
-              <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
-              <span class="font-mono text-xs text-zinc-400">Loading NAPS Certificate...</span>
-            </div>
-            <div id="napsCertFallback" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#101015]/95">
-              <p class="font-display font-bold text-sm text-white">Certificate PDF Unavailable Inline</p>
-              <p class="font-mono text-xs text-zinc-400 mt-1.5 max-w-md leading-relaxed">
-                Could not verify or embed <span class="text-saffronLight">https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view</span> inside this frame.
-              </p>
-              <a
-                href="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="mt-4 px-4 py-2 rounded-full bg-saffron text-obsidian font-display font-bold text-xs hover:bg-saffronLight transition inline-flex items-center gap-1"
-              >
-                <span>Open PDF Directly</span>
-                <span class="font-mono" aria-hidden="true">↗</span>
-              </a>
-            </div>
-            <iframe
-              id="napsCertIframe"
-              data-src="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview"
-              onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('napsCertLoader'); if (loader) loader.classList.add('hidden'); }"
-              onerror="var loader = document.getElementById('napsCertLoader'); var fb = document.getElementById('napsCertFallback'); if (loader) loader.classList.add('hidden'); if (fb) fb.classList.remove('hidden');"
-              title="NAPS Internship Certificate Preview"
-              class="hidden relative z-10 w-full h-full border-0"
-              allow="autoplay"
-            ></iframe>
           </div>
         </div>
       </section>
@@ -1926,7 +2094,7 @@
             aria-expanded="false"
             aria-controls="eomCertBentoBox"
             aria-label="View Employee of the Month — June 2026 certificate"
-            class="relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
+            class="tactile-press relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
           >
             <div class="flex items-start justify-between gap-2 w-full">
               <div>
@@ -1942,16 +2110,25 @@
                 Recognized for dedication, consistency &amp; operational excellence in hospitality operations
               </p>
               <span
-                class="cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
+                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
               >
-                <span class="font-mono">Certificate</span>
-                <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                <span class="cert-cue-text font-mono">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
 
-          <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/30 transition flex flex-col justify-between">
-            <div class="flex items-start justify-between gap-2">
+          <!-- NAPS Apprenticeship Completion Interactive Card with In-Page Certificate Preview -->
+          <button
+            type="button"
+            onclick="toggleAwardsNapsCertPreview()"
+            id="awardsNapsCardBtn"
+            aria-expanded="false"
+            aria-controls="awardsNapsCertBentoBox"
+            aria-label="View NAPS Apprenticeship Completion certificate"
+            class="tactile-press relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
+          >
+            <div class="flex items-start justify-between gap-2 w-full">
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-white">NAPS Apprenticeship Completion</h3>
                 <span class="block font-mono text-[11px] text-saffronLight mt-0.5">Certified Achievement</span>
@@ -1960,10 +2137,18 @@
                 Certified
               </span>
             </div>
-            <p class="font-mono text-xs text-zinc-400 mt-3 leading-relaxed">
-              National Apprenticeship Promotion Scheme • Fun City (Landmark Group)
-            </p>
-          </div>
+            <div class="relative flex items-end justify-between gap-3 mt-3 w-full">
+              <p class="font-mono text-xs text-zinc-400 leading-relaxed">
+                National Apprenticeship Promotion Scheme • Fun City (Landmark Group)
+              </p>
+              <span
+                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
+              >
+                <span class="cert-cue-text font-mono">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+              </span>
+            </div>
+          </button>
 
           <!-- Claude 101 Interactive Card with In-Page Certificate Preview -->
           <button
@@ -1973,7 +2158,7 @@
             aria-expanded="false"
             aria-controls="claudeCertBentoBox"
             aria-label="View Claude 101 completion certificate"
-            class="relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
+            class="tactile-press relative overflow-hidden p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between text-left group cursor-pointer w-full"
           >
             <div class="flex items-start justify-between gap-2 w-full">
               <div>
@@ -1989,10 +2174,10 @@
                 Prompt Engineering, AI Workflows &amp; Foundational Claude Mastery
               </p>
               <span
-                class="cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
+                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
               >
-                <span class="font-mono">Certificate</span>
-                <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                <span class="cert-cue-text font-mono">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
@@ -2014,104 +2199,158 @@
         </div>
 
         <!-- Inline Expandable Bento Preview Box for Employee of the Month — June 2026 Certificate -->
-        <div
-          id="eomCertBentoBox"
-          class="hidden mt-4 rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60 transition-all duration-300"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
-              <span class="font-display font-bold text-xs sm:text-sm text-white">Employee of the Month — June 2026</span>
-              <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Workplace Excellence</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <a
-                id="eomCertFullViewLink"
-                href="https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Employee of the Month — June 2026 certificate in full view (opens in new tab)"
-                class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
-              >
-                Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
-              </a>
-              <button
-                type="button"
-                onclick="toggleEomCertPreview(false)"
-                aria-label="Close Employee of the Month certificate preview"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
-              >
-                <span class="font-mono">Close</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 6L6 18M6 6l12 12"></path>
-                </svg>
-              </button>
+        <div id="eomCertBentoBox" aria-hidden="true" class="cert-accordion">
+          <div class="cert-accordion-inner">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
+                  <span class="font-display font-bold text-xs sm:text-sm text-white">Employee of the Month — June 2026</span>
+                  <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Workplace Excellence</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    id="eomCertFullViewLink"
+                    href="https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/view?usp=sharing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open Employee of the Month — June 2026 certificate in full view (opens in new tab)"
+                    class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
+                  >
+                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                  </a>
+                  <button
+                    type="button"
+                    onclick="toggleEomCertPreview(false)"
+                    aria-label="Close Employee of the Month certificate preview"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
+                  >
+                    <span class="font-mono">Close</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
+                <div id="eomCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                  <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
+                  <span class="font-mono text-xs text-zinc-400">Loading Employee of the Month Certificate...</span>
+                </div>
+                <iframe
+                  id="eomCertIframe"
+                  data-src="https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/preview"
+                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('eomCertLoader'); if (loader) loader.classList.add('hidden'); }"
+                  title="Employee of the Month — June 2026 Certificate Preview"
+                  class="hidden relative z-10 w-full h-full border-0"
+                  allow="autoplay"
+                ></iframe>
+              </div>
             </div>
           </div>
-          <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-            <div id="eomCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
-              <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
-              <span class="font-mono text-xs text-zinc-400">Loading Employee of the Month Certificate...</span>
+        </div>
+
+        <!-- Inline Expandable Bento Preview Box for NAPS Apprenticeship Completion Certificate (Awards) -->
+        <div id="awardsNapsCertBentoBox" aria-hidden="true" class="cert-accordion">
+          <div class="cert-accordion-inner">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
+                  <span class="font-display font-bold text-xs sm:text-sm text-white">NAPS Apprenticeship Completion</span>
+                  <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Fun City (Landmark Group)</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    id="awardsNapsCertFullViewLink"
+                    href="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open NAPS Apprenticeship Completion certificate in full view (opens in new tab)"
+                    class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
+                  >
+                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                  </a>
+                  <button
+                    type="button"
+                    onclick="toggleAwardsNapsCertPreview(false)"
+                    aria-label="Close NAPS Apprenticeship Completion certificate preview"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
+                  >
+                    <span class="font-mono">Close</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
+                <div id="awardsNapsCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                  <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
+                  <span class="font-mono text-xs text-zinc-400">Loading NAPS Completion Certificate...</span>
+                </div>
+                <iframe
+                  id="awardsNapsCertIframe"
+                  data-src="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview"
+                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('awardsNapsCertLoader'); if (loader) loader.classList.add('hidden'); }"
+                  title="NAPS Apprenticeship Completion Certificate Preview"
+                  class="hidden relative z-10 w-full h-full border-0"
+                  allow="autoplay"
+                ></iframe>
+              </div>
             </div>
-            <iframe
-              id="eomCertIframe"
-              data-src="https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/preview"
-              onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('eomCertLoader'); if (loader) loader.classList.add('hidden'); }"
-              title="Employee of the Month — June 2026 Certificate Preview"
-              class="hidden relative z-10 w-full h-full border-0"
-              allow="autoplay"
-            ></iframe>
           </div>
         </div>
 
         <!-- Inline Expandable Bento Preview Box for Claude 101 Certificate -->
-        <div
-          id="claudeCertBentoBox"
-          class="hidden mt-4 rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60 transition-all duration-300"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
-              <span class="font-display font-bold text-xs sm:text-sm text-white">Claude 101 Certificate</span>
-              <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Anthropic Academy</span>
+        <div id="claudeCertBentoBox" aria-hidden="true" class="cert-accordion">
+          <div class="cert-accordion-inner">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+              <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
+                  <span class="font-display font-bold text-xs sm:text-sm text-white">Claude 101 Certificate</span>
+                  <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Anthropic Academy</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <a
+                    id="claudeCertFullViewLink"
+                    href="https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/view?usp=sharing"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Open Claude 101 certificate in full view (opens in new tab)"
+                    class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
+                  >
+                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                  </a>
+                  <button
+                    type="button"
+                    onclick="toggleClaudeCertPreview(false)"
+                    aria-label="Close Claude 101 certificate preview"
+                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
+                  >
+                    <span class="font-mono">Close</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M18 6L6 18M6 6l12 12"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
+                <div id="claudeCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                  <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
+                  <span class="font-mono text-xs text-zinc-400">Loading Claude 101 Certificate...</span>
+                </div>
+                <iframe
+                  id="claudeCertIframe"
+                  data-src="https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/preview"
+                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('claudeCertLoader'); if (loader) loader.classList.add('hidden'); }"
+                  title="Claude 101 Certificate Preview"
+                  class="hidden relative z-10 w-full h-full border-0"
+                  allow="autoplay"
+                ></iframe>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <a
-                id="claudeCertFullViewLink"
-                href="https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/view?usp=sharing"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Open Claude 101 certificate in full view (opens in new tab)"
-                class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
-              >
-                Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
-              </a>
-              <button
-                type="button"
-                onclick="toggleClaudeCertPreview(false)"
-                aria-label="Close Claude 101 certificate preview"
-                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
-              >
-                <span class="font-mono">Close</span>
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 6L6 18M6 6l12 12"></path>
-                </svg>
-              </button>
-            </div>
-          </div>
-          <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-            <div id="claudeCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
-              <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
-              <span class="font-mono text-xs text-zinc-400">Loading Claude 101 Certificate...</span>
-            </div>
-            <iframe
-              id="claudeCertIframe"
-              data-src="https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/preview"
-              onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('claudeCertLoader'); if (loader) loader.classList.add('hidden'); }"
-              title="Claude 101 Certificate Preview"
-              class="hidden relative z-10 w-full h-full border-0"
-              allow="autoplay"
-            ></iframe>
           </div>
         </div>
       </section>
@@ -2331,7 +2570,7 @@
             id="copyEmailBadge"
             aria-label="Copy email address guptasahil.200628@gmail.com to clipboard"
             onclick="event.stopPropagation(); copyEmailWithBadge(this);"
-            class="px-4 py-2 rounded-full bg-[#1A1A20] hover:bg-saffron/20 border border-white/12 hover:border-saffron/45 text-xs font-mono text-zinc-300 hover:text-saffronLight transition cursor-pointer"
+            class="tactile-press px-4 py-2 rounded-full bg-[#1A1A20] hover:bg-saffron/20 border border-white/12 hover:border-saffron/45 text-xs font-mono text-zinc-300 hover:text-saffronLight transition cursor-pointer"
           >
             Copy Email
           </button>
@@ -2339,7 +2578,7 @@
             href="mailto:guptasahil.200628@gmail.com"
             aria-label="Send an email to Sahil Gupta at guptasahil.200628@gmail.com"
             onclick="event.stopPropagation();"
-            class="px-4 py-2 rounded-full bg-saffron text-obsidian font-display font-bold text-xs group-hover:bg-saffronLight transition inline-flex items-center gap-1"
+            class="tactile-press px-4 py-2 rounded-full bg-saffron text-obsidian font-display font-bold text-xs group-hover:bg-saffronLight transition inline-flex items-center gap-1"
           >
             <span class="font-display font-bold">Send Mail</span>
             <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
@@ -2371,7 +2610,7 @@
   </div>
 
   <script>
-    // Live Mumbai (IST) Clock formatted like "04:28 PM"
+    // Live Mumbai (IST) Clock & Smart Time-of-Day Status Dot
     function updateMumbaiTime() {
       try {
         const now = new Date();
@@ -2381,9 +2620,35 @@
           minute: '2-digit',
           hour12: true
         });
-        document.getElementById('mumbaiClock').textContent = istTime.toUpperCase();
+        const clockEl = document.getElementById('mumbaiClock');
+        if (clockEl) clockEl.textContent = istTime.toUpperCase();
+
+        const hour24 = Number(
+          new Intl.DateTimeFormat('en-US', {
+            timeZone: 'Asia/Kolkata',
+            hour: 'numeric',
+            hour12: false
+          }).format(now)
+        );
+        const isLateNight = hour24 >= 23 || hour24 < 6;
+        const pingEl = document.getElementById('mumbaiStatusPing');
+        const dotEl = document.getElementById('mumbaiStatusDot');
+        const pillEl = document.getElementById('mumbaiTimePill');
+
+        if (pingEl && dotEl) {
+          pingEl.classList.toggle('bg-[#10B981]', !isLateNight);
+          pingEl.classList.toggle('bg-saffron', isLateNight);
+          dotEl.classList.toggle('bg-[#10B981]', !isLateNight);
+          dotEl.classList.toggle('bg-saffron', isLateNight);
+        }
+        if (pillEl) {
+          pillEl.title = isLateNight
+            ? 'Mumbai, India • Late-night IST'
+            : 'Mumbai, India • Active hours (IST)';
+        }
       } catch (e) {
-        document.getElementById('mumbaiClock').textContent = 'IST';
+        const clockEl = document.getElementById('mumbaiClock');
+        if (clockEl) clockEl.textContent = 'IST';
       }
     }
     updateMumbaiTime();
@@ -2414,6 +2679,35 @@
           .catch(() => fallbackCopyText(text, message));
       } else {
         fallbackCopyText(text, message);
+      }
+    }
+
+    // Copy @sahio2803 with Self-Drawing Saffron Checkmark Morph
+    function copyHandleWithMorph(btn) {
+      copyText('@sahio2803', 'Handle @sahio2803 copied!');
+      if (!btn) return;
+      btn.classList.add('is-copied', 'border-saffron', 'bg-saffron/15');
+      clearTimeout(btn._morphTimer);
+      btn._morphTimer = setTimeout(() => {
+        btn.classList.remove('is-copied', 'border-saffron', 'bg-saffron/15');
+      }, 1800);
+    }
+
+    // 1-Tap Native Share (Mobile Share Sheet + Desktop Clipboard Fallback)
+    function sharePortfolio() {
+      const shareData = {
+        title: 'Sahil Gupta — (@sahio2803)',
+        text: 'Check out Sahil Gupta (@sahio2803) — Hospitality Operations & Web App Builds in Mumbai.',
+        url: 'https://sahio2803.neocities.org/'
+      };
+      if (navigator.share) {
+        navigator.share(shareData).catch((err) => {
+          if (err && err.name !== 'AbortError') {
+            copyText(shareData.url, 'Portfolio link copied!');
+          }
+        });
+      } else {
+        copyText(shareData.url, 'Portfolio link copied!');
       }
     }
 
@@ -2450,157 +2744,170 @@
     function scrollCertDrawerIntoView(box) {
       if (!box) return;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      requestAnimationFrame(() => {
+      setTimeout(() => {
         box.scrollIntoView({
           behavior: prefersReducedMotion ? 'auto' : 'smooth',
           block: 'center'
         });
+      }, prefersReducedMotion ? 0 : 120);
+    }
+
+    // Unified Global Certificate Drawer Coordinator (Smooth Accordion + Active "Viewing" Cue + Single-Open + Esc)
+    const CERT_DRAWERS = {
+      citymax: {
+        boxId: 'citymaxCertBentoBox',
+        iframeId: 'citymaxCertIframe',
+        loaderId: 'citymaxCertLoader',
+        btnId: 'citymaxCardBtn',
+        defaultUrl: 'https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/preview'
+      },
+      naps: {
+        boxId: 'napsCertBentoBox',
+        iframeId: 'napsCertIframe',
+        loaderId: 'napsCertLoader',
+        fallbackId: 'napsCertFallback',
+        fullViewId: 'napsCertFullViewLink',
+        btnId: 'napsCardBtn',
+        defaultUrl: 'https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview'
+      },
+      eom: {
+        boxId: 'eomCertBentoBox',
+        iframeId: 'eomCertIframe',
+        loaderId: 'eomCertLoader',
+        btnId: 'eomCardBtn',
+        defaultUrl: 'https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/preview'
+      },
+      awardsNaps: {
+        boxId: 'awardsNapsCertBentoBox',
+        iframeId: 'awardsNapsCertIframe',
+        loaderId: 'awardsNapsCertLoader',
+        btnId: 'awardsNapsCardBtn',
+        defaultUrl: 'https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview'
+      },
+      claude: {
+        boxId: 'claudeCertBentoBox',
+        iframeId: 'claudeCertIframe',
+        loaderId: 'claudeCertLoader',
+        btnId: 'claudeCardBtn',
+        defaultUrl: 'https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/preview'
+      }
+    };
+
+    function setCertCardVisualState(cardBtn, isOpen) {
+      if (!cardBtn) return;
+      cardBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      cardBtn.classList.toggle('cert-card-active', isOpen);
+      const textEl = cardBtn.querySelector('.cert-cue-text');
+      const arrowEl = cardBtn.querySelector('.cert-cue-arrow');
+      if (textEl) textEl.textContent = isOpen ? 'Viewing' : 'Certificate';
+      if (arrowEl) arrowEl.textContent = isOpen ? '▾' : '↗';
+    }
+
+    function toggleCertDrawer(key, forceState) {
+      const cfg = CERT_DRAWERS[key];
+      if (!cfg) return;
+      const box = document.getElementById(cfg.boxId);
+      const iframe = document.getElementById(cfg.iframeId);
+      const loader = document.getElementById(cfg.loaderId);
+      const cardBtn = document.getElementById(cfg.btnId);
+      if (!box || !iframe || !cardBtn) return;
+
+      const isCurrentlyOpen = box.classList.contains('is-open');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !isCurrentlyOpen;
+
+      if (shouldOpen) {
+        // Close any other open certificate drawer globally so only one preview stays open
+        Object.keys(CERT_DRAWERS).forEach((otherKey) => {
+          if (otherKey !== key) toggleCertDrawer(otherKey, false);
+        });
+
+        const certUrl = (iframe.dataset && iframe.dataset.src) || cfg.defaultUrl;
+        if (cfg.fullViewId) {
+          const fullViewLink = document.getElementById(cfg.fullViewId);
+          if (fullViewLink) fullViewLink.href = certUrl.replace(/\/preview(?:\?.*)?$/, '/view');
+        }
+        if (cfg.fallbackId) {
+          const fallback = document.getElementById(cfg.fallbackId);
+          if (fallback) fallback.classList.add('hidden');
+        }
+
+        if (!iframe.getAttribute('src') && certUrl) {
+          if (loader) loader.classList.remove('hidden');
+          iframe.setAttribute('src', certUrl);
+        } else {
+          iframe.classList.remove('hidden');
+          if (loader) loader.classList.add('hidden');
+        }
+
+        box.classList.add('is-open');
+        box.setAttribute('aria-hidden', 'false');
+        setCertCardVisualState(cardBtn, true);
+        scrollCertDrawerIntoView(box);
+      } else {
+        box.classList.remove('is-open');
+        box.setAttribute('aria-hidden', 'true');
+        setCertCardVisualState(cardBtn, false);
+      }
+    }
+
+    function closeAllCertDrawers() {
+      Object.keys(CERT_DRAWERS).forEach((key) => toggleCertDrawer(key, false));
+    }
+
+    function toggleCitymaxCertPreview(forceState) { toggleCertDrawer('citymax', forceState); }
+    function toggleNapsCertPreview(forceState) { toggleCertDrawer('naps', forceState); }
+    function toggleEomCertPreview(forceState) { toggleCertDrawer('eom', forceState); }
+    function toggleAwardsNapsCertPreview(forceState) { toggleCertDrawer('awardsNaps', forceState); }
+    function toggleClaudeCertPreview(forceState) { toggleCertDrawer('claude', forceState); }
+
+    // Escape key closes whichever certificate preview drawer is currently open
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const openBox = document.querySelector('.cert-accordion.is-open');
+        if (openBox) closeAllCertDrawers();
+      }
+    });
+
+    // Desktop-Only Subtle Saffron Spotlight Hover Glow (rAF-throttled)
+    (function initCardSpotlightGlow() {
+      if (
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+      ) {
+        return;
+      }
+      document.querySelectorAll('.bento-card').forEach((card) => {
+        let rafId = 0;
+        card.addEventListener('mousemove', (e) => {
+          if (rafId) return;
+          const clientX = e.clientX;
+          const clientY = e.clientY;
+          rafId = requestAnimationFrame(() => {
+            const rect = card.getBoundingClientRect();
+            card.style.setProperty('--mx', `${Math.round(clientX - rect.left)}px`);
+            card.style.setProperty('--my', `${Math.round(clientY - rect.top)}px`);
+            rafId = 0;
+          });
+        }, { passive: true });
       });
-    }
+    })();
 
-    // Inline Bento Expand/Collapse for Citymax Hotel Experience Certificate Preview
-    function toggleCitymaxCertPreview(forceState) {
-      const box = document.getElementById('citymaxCertBentoBox');
-      const iframe = document.getElementById('citymaxCertIframe');
-      const loader = document.getElementById('citymaxCertLoader');
-      const cardBtn = document.getElementById('citymaxCardBtn');
-      if (!box || !iframe || !cardBtn) return;
-      const isCurrentlyHidden = box.classList.contains('hidden');
-      const shouldOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyHidden;
+    // Auto-Pause Off-Screen SVG Animations (Battery & 120fps Boost)
+    (function initOffscreenAnimationPause() {
+      if (!('IntersectionObserver' in window)) return;
+      const cards = document.querySelectorAll('.bento-card');
+      if (!cards.length) return;
 
-      if (shouldOpen) {
-        // Close NAPS drawer if open so only one Work & Experience certificate is expanded at a time
-        toggleNapsCertPreview(false);
-        const certUrl = (iframe && iframe.dataset && iframe.dataset.src) || 'https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/preview';
-        if (!iframe.getAttribute('src') && certUrl) {
-          if (loader) loader.classList.remove('hidden');
-          iframe.setAttribute('src', certUrl);
-        } else {
-          iframe.classList.remove('hidden');
-          if (loader) loader.classList.add('hidden');
-        }
-
-        box.classList.remove('hidden');
-        cardBtn.setAttribute('aria-expanded', 'true');
-        cardBtn.classList.add('border-saffron/50', 'bg-white/[0.05]');
-        scrollCertDrawerIntoView(box);
-      } else {
-        box.classList.add('hidden');
-        cardBtn.setAttribute('aria-expanded', 'false');
-        cardBtn.classList.remove('border-saffron/50', 'bg-white/[0.05]');
-      }
-    }
-
-    // Inline Bento Expand/Collapse for Fun City NAPS Certificate Preview
-    function toggleNapsCertPreview(forceState) {
-      const box = document.getElementById('napsCertBentoBox');
-      const iframe = document.getElementById('napsCertIframe');
-      const loader = document.getElementById('napsCertLoader');
-      const fallback = document.getElementById('napsCertFallback');
-      const fullViewLink = document.getElementById('napsCertFullViewLink');
-      const cardBtn = document.getElementById('napsCardBtn');
-      if (!box || !iframe || !cardBtn) return;
-      const isCurrentlyHidden = box.classList.contains('hidden');
-      const shouldOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyHidden;
-
-      if (shouldOpen) {
-        // Close Citymax drawer if open so only one Work & Experience certificate is expanded at a time
-        const citymaxBox = document.getElementById('citymaxCertBentoBox');
-        if (citymaxBox && !citymaxBox.classList.contains('hidden')) {
-          toggleCitymaxCertPreview(false);
-        }
-        const certUrl = (iframe && iframe.dataset && iframe.dataset.src) || 'https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview';
-        const viewUrl = certUrl.replace(/\/preview(?:\?.*)?$/, '/view');
-        if (fullViewLink) fullViewLink.href = viewUrl;
-        if (fallback) fallback.classList.add('hidden');
-
-        if (!iframe.getAttribute('src') && certUrl) {
-          if (loader) loader.classList.remove('hidden');
-          iframe.setAttribute('src', certUrl);
-        } else {
-          iframe.classList.remove('hidden');
-          if (loader) loader.classList.add('hidden');
-        }
-
-        box.classList.remove('hidden');
-        cardBtn.setAttribute('aria-expanded', 'true');
-        cardBtn.classList.add('border-saffron/50', 'bg-white/[0.05]');
-        scrollCertDrawerIntoView(box);
-      } else {
-        box.classList.add('hidden');
-        cardBtn.setAttribute('aria-expanded', 'false');
-        cardBtn.classList.remove('border-saffron/50', 'bg-white/[0.05]');
-      }
-    }
-
-    // Inline Bento Expand/Collapse for Employee of the Month — June 2026 Certificate Preview
-    function toggleEomCertPreview(forceState) {
-      const box = document.getElementById('eomCertBentoBox');
-      const iframe = document.getElementById('eomCertIframe');
-      const loader = document.getElementById('eomCertLoader');
-      const cardBtn = document.getElementById('eomCardBtn');
-      if (!box || !iframe || !cardBtn) return;
-      const isCurrentlyHidden = box.classList.contains('hidden');
-      const shouldOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyHidden;
-
-      if (shouldOpen) {
-        // Close Claude 101 drawer if open so only one Awards certificate is expanded at a time
-        toggleClaudeCertPreview(false);
-        const certUrl = (iframe && iframe.dataset && iframe.dataset.src) || 'https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/preview';
-        if (!iframe.getAttribute('src') && certUrl) {
-          if (loader) loader.classList.remove('hidden');
-          iframe.setAttribute('src', certUrl);
-        } else {
-          iframe.classList.remove('hidden');
-          if (loader) loader.classList.add('hidden');
-        }
-
-        box.classList.remove('hidden');
-        cardBtn.setAttribute('aria-expanded', 'true');
-        cardBtn.classList.add('border-saffron/50', 'bg-white/[0.05]');
-        scrollCertDrawerIntoView(box);
-      } else {
-        box.classList.add('hidden');
-        cardBtn.setAttribute('aria-expanded', 'false');
-        cardBtn.classList.remove('border-saffron/50', 'bg-white/[0.05]');
-      }
-    }
-
-    // Inline Bento Expand/Collapse for Claude 101 Certificate Preview
-    function toggleClaudeCertPreview(forceState) {
-      const box = document.getElementById('claudeCertBentoBox');
-      const iframe = document.getElementById('claudeCertIframe');
-      const loader = document.getElementById('claudeCertLoader');
-      const cardBtn = document.getElementById('claudeCardBtn');
-      if (!box || !iframe || !cardBtn) return;
-      const isCurrentlyHidden = box.classList.contains('hidden');
-      const shouldOpen = typeof forceState === 'boolean' ? forceState : isCurrentlyHidden;
-
-      if (shouldOpen) {
-        // Close Employee of the Month drawer if open so only one Awards certificate is expanded at a time
-        const eomBox = document.getElementById('eomCertBentoBox');
-        if (eomBox && !eomBox.classList.contains('hidden')) {
-          toggleEomCertPreview(false);
-        }
-        const certUrl = (iframe && iframe.dataset && iframe.dataset.src) || 'https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/preview';
-        if (!iframe.getAttribute('src') && certUrl) {
-          if (loader) loader.classList.remove('hidden');
-          iframe.setAttribute('src', certUrl);
-        } else {
-          iframe.classList.remove('hidden');
-          if (loader) loader.classList.add('hidden');
-        }
-
-        box.classList.remove('hidden');
-        cardBtn.setAttribute('aria-expanded', 'true');
-        cardBtn.classList.add('border-saffron/50', 'bg-white/[0.05]');
-        scrollCertDrawerIntoView(box);
-      } else {
-        box.classList.add('hidden');
-        cardBtn.setAttribute('aria-expanded', 'false');
-        cardBtn.classList.remove('border-saffron/50', 'bg-white/[0.05]');
-      }
-    }
+      const animObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+          });
+        },
+        { rootMargin: '80px 0px', threshold: 0 }
+      );
+      cards.forEach((card) => animObserver.observe(card));
+    })();
 
     // OPT-04: Draggable & Auto-Hiding Saffron % Pill
     (function initOpt4ScrollTracker() {

@@ -5,24 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
   <!-- Primary Google Search & Identity Metadata -->
-  <title>Sahil Gupta — (@sahio2803) | Personal Hub &amp; Portfolio</title>
-  <meta name="description" content="Sahil Gupta’s portfolio: hospitality operations experience in Mumbai and web app projects." />
+  <title>Sahil Gupta (@sahio2803) | Hospitality Operations &amp; Web App Builder</title>
+  <meta name="description" content="Sahil Gupta in Mumbai: 2+ years in hospitality operations paired with zero-dependency web apps including SaffronVault, Saffron &amp; Slatebox, and Google Wallet Studio." />
   <meta name="author" content="Sahil Gupta" />
-  <meta name="DC.identifier" scheme="ORCID" content="0009-0001-6994-1226" />
-  <meta name="citation_author_orcid" content="0009-0001-6994-1226" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://sahio2803.neocities.org/" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   <meta name="google-site-verification" content="l-x9yaLsQnqezGgqHGqbikp6ofT_zHvhz9DuwLGeLyw" />
   <meta name="yandex-verification" content="8036fbc941f667b2" />
-  <meta name="keywords" content="Sahil Gupta, sahio2803, @sahio2803, Sahil Suresh Gupta, Mumbai, Hospitality, Citymax Hotel, Fun City, Landmark Group, Sahil Gupta Portfolio, Personal Hub, SaffronVault, Slatebox, ORCID 0009-0001-6994-1226" />
 
   <!-- Bidirectional Identity Verification Links (rel="me") -->
   <link rel="me" href="https://www.instagram.com/sahio2803/" />
   <link rel="me" href="https://about.me/sahio2803" />
   <link rel="me" href="https://www.linkedin.com/in/sahio2803/" />
   <link rel="me" href="https://github.com/sahio2803" />
-  <link rel="me" href="https://orcid.org/0009-0001-6994-1226" />
 
   <!-- Open Graph / Social Profile Card Metadata -->
   <meta property="og:type" content="website" />
@@ -61,12 +57,6 @@
         "image": "https://sahio2803.neocities.org/sahil-gupta-portrait.jpg",
         "description": "Sahil Gupta — (@sahio2803) | Hospitality Operations Specialist & Web App Builder • Mumbai, India.",
         "jobTitle": "Hospitality Operations & Guest Experience Specialist",
-        "identifier": {
-          "@type": "PropertyValue",
-          "propertyID": "ORCID",
-          "value": "0009-0001-6994-1226",
-          "url": "https://orcid.org/0009-0001-6994-1226"
-        },
         "mainEntityOfPage": {
           "@type": "WebPage",
           "@id": "https://sahio2803.neocities.org/"
@@ -92,7 +82,7 @@
           "name": "Hospitality Operations & Guest Experience",
           "skills": "Hospitality Operations, Guest Experience, Shift Coordination, Cash & POS Operations"
         },
-        "worksFor": [
+        "affiliation": [
           {
             "@type": "Organization",
             "name": "Fun City (Landmark Group)"
@@ -118,8 +108,7 @@
           "https://about.me/sahio2803",
           "https://github.com/sahio2803",
           "https://www.linkedin.com/in/sahio2803/",
-          "https://www.instagram.com/sahio2803/",
-          "https://orcid.org/0009-0001-6994-1226"
+          "https://www.instagram.com/sahio2803/"
         ]
       },
       {
@@ -160,7 +149,7 @@
         "url": "https://sahio2803.github.io/Spice-Saffron-POS/",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web Browser",
-        "description": "Full-stack, zero-dependency Restaurant Ordering, Kitchen Display System (KDS), and Admin Loyalty POS web application built with HTML, CSS, JavaScript, and Google Firebase Cloud Firestore.",
+        "description": "Zero-dependency Restaurant Ordering, Kitchen Display System (KDS), and Admin Loyalty POS web application built with HTML, CSS, JavaScript, and Google Firebase Cloud Firestore.",
         "author": {
           "@id": "https://sahio2803.neocities.org/#person"
         },
@@ -175,9 +164,9 @@
       },
       {
         "@type": "SoftwareApplication",
-        "@id": "https://sahio2803.neocities.org/#pass-studio",
-        "name": "Google Wallet / 3D Digital Business Card Pass Studio",
-        "url": "https://github.com/sahio2803",
+        "@id": "https://sahio2803.github.io/Google-Wallet-Pass/#app",
+        "name": "Google Wallet Studio",
+        "url": "https://sahio2803.github.io/Google-Wallet-Pass/",
         "applicationCategory": "UtilitiesApplication",
         "operatingSystem": "Web Browser",
         "description": "Client-side barcode and QR scanner with Web Crypto RS256 JWT signing to generate saveable Google Wallet passes and interactive 3D digital business cards directly in the browser.",
@@ -202,7 +191,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
 
-  <!-- Instant Head Beacon for Search & AI Crawlers (Zero SDK Import Delay + Keepalive REST Delivery) -->
+  <!-- Instant Head Beacon: Owns 100% of Search & AI Crawlers (Zero SDK Import Delay + Keepalive REST Delivery) -->
   <script>
     (function instantCrawlerBeacon() {
       try {
@@ -239,7 +228,7 @@
           }
         }
 
-        // Only run fast-path here for bots/stealth crawlers; human visits run in the bottom beacon after checking Firestore toggle
+        // Head owns 100% of bots & stealth crawlers; bottom SDK owns 100% of human visits
         if (!matched && !isStealthBot) return;
 
         var botLabel = matched ? matched.name : 'Headless / Stealth Bot';
@@ -254,14 +243,12 @@
           if (sessionStorage.getItem(dedupeKey)) return;
         } catch (_) {}
 
-        // Mark in-flight to prevent parallel duplicate fires; persist only after HTTP 200 OK
         window.__seenBotKeys[dedupeKey] = 'pending';
 
         var apiKey = 'AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0';
         var projectId = 'bot-crawler-dd58c';
         var appId = 'sahio2803-hub';
 
-        // 1. Anonymous sign-in via lightweight REST endpoint (1 fast request instead of 3 SDK script downloads)
         fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + apiKey, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -297,7 +284,6 @@
           })
           .then(function (writeRes) {
             if (writeRes && writeRes.ok) {
-              window.__botHeadLogged = true;
               window.__seenBotKeys[dedupeKey] = '1';
               try { sessionStorage.setItem(dedupeKey, '1'); } catch (_) {}
             } else {
@@ -315,7 +301,7 @@
   <style>
     /* Modern CSS Reset */
     *, *::before, *::after { box-sizing: border-box; border: 0 solid rgba(255, 255, 255, 0.08); }
-    html { line-height: 1.5; -webkit-text-size-adjust: 100%; }
+    html { line-height: 1.5; -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
     body { margin: 0; line-height: inherit; }
     h1, h2, h3, h4, h5, h6, p { margin: 0; font-size: inherit; font-weight: inherit; }
     a { color: inherit; text-decoration: inherit; }
@@ -328,11 +314,8 @@
     .fixed { position: fixed; }
     .absolute { position: absolute; }
     .inset-0 { inset: 0; }
-    .bottom-0 { bottom: 0; }
     .bottom-6 { bottom: 1.5rem; }
     .left-1\/2 { left: 50%; }
-    .right-0 { right: 0; }
-    .top-1\/2 { top: 50%; }
     .z-0 { z-index: 0; }
     .z-10 { z-index: 10; }
     .z-20 { z-index: 20; }
@@ -381,7 +364,6 @@
     .max-w-lg { max-width: 32rem; }
     .max-w-4xl { max-width: 56rem; }
     .mx-auto { margin-left: auto; margin-right: auto; }
-    .ml-1\.5 { margin-left: 0.375rem; }
     .mt-0\.5 { margin-top: 0.125rem; }
     .mt-1\.5 { margin-top: 0.375rem; }
     .mt-2 { margin-top: 0.5rem; }
@@ -412,8 +394,6 @@
     .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
     .pt-3 { padding-top: 0.75rem; }
     .pt-5 { padding-top: 1.25rem; }
-    .pl-8 { padding-left: 2rem; }
-    .pr-3 { padding-right: 0.75rem; }
 
     /* Flexbox & Grid */
     .flex-1 { flex: 1 1 0%; }
@@ -437,7 +417,6 @@
     /* Typography */
     .text-left { text-align: left; }
     .text-center { text-align: center; }
-    .text-\[10px\] { font-size: 0.625rem; line-height: 0.875rem; }
     .text-\[11px\] { font-size: 0.6875rem; line-height: 1rem; }
     .text-xs { font-size: 0.75rem; line-height: 1rem; }
     .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
@@ -461,7 +440,6 @@
     /* Colors & Backgrounds */
     .bg-obsidian { background-color: #09090B; }
     .bg-\[\#101015\] { background-color: #101015; }
-    .bg-\[\#101015\]\/95 { background-color: rgba(16, 16, 21, 0.95); }
     .bg-\[\#121215\] { background-color: #121215; }
     .bg-\[\#1A1A20\] { background-color: #1A1A20; }
     .bg-\[\#1A1A22\] { background-color: #1A1A22; }
@@ -475,19 +453,14 @@
     .bg-saffron\/15 { background-color: rgba(255, 153, 51, 0.15); }
     .bg-\[\#10B981\] { background-color: #10B981; }
     .bg-emerald-500\/10 { background-color: rgba(16, 185, 129, 0.1); }
-    .bg-emerald-500\/20 { background-color: rgba(16, 185, 129, 0.2); }
     .bg-gradient-to-tr { background-image: linear-gradient(to top right, var(--tw-gradient-stops)); }
     .bg-gradient-to-br { background-image: linear-gradient(to bottom right, var(--tw-gradient-stops)); }
-    .bg-gradient-to-r { background-image: linear-gradient(to right, var(--tw-gradient-stops)); }
     .from-\[\#F58529\] { --tw-gradient-from: #F58529; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(245, 133, 41, 0)); }
     .via-\[\#DD2A7B\] { --tw-gradient-stops: var(--tw-gradient-from), #DD2A7B, var(--tw-gradient-to, rgba(221, 42, 123, 0)); }
     .to-\[\#8134AF\] { --tw-gradient-to: #8134AF; }
     .from-white { --tw-gradient-from: #ffffff; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(255, 255, 255, 0)); }
     .via-zinc-200 { --tw-gradient-stops: var(--tw-gradient-from), #e4e4e7, var(--tw-gradient-to, rgba(228, 228, 231, 0)); }
     .to-saffronLight { --tw-gradient-to: #FB923C; }
-    .from-transparent { --tw-gradient-from: transparent; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to, rgba(0, 0, 0, 0)); }
-    .via-\[\#121215\]\/85 { --tw-gradient-stops: var(--tw-gradient-from), rgba(18, 18, 21, 0.85), var(--tw-gradient-to, rgba(18, 18, 21, 0)); }
-    .to-\[\#121215\]\/95 { --tw-gradient-to: rgba(18, 18, 21, 0.95); }
     .bg-clip-text { -webkit-background-clip: text; background-clip: text; }
 
     .text-transparent { color: transparent; }
@@ -504,7 +477,7 @@
     .selection\:bg-saffron ::selection, .selection\:bg-saffron::selection { background-color: #FF9933; }
     .selection\:text-obsidian ::selection, .selection\:text-obsidian::selection { color: #09090B; }
 
-    /* Borders, Rounded, Shadows & Effects */
+    /* Borders, Rounded & Shadows */
     .border { border-width: 1px; }
     .border-2 { border-width: 2px; }
     .border-0 { border-width: 0; }
@@ -521,10 +494,8 @@
     .border-saffron\/30 { border-color: rgba(255, 153, 51, 0.3); }
     .border-saffron\/35 { border-color: rgba(255, 153, 51, 0.35); }
     .border-saffron\/40 { border-color: rgba(255, 153, 51, 0.4); }
-    .border-saffron\/50 { border-color: rgba(255, 153, 51, 0.5); }
     .border-t-saffron { border-top-color: #FF9933; }
     .border-emerald-500\/25 { border-color: rgba(16, 185, 129, 0.25); }
-    .border-emerald-500\/35 { border-color: rgba(16, 185, 129, 0.35); }
 
     .rounded-md { border-radius: 0.375rem; }
     .rounded-lg { border-radius: 0.5rem; }
@@ -535,14 +506,10 @@
     .rounded-full { border-radius: 9999px; }
 
     .shadow-2xl { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75); }
-    .shadow-black\/60 { --tw-shadow-color: rgba(0, 0, 0, 0.6); }
-    .shadow-black\/70 { --tw-shadow-color: rgba(0, 0, 0, 0.7); }
-    .backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 
     /* Transforms, Interactivity & Transitions */
     .object-cover { object-fit: cover; }
     .object-center { object-position: center; }
-    .align-middle { vertical-align: middle; }
     .overflow-hidden { overflow: hidden; }
     .overflow-visible { overflow: visible; }
     .pointer-events-none { pointer-events: none; }
@@ -552,7 +519,6 @@
     .opacity-90 { opacity: 0.9; }
     .opacity-100 { opacity: 1; }
     .-translate-x-1\/2 { transform: translateX(-50%); }
-    .-translate-y-1\/2 { transform: translateY(-50%); }
     .translate-y-0 { transform: translateY(0px); }
     .translate-y-3 { transform: translateY(0.75rem); }
 
@@ -592,17 +558,13 @@
     .group:hover .group-hover\:bg-saffronLight { background-color: #FB923C; }
     .group:hover .group-hover\:bg-saffron\/15 { background-color: rgba(255, 153, 51, 0.15); }
     .group:hover .group-hover\:bg-saffron\/20 { background-color: rgba(255, 153, 51, 0.2); }
+    .group:hover .group-hover\:border-saffron\/45 { border-color: rgba(255, 153, 51, 0.45); }
     .group:hover .group-hover\:opacity-100,
     .group:focus-visible .group-focus-visible\:opacity-100 { opacity: 1; }
 
     /* Responsive Breakpoints (sm: 640px, md: 768px) */
     @media (min-width: 640px) {
       .sm\:inline { display: inline; }
-      .sm\:absolute { position: absolute; }
-      .sm\:right-0 { right: 0; }
-      .sm\:bottom-0 { bottom: 0; }
-      .sm\:top-1\/2 { top: 50%; }
-      .sm\:-translate-y-1\/2 { transform: translateY(-50%); }
       .sm\:h-32 { height: 8rem; }
       .sm\:h-\[460px\] { height: 460px; }
       .sm\:w-32 { width: 8rem; }
@@ -613,28 +575,19 @@
       .sm\:p-7 { padding: 1.75rem; }
       .sm\:p-9 { padding: 2.25rem; }
       .sm\:px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
-      .sm\:py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
       .sm\:py-14 { padding-top: 3.5rem; padding-bottom: 3.5rem; }
-      .sm\:pl-8 { padding-left: 2rem; }
-      .sm\:pr-3 { padding-right: 0.75rem; }
       .sm\:text-sm { font-size: 0.875rem; line-height: 1.25rem; }
       .sm\:text-base { font-size: 1rem; line-height: 1.5rem; }
       .sm\:text-lg { font-size: 1.125rem; line-height: 1.75rem; }
       .sm\:text-4xl { font-size: 2.25rem; line-height: 2.5rem; }
-      .sm\:opacity-0 { opacity: 0; }
-      .sm\:pointer-events-none { pointer-events: none; }
-      .sm\:backdrop-blur-md { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
-      .cert-hover-fade { background-image: linear-gradient(to right, transparent 0%, rgba(18, 18, 21, 0.85) 90%, rgba(18, 18, 21, 0.95) 100%); }
-      .group:hover .sm\:group-hover\:opacity-100,
-      .group:focus-visible .sm\:group-focus-visible\:opacity-100 { opacity: 1; }
     }
 
     @media (min-width: 768px) {
-      .md\:col-span-3 { grid-column: span 3 / span 3; }
       .md\:col-span-4 { grid-column: span 4 / span 4; }
       .md\:col-span-8 { grid-column: span 8 / span 8; }
       .md\:col-span-12 { grid-column: span 12 / span 12; }
       .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .md\:grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .md\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
       .md\:items-stretch { align-items: stretch; }
     }
@@ -653,7 +606,7 @@
       --ease-sine: cubic-bezier(0.45, 0.05, 0.55, 0.95);
     }
 
-    /* Strict Global Typography System: Restrict ALL elements to the 3 loaded Google Fonts */
+    /* Global Typography System (clean inheritance, no !important hacks) */
     html,
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -662,57 +615,47 @@
       overflow-x: hidden;
       font-feature-settings: "cv02", "cv03", "cv04", "cv11";
       -webkit-tap-highlight-color: transparent;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
     }
 
-    /* OPT-04: Zero-Bar Stealth Scrollbar */
-    * {
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    html::-webkit-scrollbar,
-    body::-webkit-scrollbar,
-    *::-webkit-scrollbar {
-      display: none;
-      width: 0;
-      height: 0;
+    /* Hide native scrollbars ONLY on desktop viewports where the custom scroll pill has gutter space */
+    @media (min-width: 1024px) {
+      html,
+      body {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+      html::-webkit-scrollbar,
+      body::-webkit-scrollbar {
+        display: none;
+        width: 0;
+        height: 0;
+      }
     }
 
     *,
     *::before,
     *::after {
-      font-family: inherit;
       -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+      font-family: inherit;
     }
 
     a,
     button,
     [role="button"] {
-      -webkit-tap-highlight-color: transparent;
       outline: none;
     }
 
     a:focus-visible,
     button:focus-visible,
     [role="button"]:focus-visible {
-      outline: 2px solid rgba(255, 153, 51, 0.7);
+      outline: 2px solid rgba(255, 153, 51, 0.75);
       outline-offset: 2px;
-    }
-
-    button,
-    input,
-    textarea,
-    select,
-    a,
-    p,
-    span,
-    div,
-    section,
-    header,
-    footer,
-    nav {
-      font-family: 'Inter', sans-serif;
     }
 
     h1,
@@ -722,7 +665,7 @@
     h5,
     h6,
     .font-display {
-      font-family: 'Plus Jakarta Sans', sans-serif !important;
+      font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
     code,
@@ -730,11 +673,28 @@
     kbd,
     samp,
     .font-mono {
-      font-family: 'JetBrains Mono', monospace !important;
+      font-family: 'JetBrains Mono', monospace;
     }
 
     .font-sans {
-      font-family: 'Inter', sans-serif !important;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Visually hidden heading helper for semantic landmarks */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    #contact {
+      scroll-margin-top: 1.5rem;
     }
 
     .bento-card {
@@ -829,9 +789,10 @@
     }
     .cert-card-active .cert-cue-pill {
       opacity: 1 !important;
+      border-color: rgba(255, 153, 51, 0.5);
+      background-color: rgba(255, 153, 51, 0.18);
     }
     .cert-card-active .cert-cue-arrow {
-      animation: none !important;
       transform: none !important;
     }
 
@@ -877,25 +838,17 @@
       animation-play-state: paused !important;
     }
 
-    /* Scroll-Reveal Entrance Animation for Bento Cards */
+    /* Scroll-Reveal Entrance Animation (Below-the-fold cards only; stripped after entrance) */
     .bento-reveal {
       opacity: 0;
       transform: translateY(18px) scale(0.99);
-      transition: opacity 0.6s var(--ease-smooth) var(--reveal-delay, 0ms),
-                  transform 0.6s var(--ease-smooth) var(--reveal-delay, 0ms),
-                  border-color 0.3s var(--ease-smooth),
-                  box-shadow 0.3s var(--ease-smooth),
-                  background-color 0.3s var(--ease-smooth);
+      transition: opacity 0.55s var(--ease-smooth) var(--reveal-delay, 0ms),
+                  transform 0.55s var(--ease-smooth) var(--reveal-delay, 0ms);
       will-change: opacity, transform;
     }
-
     .bento-reveal.is-visible {
       opacity: 1;
       transform: translateY(0) scale(1);
-    }
-
-    .bento-reveal.is-visible:hover {
-      transform: translateY(-2px);
     }
 
     .saffron-ambient {
@@ -941,17 +894,6 @@
       animation: liveDotBlink 1.4s var(--ease-sine) infinite;
     }
 
-    /* ORCID iD Subtle Ring & Dot Pulse */
-    @keyframes orcidDotPulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.28); opacity: 0.75; }
-    }
-    .anim-orcid-dot {
-      transform-box: view-box;
-      transform-origin: 8.6px 7.8px;
-      animation: orcidDotPulse 2.2s var(--ease-sine) infinite;
-    }
-
     /* Equalizer Bars (Hindi & Urdu Shayari) */
     @keyframes eqBounce {
       0%, 100% { height: 6px; }
@@ -973,7 +915,7 @@
       animation: shutterFlashDot 2.2s var(--ease-smooth) infinite;
     }
 
-    /* about.me Animated Saffron Pencil Tracing the 'me.' Calligraphy Script (Slower 4.8s) */
+    /* about.me Animated Saffron Pencil Tracing the 'me.' Calligraphy Script */
     @keyframes meCalligraphyWrite {
       0%, 8% { stroke-dashoffset: 68; }
       58%, 82% { stroke-dashoffset: 0; }
@@ -990,18 +932,10 @@
         opacity: 0;
         transform: rotate(-10deg) scale(0.92);
       }
-      10% {
-        opacity: 1;
-      }
-      22% {
-        transform: rotate(7deg) scale(1);
-      }
-      35% {
-        transform: rotate(-6deg) scale(1);
-      }
-      48% {
-        transform: rotate(6deg) scale(1);
-      }
+      10% { opacity: 1; }
+      22% { transform: rotate(7deg) scale(1); }
+      35% { transform: rotate(-6deg) scale(1); }
+      48% { transform: rotate(6deg) scale(1); }
       58%, 78% {
         offset-distance: 100%;
         opacity: 1;
@@ -1075,7 +1009,7 @@
       animation: tasselSway 2.4s var(--ease-sine) infinite;
     }
 
-    /* Realistic Articulated Multi-Joint Running Stride & Saffron Wind/Air Streaks */
+    /* Articulated Running Stride & Saffron Wind Streaks */
     @keyframes runnerBodyBob {
       0%, 50%, 100% { transform: translateY(0px); }
       25%, 75% { transform: translateY(-1.5px); }
@@ -1113,98 +1047,39 @@
       100% { stroke-dashoffset: 16; }
     }
     @keyframes windStreakFlow {
-      0% {
-        transform: translateX(6px);
-        opacity: 0;
-      }
-      30% {
-        opacity: 0.95;
-      }
-      85% {
-        opacity: 0.7;
-      }
-      100% {
-        transform: translateX(-8px);
-        opacity: 0;
-      }
+      0% { transform: translateX(6px); opacity: 0; }
+      30% { opacity: 0.95; }
+      85% { opacity: 0.7; }
+      100% { transform: translateX(-8px); opacity: 0; }
     }
 
-    .anim-runner-body {
-      animation: runnerBodyBob 0.64s ease-in-out infinite;
-    }
-    .anim-hip-a {
-      transform-box: view-box;
-      transform-origin: 11px 13px;
-      animation: hipSwingA 0.64s ease-in-out infinite;
-    }
-    .anim-knee-a {
-      transform-box: view-box;
-      transform-origin: 11px 17px;
-      animation: kneeBendA 0.64s ease-in-out infinite;
-    }
-    .anim-hip-b {
-      transform-box: view-box;
-      transform-origin: 11px 13px;
-      animation: hipSwingB 0.64s ease-in-out infinite;
-    }
-    .anim-knee-b {
-      transform-box: view-box;
-      transform-origin: 11px 17px;
-      animation: kneeBendB 0.64s ease-in-out infinite;
-    }
-    .anim-shoulder-a {
-      transform-box: view-box;
-      transform-origin: 12.2px 8.2px;
-      animation: shoulderSwingA 0.64s ease-in-out infinite;
-    }
-    .anim-shoulder-b {
-      transform-box: view-box;
-      transform-origin: 12.2px 8.2px;
-      animation: shoulderSwingB 0.64s ease-in-out infinite;
-    }
-    .anim-track-line {
-      stroke-dasharray: 4 4;
-      animation: trackDashMove 0.45s linear infinite;
-    }
-    .anim-wind-1 {
-      animation: windStreakFlow 0.75s ease-out infinite;
-    }
-    .anim-wind-2 {
-      animation: windStreakFlow 0.75s ease-out infinite 0.25s;
-    }
-    .anim-wind-3 {
-      animation: windStreakFlow 0.75s ease-out infinite 0.5s;
-    }
+    .anim-runner-body { animation: runnerBodyBob 0.64s ease-in-out infinite; }
+    .anim-hip-a { transform-box: view-box; transform-origin: 11px 13px; animation: hipSwingA 0.64s ease-in-out infinite; }
+    .anim-knee-a { transform-box: view-box; transform-origin: 11px 17px; animation: kneeBendA 0.64s ease-in-out infinite; }
+    .anim-hip-b { transform-box: view-box; transform-origin: 11px 13px; animation: hipSwingB 0.64s ease-in-out infinite; }
+    .anim-knee-b { transform-box: view-box; transform-origin: 11px 17px; animation: kneeBendB 0.64s ease-in-out infinite; }
+    .anim-shoulder-a { transform-box: view-box; transform-origin: 12.2px 8.2px; animation: shoulderSwingA 0.64s ease-in-out infinite; }
+    .anim-shoulder-b { transform-box: view-box; transform-origin: 12.2px 8.2px; animation: shoulderSwingB 0.64s ease-in-out infinite; }
+    .anim-track-line { stroke-dasharray: 4 4; animation: trackDashMove 0.45s linear infinite; }
+    .anim-wind-1 { animation: windStreakFlow 0.75s ease-out infinite; }
+    .anim-wind-2 { animation: windStreakFlow 0.75s ease-out infinite 0.25s; }
+    .anim-wind-3 { animation: windStreakFlow 0.75s ease-out infinite 0.5s; }
 
-    /* Ultra-Smooth Saffron Google Cloud Continuous Path-Draw Animation */
+    /* Saffron Cloud Path-Draw Animation */
     @keyframes gcloudSmoothDraw {
-      0% {
-        stroke-dashoffset: 100;
-        opacity: 0.4;
-      }
-      12% {
-        opacity: 1;
-      }
-      45%, 65% {
-        stroke-dashoffset: 0;
-        opacity: 1;
-      }
-      90% {
-        opacity: 1;
-      }
-      100% {
-        stroke-dashoffset: -100;
-        opacity: 0.4;
-      }
+      0% { stroke-dashoffset: 100; opacity: 0.4; }
+      12% { opacity: 1; }
+      45%, 65% { stroke-dashoffset: 0; opacity: 1; }
+      90% { opacity: 1; }
+      100% { stroke-dashoffset: -100; opacity: 0.4; }
     }
-
     .anim-gcloud-smooth {
       stroke-dasharray: 100;
       stroke-dashoffset: 100;
       animation: gcloudSmoothDraw 3.6s cubic-bezier(0.37, 0, 0.63, 1) infinite;
     }
 
-    /* MAIL-04: Express Delivery Hover Mail Animation */
+    /* Express Delivery Hover Mail Animation */
     @keyframes inboxHoverBob {
       0%, 100% { transform: translateY(0px) rotate(0deg); }
       35% { transform: translateY(-2px) rotate(-2deg); }
@@ -1220,84 +1095,48 @@
       transform-origin: 13px 12px;
       animation: inboxHoverBob 2.4s var(--ease-sine) infinite;
     }
-    .anim-mail-line1 {
-      animation: inboxSpeedLine 1.6s ease-out infinite;
-    }
-    .anim-mail-line2 {
-      animation: inboxSpeedLine 1.6s ease-out infinite 0.35s;
-    }
+    .anim-mail-line1 { animation: inboxSpeedLine 1.6s ease-out infinite; }
+    .anim-mail-line2 { animation: inboxSpeedLine 1.6s ease-out infinite 0.35s; }
 
-    /* Option 2: Terminal Radar Pulse & Orbital Ring */
+    /* GitHub Radar Pulse & Orbital Ring */
     @keyframes radarPingRing {
       0% { transform: scale(0.72); opacity: 0.9; stroke-width: 1.8; }
       70% { opacity: 0.25; }
       100% { transform: scale(1.62); opacity: 0; stroke-width: 0.6; }
     }
-
     @keyframes radarCorePop {
       0%, 72%, 100% { transform: scale(1); }
       80% { transform: scale(1.14); }
       88% { transform: scale(0.96); }
       94% { transform: scale(1.04); }
     }
-
-    .anim2-ring {
-      transform-origin: 12px 12px;
-      animation: radarPingRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
-    .anim2-ring-delayed {
-      transform-origin: 12px 12px;
-      animation: radarPingRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite 1.3s;
-    }
-
-    .anim2-core {
-      transform-origin: 12px 12px;
-      animation: radarCorePop 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite;
-    }
-
+    .anim2-ring { transform-origin: 12px 12px; animation: radarPingRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+    .anim2-ring-delayed { transform-origin: 12px 12px; animation: radarPingRing 2.6s cubic-bezier(0.22, 1, 0.36, 1) infinite 1.3s; }
+    .anim2-core { transform-origin: 12px 12px; animation: radarCorePop 2.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
     .group:hover .anim2-ring,
     .group:hover .anim2-ring-delayed,
-    .group:hover .anim2-core {
-      animation-duration: 1.35s;
-    }
+    .group:hover .anim2-core { animation-duration: 1.35s; }
+    .group:hover .anim2-ring-delayed { animation-delay: 0.675s; }
 
-    .group:hover .anim2-ring-delayed {
-      animation-delay: 0.675s;
-    }
-
-    /* Continuous Top-Right Diagonal Arrow Bobbing Animation */
-    @keyframes arrowDiagPulse {
-      0%, 100% {
-        transform: translate(0px, 0px);
-      }
-      50% {
-        transform: translate(2.5px, -2.5px);
-      }
-    }
-
+    /* Hover/Focus-Driven Top-Right Diagonal Arrow Motion (calm at rest) */
     .anim-arrow-ne {
       display: inline-block;
-      animation: arrowDiagPulse 1.6s var(--ease-sine) infinite;
-      transition: color 0.25s var(--ease-smooth);
+      transition: transform 0.22s var(--ease-smooth), color 0.22s var(--ease-smooth);
+    }
+    a:hover .anim-arrow-ne,
+    a:focus-visible .anim-arrow-ne,
+    button:hover .anim-arrow-ne,
+    button:focus-visible .anim-arrow-ne {
+      transform: translate(2.5px, -2.5px);
     }
 
     /* Chess Knight L-Jump & Swaying King Piece */
     @keyframes knightLJump {
-      0%, 100% {
-        transform: translate(0px, 0px) rotate(0deg);
-      }
-      30% {
-        transform: translate(0px, -4px) rotate(-8deg);
-      }
-      60% {
-        transform: translate(3px, -2px) rotate(6deg);
-      }
-      82% {
-        transform: translate(0px, 0.5px) rotate(-2deg);
-      }
+      0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+      30% { transform: translate(0px, -4px) rotate(-8deg); }
+      60% { transform: translate(3px, -2px) rotate(6deg); }
+      82% { transform: translate(0px, 0.5px) rotate(-2deg); }
     }
-
     .anim-knight-jump {
       display: inline-block;
       transform-box: fill-box;
@@ -1305,44 +1144,22 @@
       animation: knightLJump 2.2s var(--ease-smooth) infinite;
     }
 
-    /* TV-04: Kawaii Blinking Anime TV Screen Animation */
+    /* Blinking Anime TV Screen Animation */
     @keyframes tvEyeBlink {
-      0%, 42%, 48%, 100% {
-        transform: scaleY(1);
-      }
-      45% {
-        transform: scaleY(0.15);
-      }
+      0%, 42%, 48%, 100% { transform: scaleY(1); }
+      45% { transform: scaleY(0.15); }
     }
-
     @keyframes tvLiveRec {
-      0%, 100% {
-        opacity: 1;
-      }
-      50% {
-        opacity: 0.25;
-      }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
     }
-
-    .anim-tv-eyes {
-      transform-box: view-box;
-      transform-origin: 12px 13px;
-      animation: tvEyeBlink 3.2s var(--ease-sine) infinite;
-    }
-
-    .anim-tv-rec {
-      animation: tvLiveRec 1.4s var(--ease-sine) infinite;
-    }
+    .anim-tv-eyes { transform-box: view-box; transform-origin: 12px 13px; animation: tvEyeBlink 3.2s var(--ease-sine) infinite; }
+    .anim-tv-rec { animation: tvLiveRec 1.4s var(--ease-sine) infinite; }
 
     @keyframes chessPieceSway {
-      0%, 100% {
-        transform: translateY(0px) rotate(-5deg);
-      }
-      50% {
-        transform: translateY(-2.5px) rotate(6deg);
-      }
+      0%, 100% { transform: translateY(0px) rotate(-5deg); }
+      50% { transform: translateY(-2.5px) rotate(6deg); }
     }
-
     .anim-chess-piece {
       display: inline-block;
       transform-box: fill-box;
@@ -1385,7 +1202,6 @@
       .anim-wind-2,
       .anim-wind-3,
       .anim-gcloud-smooth,
-      .anim-arrow-ne,
       .anim-knight-jump,
       .anim-chess-piece,
       .anim-tv-eyes,
@@ -1399,7 +1215,6 @@
       .anim-cap-tassel,
       .anim-terminal-cursor,
       .anim-live-dot,
-      .anim-orcid-dot,
       .anim-mail-box,
       .anim-mail-line1,
       .anim-mail-line2,
@@ -1428,12 +1243,12 @@
 <body class="min-h-screen antialiased selection:bg-saffron selection:text-obsidian relative">
 
   <!-- Ambient Top Radial Glow -->
-  <div class="pointer-events-none fixed inset-0 saffron-ambient z-0"></div>
+  <div class="pointer-events-none fixed inset-0 saffron-ambient z-0" aria-hidden="true"></div>
 
-  <!-- OPT-04: Stealth Auto-Hiding & Draggable Saffron % Scroll Pill -->
+  <!-- Desktop-Only Stealth Auto-Hiding & Draggable Saffron % Scroll Pill -->
   <div
     id="opt4ScrollRail"
-    aria-label="Page scroll scrubber"
+    aria-hidden="true"
     style="position: fixed; right: 8px; top: 12px; bottom: 12px; width: 48px; z-index: 50; display: flex; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1); touch-action: none; user-select: none; -webkit-user-select: none;"
   >
     <div style="width: 2px; height: 100%; border-radius: 9999px; background: rgba(255, 255, 255, 0.08); pointer-events: none;"></div>
@@ -1442,7 +1257,7 @@
       style="position: absolute; right: 2px; top: 0px; padding: 5px 9px; border-radius: 9999px; background: rgba(26, 26, 32, 0.95); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 153, 51, 0.45); box-shadow: 0 10px 25px rgba(0, 0, 0, 0.65); display: inline-flex; align-items: center; gap: 4px; cursor: grab; transition: top 75ms ease-out, border-color 180ms ease, box-shadow 180ms ease;"
     >
       <span style="width: 6px; height: 6px; border-radius: 9999px; background: #FF9933; flex-shrink: 0;"></span>
-      <span id="opt4Percent" class="font-mono" style="font-size: 10px; font-weight: 600; color: #FB923C; line-height: 1;">0%</span>
+      <span id="opt4Percent" class="font-mono" style="font-size: 11px; font-weight: 600; color: #FB923C; line-height: 1;">0%</span>
     </div>
   </div>
 
@@ -1453,7 +1268,7 @@
     <div class="grid grid-cols-1 md:grid-cols-12 md:items-stretch gap-4">
 
       <!-- ============================================================
-           1. HERO PROFILE CARD (md:col-span-8)
+           1. HERO PROFILE CARD (md:col-span-8, LCP-Immediate)
            ============================================================ -->
       <header id="heroProfileCard" class="bento-card md:col-span-8 h-full bg-[#121215] rounded-3xl p-7 sm:p-9 flex flex-col items-center text-center justify-center">
         <!-- Circular Portrait with Saffron Ring & Radial Halo -->
@@ -1480,9 +1295,9 @@
             <span id="mumbaiStatusPing" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#10B981] opacity-75"></span>
             <span id="mumbaiStatusDot" class="relative inline-flex rounded-full h-2 w-2 bg-[#10B981]"></span>
           </span>
-          <span class="font-mono text-zinc-200">Mumbai, India</span>
-          <span class="font-mono text-zinc-600" aria-hidden="true">|</span>
-          <span id="mumbaiClock" class="font-mono text-saffron font-medium">IST</span>
+          <span class="text-zinc-200">Mumbai, India</span>
+          <span class="text-zinc-600" aria-hidden="true">|</span>
+          <span id="mumbaiClock" class="text-saffron font-medium">IST</span>
         </div>
 
         <!-- Name & Copy Handle Row -->
@@ -1498,7 +1313,7 @@
             title="Click to copy @sahio2803"
             class="tactile-press border border-white/25 hover:border-saffron rounded-full px-3.5 py-1.5 text-sm font-mono text-saffron inline-flex items-center gap-1.5 transition cursor-pointer bg-white/[0.02] hover:bg-saffron/10"
           >
-            <span class="font-mono">@sahio2803</span>
+            <span>@sahio2803</span>
             <span class="copy-icon-slot" aria-hidden="true">
               <svg class="copy-icon-copy w-3.5 h-3.5 opacity-90" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
@@ -1519,8 +1334,16 @@
           Exploring ideas, late-night poetry, endurance running, and keeping things simple, authentic, and grounded in Mumbai.
         </p>
 
-        <!-- Centered GitHub & Native Share Pill Actions -->
+        <!-- Primary Contact, GitHub & Native Share Pill Actions -->
         <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+          <a
+            href="#contact"
+            class="tactile-press inline-flex items-center gap-2 px-4 py-2 rounded-full bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-sm transition"
+          >
+            <span>Get in Touch</span>
+            <span class="font-mono text-xs" aria-hidden="true">↓</span>
+          </a>
+
           <a
             href="https://github.com/sahio2803"
             target="_blank"
@@ -1560,7 +1383,7 @@
       </header>
 
       <!-- ============================================================
-           2. RIGHT-HAND SOCIAL STACK (md:col-span-4, synced height)
+           2. RIGHT-HAND SOCIAL STACK (md:col-span-4, LCP-Immediate)
            ============================================================ -->
       <nav id="socialStackContainer" aria-label="Social Profiles" class="md:col-span-4 h-full flex flex-col justify-between gap-4">
         <!-- Instagram Card -->
@@ -1594,11 +1417,11 @@
             </div>
           </div>
           <span class="w-8 h-8 rounded-full bg-white/[0.04] group-hover:bg-saffron/15 flex items-center justify-center text-zinc-400 group-hover:text-saffronLight transition shrink-0 font-mono text-xs" aria-hidden="true">
-            <span class="anim-arrow-ne font-mono">↗</span>
+            <span class="anim-arrow-ne">↗</span>
           </span>
         </a>
 
-        <!-- about.me Card -->
+        <!-- about.me Card (w-7 h-7 = 28x28 matches viewBox="0 0 28 28" 1:1 for offset-path alignment) -->
         <a
           href="https://about.me/sahio2803"
           target="_blank"
@@ -1608,7 +1431,7 @@
         >
           <div class="flex items-center gap-3.5 min-w-0">
             <div class="w-10 h-10 rounded-xl bg-saffron/15 border border-saffron/30 flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6 overflow-visible" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+              <svg class="w-7 h-7 overflow-visible" viewBox="0 0 28 28" fill="none" aria-hidden="true">
                 <path
                   class="anim-me09-script"
                   pathLength="68"
@@ -1631,7 +1454,7 @@
             </div>
           </div>
           <span class="w-8 h-8 rounded-full bg-white/[0.04] group-hover:bg-saffron/15 flex items-center justify-center text-zinc-400 group-hover:text-saffronLight transition shrink-0 font-mono text-xs" aria-hidden="true">
-            <span class="anim-arrow-ne font-mono">↗</span>
+            <span class="anim-arrow-ne">↗</span>
           </span>
         </a>
 
@@ -1660,56 +1483,13 @@
             </div>
           </div>
           <span class="w-8 h-8 rounded-full bg-white/[0.04] group-hover:bg-saffron/15 flex items-center justify-center text-zinc-400 group-hover:text-saffronLight transition shrink-0 font-mono text-xs" aria-hidden="true">
-            <span class="anim-arrow-ne font-mono">↗</span>
+            <span class="anim-arrow-ne">↗</span>
           </span>
         </a>
       </nav>
 
       <!-- ============================================================
-           3. ORCID iD VERIFIED IDENTITY CARD (md:col-span-12 • ON HOLD / HIDDEN)
-           ============================================================ -->
-      <section
-        aria-labelledby="heading-orcid-id"
-        class="hidden bento-card md:col-span-12 rounded-2xl p-5 flex items-center justify-between gap-3 group"
-      >
-        <div class="flex items-center gap-3.5 min-w-0">
-          <div class="w-10 h-10 rounded-xl bg-saffron/15 border border-saffron/30 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.5" stroke="#FF9933" stroke-width="1.8" />
-              <circle class="anim-orcid-dot" cx="8.6" cy="7.8" r="1.15" fill="#FB923C" />
-              <line x1="8.6" y1="10.4" x2="8.6" y2="16.4" stroke="#F4F4F6" stroke-width="1.85" stroke-linecap="round" />
-              <path d="M11.6 10.4h2.5a3 3 0 0 1 0 6h-2.5v-6Z" stroke="#F4F4F6" stroke-width="1.85" stroke-linejoin="round" />
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <h2 id="heading-orcid-id" class="font-display font-bold text-base text-white group-hover:text-saffronLight transition">ORCID iD</h2>
-            <p class="font-mono text-xs text-zinc-400 truncate">0009-0001-6994-1226</p>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            aria-label="Copy ORCID iD 0009-0001-6994-1226 to clipboard"
-            onclick="copyText('0009-0001-6994-1226', 'ORCID iD 0009-0001-6994-1226 copied!');"
-            class="px-3 py-1.5 rounded-full bg-[#1A1A20] hover:bg-saffron/20 border border-white/12 hover:border-saffron/45 text-xs font-mono text-zinc-300 hover:text-saffronLight transition cursor-pointer"
-          >
-            Copy iD
-          </button>
-          <a
-            href="https://orcid.org/0009-0001-6994-1226"
-            target="_blank"
-            rel="me noopener noreferrer"
-            aria-label="Open Sahil Gupta's ORCID iD record 0009-0001-6994-1226 (opens in new tab)"
-            class="w-8 h-8 rounded-full bg-white/[0.04] hover:bg-saffron/15 flex items-center justify-center text-zinc-400 hover:text-saffronLight transition shrink-0 font-mono text-xs"
-          >
-            <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
-          </a>
-        </div>
-      </section>
-
-      <!-- ============================================================
-           4. WORK & EXPERIENCE (md:col-span-12)
+           3. WORK & EXPERIENCE (md:col-span-12)
            ============================================================ -->
       <section aria-labelledby="heading-work-experience" class="bento-card md:col-span-12 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
@@ -1737,7 +1517,7 @@
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Citymax Hotel Role with In-Page Experience Letter / Certificate Preview -->
+          <!-- Citymax Hotel Role with In-Page Certificate Preview -->
           <button
             type="button"
             onclick="toggleCitymaxCertPreview()"
@@ -1756,20 +1536,18 @@
                 Hospitality
               </span>
             </div>
-            <div class="relative flex items-end justify-between gap-3 mt-3 w-full">
+            <div class="flex items-end justify-between gap-3 mt-3 w-full">
               <p class="font-mono text-xs text-zinc-400 leading-relaxed">
-                Guest Relations, Front-of-House Coordination &amp; Service Excellence
+                Guest Relations, Front-of-House Coordination &amp; Service Operations
               </p>
-              <span
-                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
-              >
-                <span class="cert-cue-text font-mono">Certificate</span>
-                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+              <span class="cert-cue-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 group-hover:border-saffron/45 group-hover:bg-saffron/15 font-mono text-[11px] text-saffronLight opacity-75 group-hover:opacity-100 group-focus-visible:opacity-100 transition shrink-0">
+                <span class="cert-cue-text">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
 
-          <!-- Fun City (Landmark Group) Role with Hover-Only View Certificate Trigger -->
+          <!-- Fun City (Landmark Group) Role with In-Page Certificate Preview -->
           <button
             type="button"
             onclick="toggleNapsCertPreview()"
@@ -1788,22 +1566,22 @@
                 6 Months 20 Days
               </span>
             </div>
-            <div class="relative flex items-center justify-between gap-2 mt-3 w-full">
-              <p class="font-mono text-xs text-zinc-400 whitespace-nowrap">6 Months 20 Days • NAPS</p>
-              <span
-                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:top-1/2 sm:-translate-y-1/2 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
-              >
-                <span class="cert-cue-text font-mono">Certificate</span>
-                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+            <div class="flex items-end justify-between gap-3 mt-3 w-full">
+              <p class="font-mono text-xs text-zinc-400 leading-relaxed">
+                Store Operations, Guest Assistance &amp; NAPS Apprenticeship
+              </p>
+              <span class="cert-cue-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 group-hover:border-saffron/45 group-hover:bg-saffron/15 font-mono text-[11px] text-saffronLight opacity-75 group-hover:opacity-100 group-focus-visible:opacity-100 transition shrink-0">
+                <span class="cert-cue-text">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
         </div>
 
         <!-- Inline Expandable Bento Certificate Preview Box (Citymax Hotel) -->
-        <div id="citymaxCertBentoBox" aria-hidden="true" class="cert-accordion">
+        <div id="citymaxCertBentoBox" aria-hidden="true" inert class="cert-accordion">
           <div class="cert-accordion-inner">
-            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl">
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
@@ -1819,7 +1597,7 @@
                     aria-label="Open Citymax Hotel experience certificate in full view (opens in new tab)"
                     class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
                   >
-                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                    Full View <span class="anim-arrow-ne" aria-hidden="true">↗</span>
                   </a>
                   <button
                     type="button"
@@ -1827,7 +1605,7 @@
                     aria-label="Close Citymax Hotel certificate preview"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
                   >
-                    <span class="font-mono">Close</span>
+                    <span>Close</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M18 6L6 18M6 6l12 12"></path>
                     </svg>
@@ -1835,14 +1613,13 @@
                 </div>
               </div>
               <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-                <div id="citymaxCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                <div id="citymaxCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center pointer-events-none z-20">
                   <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
                   <span class="font-mono text-xs text-zinc-400">Loading Citymax Hotel Certificate...</span>
                 </div>
                 <iframe
                   id="citymaxCertIframe"
                   data-src="https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/preview"
-                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('citymaxCertLoader'); if (loader) loader.classList.add('hidden'); }"
                   title="Citymax Hotel Experience Certificate Preview"
                   class="hidden relative z-10 w-full h-full border-0"
                   allow="autoplay"
@@ -1853,9 +1630,9 @@
         </div>
 
         <!-- Inline Expandable Bento Certificate Preview Box (Fun City NAPS) -->
-        <div id="napsCertBentoBox" aria-hidden="true" class="cert-accordion">
+        <div id="napsCertBentoBox" aria-hidden="true" inert class="cert-accordion">
           <div class="cert-accordion-inner">
-            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl">
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
@@ -1871,7 +1648,7 @@
                     aria-label="Open Fun City NAPS completion certificate in full view (opens in new tab)"
                     class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
                   >
-                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                    Full View <span class="anim-arrow-ne" aria-hidden="true">↗</span>
                   </a>
                   <button
                     type="button"
@@ -1879,7 +1656,7 @@
                     aria-label="Close certificate preview"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
                   >
-                    <span class="font-mono">Close</span>
+                    <span>Close</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M18 6L6 18M6 6l12 12"></path>
                     </svg>
@@ -1887,31 +1664,14 @@
                 </div>
               </div>
               <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-                <div id="napsCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                <div id="napsCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center pointer-events-none z-20">
                   <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
                   <span class="font-mono text-xs text-zinc-400">Loading NAPS Certificate...</span>
-                </div>
-                <div id="napsCertFallback" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#101015]/95">
-                  <p class="font-display font-bold text-sm text-white">Certificate PDF Unavailable Inline</p>
-                  <p class="font-mono text-xs text-zinc-400 mt-1.5 max-w-md leading-relaxed">
-                    Could not verify or embed <span class="text-saffronLight">https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view</span> inside this frame.
-                  </p>
-                  <a
-                    href="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/view"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="mt-4 px-4 py-2 rounded-full bg-saffron text-obsidian font-display font-bold text-xs hover:bg-saffronLight transition inline-flex items-center gap-1"
-                  >
-                    <span>Open PDF Directly</span>
-                    <span class="font-mono" aria-hidden="true">↗</span>
-                  </a>
                 </div>
                 <iframe
                   id="napsCertIframe"
                   data-src="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview"
-                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('napsCertLoader'); if (loader) loader.classList.add('hidden'); }"
-                  onerror="var loader = document.getElementById('napsCertLoader'); var fb = document.getElementById('napsCertFallback'); if (loader) loader.classList.add('hidden'); if (fb) fb.classList.remove('hidden');"
-                  title="NAPS Internship Certificate Preview"
+                  title="NAPS Apprenticeship Certificate Preview"
                   class="hidden relative z-10 w-full h-full border-0"
                   allow="autoplay"
                 ></iframe>
@@ -1922,7 +1682,7 @@
       </section>
 
       <!-- ============================================================
-           5. PROJECTS & BUILDS (md:col-span-12)
+           4. PROJECTS & BUILDS (md:col-span-12)
            ============================================================ -->
       <section aria-labelledby="heading-projects-builds" class="bento-card md:col-span-12 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
@@ -1958,7 +1718,7 @@
                 <div>
                   <div class="flex items-center gap-2 min-h-[24px]">
                     <h3 class="font-display font-bold text-sm sm:text-base text-white group-hover:text-saffronLight transition">SaffronVault</h3>
-                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 text-[10px] font-mono font-semibold text-saffronLight">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 text-[11px] font-mono font-semibold text-saffronLight">
                       <span class="w-1.5 h-1.5 rounded-full bg-saffron anim-live-dot" aria-hidden="true"></span>
                       <span>LIVE</span>
                     </span>
@@ -1966,7 +1726,7 @@
                   <span class="block font-mono text-[11px] text-zinc-400/90 leading-snug mt-2">Encrypted Cloud Vault &amp; 2FA</span>
                 </div>
                 <span class="w-7 h-7 rounded-full bg-white/[0.05] group-hover:bg-saffron/20 flex items-center justify-center text-zinc-400 group-hover:text-saffronLight transition shrink-0 font-mono text-xs" aria-hidden="true">
-                  <span class="anim-arrow-ne font-mono">↗</span>
+                  <span class="anim-arrow-ne">↗</span>
                 </span>
               </div>
 
@@ -1976,9 +1736,9 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t border-white/[0.06]">
-              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[10px] text-zinc-300">Web Crypto</span>
-              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[10px] text-zinc-300">Firestore</span>
-              <span class="project-tag px-2 py-0.5 rounded-md bg-saffron/10 border border-saffron/25 font-mono text-[10px] text-saffronLight">TOTP 2FA</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[11px] text-zinc-300">Web Crypto</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[11px] text-zinc-300">Firestore</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-saffron/10 border border-saffron/25 font-mono text-[11px] text-saffronLight">TOTP 2FA</span>
             </div>
           </a>
 
@@ -1995,7 +1755,7 @@
                 <div>
                   <div class="flex items-center gap-2 min-h-[24px]">
                     <h3 class="font-display font-bold text-sm sm:text-base text-white group-hover:text-saffronLight transition">Saffron &amp; Slatebox</h3>
-                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 text-[10px] font-mono font-semibold text-saffronLight">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 text-[11px] font-mono font-semibold text-saffronLight">
                       <span class="w-1.5 h-1.5 rounded-full bg-saffron anim-live-dot" aria-hidden="true"></span>
                       <span>LIVE</span>
                     </span>
@@ -2003,28 +1763,28 @@
                   <span class="block font-mono text-[11px] text-zinc-400/90 leading-snug mt-2">Restaurant Ordering, KDS &amp; POS</span>
                 </div>
                 <span class="w-7 h-7 rounded-full bg-white/[0.05] group-hover:bg-saffron/20 flex items-center justify-center text-zinc-400 group-hover:text-saffronLight transition shrink-0 font-mono text-xs" aria-hidden="true">
-                  <span class="anim-arrow-ne font-mono">↗</span>
+                  <span class="anim-arrow-ne">↗</span>
                 </span>
               </div>
 
               <p class="font-sans text-xs text-zinc-400 mt-3.5 leading-relaxed">
-                Built a full-stack, zero-dependency Restaurant Ordering, Kitchen Display System (KDS), and Admin Loyalty POS web application using HTML, CSS, JavaScript, and Google Firebase Cloud Firestore.
+                Zero-dependency Restaurant Ordering, Kitchen Display System (KDS), and Admin Loyalty POS web app built with vanilla HTML, CSS, JavaScript, and Cloud Firestore.
               </p>
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t border-white/[0.06]">
-              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[10px] text-zinc-300">HTML/CSS/JS</span>
-              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[10px] text-zinc-300">Cloud Firestore</span>
-              <span class="project-tag px-2 py-0.5 rounded-md bg-saffron/10 border border-saffron/25 font-mono text-[10px] text-saffronLight">KDS &amp; POS</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[11px] text-zinc-300">HTML/CSS/JS</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[11px] text-zinc-300">Cloud Firestore</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-saffron/10 border border-saffron/25 font-mono text-[11px] text-saffronLight">KDS &amp; POS</span>
             </div>
           </a>
 
-          <!-- Project 3: Google Wallet / 3D Digital Business Card Pass Studio -->
+          <!-- Project 3: Google Wallet Studio -->
           <a
-            href="https://github.com/sahio2803"
+            href="https://sahio2803.github.io/Google-Wallet-Pass/"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="View Google Wallet Studio live application on GitHub (opens in new tab)"
+            aria-label="Open Google Wallet Studio live web application (opens in new tab)"
             class="p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/40 hover:bg-white/[0.05] transition-all duration-300 flex flex-col justify-between group"
           >
             <div>
@@ -2034,7 +1794,7 @@
                     <h3 class="font-display font-bold text-sm sm:text-base text-white group-hover:text-saffronLight transition leading-snug">
                       Google Wallet Studio
                     </h3>
-                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 text-[10px] font-mono font-semibold text-saffronLight">
+                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-saffron/15 border border-saffron/35 text-[11px] font-mono font-semibold text-saffronLight">
                       <span class="w-1.5 h-1.5 rounded-full bg-saffron anim-live-dot" aria-hidden="true"></span>
                       <span>LIVE</span>
                     </span>
@@ -2042,7 +1802,7 @@
                   <span class="block font-mono text-[11px] text-zinc-400/90 leading-snug mt-2">3D Digital Business Card &amp; QR Pass</span>
                 </div>
                 <span class="w-7 h-7 rounded-full bg-white/[0.05] group-hover:bg-saffron/20 flex items-center justify-center text-zinc-400 group-hover:text-saffronLight transition shrink-0 font-mono text-xs" aria-hidden="true">
-                  <span class="anim-arrow-ne font-mono">↗</span>
+                  <span class="anim-arrow-ne">↗</span>
                 </span>
               </div>
 
@@ -2052,16 +1812,16 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5 mt-4 pt-3 border-t border-white/[0.06]">
-              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[10px] text-zinc-300">RS256 JWT</span>
-              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[10px] text-zinc-300">3D Card</span>
-              <span class="project-tag px-2 py-0.5 rounded-md bg-saffron/10 border border-saffron/25 font-mono text-[10px] text-saffronLight">Google Wallet</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[11px] text-zinc-300">RS256 JWT</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-white/[0.04] border border-white/[0.07] font-mono text-[11px] text-zinc-300">3D Card</span>
+              <span class="project-tag px-2 py-0.5 rounded-md bg-saffron/10 border border-saffron/25 font-mono text-[11px] text-saffronLight">Google Wallet</span>
             </div>
           </a>
         </div>
       </section>
 
       <!-- ============================================================
-           6. AWARDS & APPRECIATION (md:col-span-12)
+           5. AWARDS & APPRECIATION (md:col-span-12)
            ============================================================ -->
       <section aria-labelledby="heading-awards-appreciation" class="bento-card md:col-span-12 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
@@ -2081,12 +1841,12 @@
             </div>
           </div>
           <span class="px-3 py-1 rounded-full bg-saffron/15 border border-saffron/30 text-xs font-mono text-saffronLight">
-            Honors &amp; Merits
+            4 Credentials
           </span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <!-- Employee of the Month — June 2026 Interactive Card with In-Page Certificate Preview -->
+          <!-- Employee of the Month — June 2026 -->
           <button
             type="button"
             onclick="toggleEomCertPreview()"
@@ -2099,26 +1859,24 @@
             <div class="flex items-start justify-between gap-2 w-full">
               <div>
                 <h3 class="font-display font-bold text-sm sm:text-base text-white">Employee of the Month — June 2026</h3>
-                <span class="block font-mono text-[11px] text-saffronLight mt-0.5">Workplace Excellence</span>
+                <span class="block font-mono text-[11px] text-saffronLight mt-0.5">Workplace Recognition</span>
               </div>
               <span class="px-2.5 py-0.5 rounded-full bg-saffron/10 border border-saffron/25 text-[11px] font-mono text-saffronLight shrink-0">
                 June 2026
               </span>
             </div>
-            <div class="relative flex items-end justify-between gap-3 mt-3 w-full">
+            <div class="flex items-end justify-between gap-3 mt-3 w-full">
               <p class="font-mono text-xs text-zinc-400 leading-relaxed">
-                Recognized for dedication, consistency &amp; operational excellence in hospitality operations
+                Awarded for shift reliability and guest service performance in hospitality operations
               </p>
-              <span
-                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
-              >
-                <span class="cert-cue-text font-mono">Certificate</span>
-                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+              <span class="cert-cue-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 group-hover:border-saffron/45 group-hover:bg-saffron/15 font-mono text-[11px] text-saffronLight opacity-75 group-hover:opacity-100 group-focus-visible:opacity-100 transition shrink-0">
+                <span class="cert-cue-text">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
 
-          <!-- NAPS Apprenticeship Completion Interactive Card with In-Page Certificate Preview -->
+          <!-- NAPS Apprenticeship Completion -->
           <button
             type="button"
             onclick="toggleAwardsNapsCertPreview()"
@@ -2137,20 +1895,18 @@
                 Certified
               </span>
             </div>
-            <div class="relative flex items-end justify-between gap-3 mt-3 w-full">
+            <div class="flex items-end justify-between gap-3 mt-3 w-full">
               <p class="font-mono text-xs text-zinc-400 leading-relaxed">
                 National Apprenticeship Promotion Scheme • Fun City (Landmark Group)
               </p>
-              <span
-                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
-              >
-                <span class="cert-cue-text font-mono">Certificate</span>
-                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+              <span class="cert-cue-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 group-hover:border-saffron/45 group-hover:bg-saffron/15 font-mono text-[11px] text-saffronLight opacity-75 group-hover:opacity-100 group-focus-visible:opacity-100 transition shrink-0">
+                <span class="cert-cue-text">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
 
-          <!-- Claude 101 Interactive Card with In-Page Certificate Preview -->
+          <!-- Claude 101 -->
           <button
             type="button"
             onclick="toggleClaudeCertPreview()"
@@ -2169,19 +1925,18 @@
                 Certified
               </span>
             </div>
-            <div class="relative flex items-end justify-between gap-3 mt-3 w-full">
+            <div class="flex items-end justify-between gap-3 mt-3 w-full">
               <p class="font-mono text-xs text-zinc-400 leading-relaxed">
                 Prompt Engineering, AI Workflows &amp; Foundational Claude Mastery
               </p>
-              <span
-                class="cert-cue-pill cert-hover-fade sm:absolute sm:right-0 sm:bottom-0 inline-flex items-center gap-1 sm:pl-8 sm:pr-3 sm:py-1 rounded-full sm:backdrop-blur-md font-mono text-xs text-saffronLight opacity-90 sm:opacity-0 sm:pointer-events-none sm:group-hover:opacity-100 sm:group-focus-visible:opacity-100 transition-opacity duration-300 shrink-0"
-              >
-                <span class="cert-cue-text font-mono">Certificate</span>
-                <span class="cert-cue-arrow anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+              <span class="cert-cue-pill inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 group-hover:border-saffron/45 group-hover:bg-saffron/15 font-mono text-[11px] text-saffronLight opacity-75 group-hover:opacity-100 group-focus-visible:opacity-100 transition shrink-0">
+                <span class="cert-cue-text">Certificate</span>
+                <span class="cert-cue-arrow anim-arrow-ne" aria-hidden="true">↗</span>
               </span>
             </div>
           </button>
 
+          <!-- Microsoft LLM Certificate (Static) -->
           <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.06] hover:border-saffron/30 transition flex flex-col justify-between">
             <div class="flex items-start justify-between gap-2">
               <div>
@@ -2198,15 +1953,15 @@
           </div>
         </div>
 
-        <!-- Inline Expandable Bento Preview Box for Employee of the Month — June 2026 Certificate -->
-        <div id="eomCertBentoBox" aria-hidden="true" class="cert-accordion">
+        <!-- Inline Expandable Bento Preview Box: Employee of the Month -->
+        <div id="eomCertBentoBox" aria-hidden="true" inert class="cert-accordion">
           <div class="cert-accordion-inner">
-            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl">
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
                   <span class="font-display font-bold text-xs sm:text-sm text-white">Employee of the Month — June 2026</span>
-                  <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Workplace Excellence</span>
+                  <span class="hidden sm:inline font-mono text-[11px] text-zinc-400">• Workplace Recognition</span>
                 </div>
                 <div class="flex items-center gap-2">
                   <a
@@ -2217,7 +1972,7 @@
                     aria-label="Open Employee of the Month — June 2026 certificate in full view (opens in new tab)"
                     class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
                   >
-                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                    Full View <span class="anim-arrow-ne" aria-hidden="true">↗</span>
                   </a>
                   <button
                     type="button"
@@ -2225,7 +1980,7 @@
                     aria-label="Close Employee of the Month certificate preview"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
                   >
-                    <span class="font-mono">Close</span>
+                    <span>Close</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M18 6L6 18M6 6l12 12"></path>
                     </svg>
@@ -2233,14 +1988,13 @@
                 </div>
               </div>
               <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-                <div id="eomCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                <div id="eomCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center pointer-events-none z-20">
                   <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
                   <span class="font-mono text-xs text-zinc-400">Loading Employee of the Month Certificate...</span>
                 </div>
                 <iframe
                   id="eomCertIframe"
                   data-src="https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/preview"
-                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('eomCertLoader'); if (loader) loader.classList.add('hidden'); }"
                   title="Employee of the Month — June 2026 Certificate Preview"
                   class="hidden relative z-10 w-full h-full border-0"
                   allow="autoplay"
@@ -2250,10 +2004,10 @@
           </div>
         </div>
 
-        <!-- Inline Expandable Bento Preview Box for NAPS Apprenticeship Completion Certificate (Awards) -->
-        <div id="awardsNapsCertBentoBox" aria-hidden="true" class="cert-accordion">
+        <!-- Inline Expandable Bento Preview Box: NAPS Completion (Awards) -->
+        <div id="awardsNapsCertBentoBox" aria-hidden="true" inert class="cert-accordion">
           <div class="cert-accordion-inner">
-            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl">
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
@@ -2269,7 +2023,7 @@
                     aria-label="Open NAPS Apprenticeship Completion certificate in full view (opens in new tab)"
                     class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
                   >
-                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                    Full View <span class="anim-arrow-ne" aria-hidden="true">↗</span>
                   </a>
                   <button
                     type="button"
@@ -2277,7 +2031,7 @@
                     aria-label="Close NAPS Apprenticeship Completion certificate preview"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
                   >
-                    <span class="font-mono">Close</span>
+                    <span>Close</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M18 6L6 18M6 6l12 12"></path>
                     </svg>
@@ -2285,14 +2039,13 @@
                 </div>
               </div>
               <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-                <div id="awardsNapsCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                <div id="awardsNapsCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center pointer-events-none z-20">
                   <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
                   <span class="font-mono text-xs text-zinc-400">Loading NAPS Completion Certificate...</span>
                 </div>
                 <iframe
                   id="awardsNapsCertIframe"
                   data-src="https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview"
-                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('awardsNapsCertLoader'); if (loader) loader.classList.add('hidden'); }"
                   title="NAPS Apprenticeship Completion Certificate Preview"
                   class="hidden relative z-10 w-full h-full border-0"
                   allow="autoplay"
@@ -2302,10 +2055,10 @@
           </div>
         </div>
 
-        <!-- Inline Expandable Bento Preview Box for Claude 101 Certificate -->
-        <div id="claudeCertBentoBox" aria-hidden="true" class="cert-accordion">
+        <!-- Inline Expandable Bento Preview Box: Claude 101 -->
+        <div id="claudeCertBentoBox" aria-hidden="true" inert class="cert-accordion">
           <div class="cert-accordion-inner">
-            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl shadow-black/60">
+            <div class="rounded-2xl bg-obsidian/90 border border-saffron/35 overflow-hidden shadow-2xl">
               <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-3 bg-white/[0.03] border-b border-white/[0.07]">
                 <div class="flex items-center gap-2">
                   <span class="w-2 h-2 rounded-full bg-saffron animate-pulse" aria-hidden="true"></span>
@@ -2321,7 +2074,7 @@
                     aria-label="Open Claude 101 certificate in full view (opens in new tab)"
                     class="px-2.5 py-1 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.08] font-mono text-[11px] text-zinc-300 hover:text-white transition"
                   >
-                    Full View <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
+                    Full View <span class="anim-arrow-ne" aria-hidden="true">↗</span>
                   </a>
                   <button
                     type="button"
@@ -2329,7 +2082,7 @@
                     aria-label="Close Claude 101 certificate preview"
                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-saffron/15 hover:bg-saffron/25 border border-saffron/35 font-mono text-[11px] text-saffronLight transition cursor-pointer"
                   >
-                    <span class="font-mono">Close</span>
+                    <span>Close</span>
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
                       <path d="M18 6L6 18M6 6l12 12"></path>
                     </svg>
@@ -2337,14 +2090,13 @@
                 </div>
               </div>
               <div class="relative w-full h-[380px] sm:h-[460px] bg-[#101015]">
-                <div id="claudeCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 pointer-events-none z-0">
+                <div id="claudeCertLoader" class="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center pointer-events-none z-20">
                   <span class="w-5 h-5 rounded-full border-2 border-saffron/30 border-t-saffron animate-spin" aria-hidden="true"></span>
                   <span class="font-mono text-xs text-zinc-400">Loading Claude 101 Certificate...</span>
                 </div>
                 <iframe
                   id="claudeCertIframe"
                   data-src="https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/preview"
-                  onload="if (this.getAttribute('src')) { this.classList.remove('hidden'); var loader = document.getElementById('claudeCertLoader'); if (loader) loader.classList.add('hidden'); }"
                   title="Claude 101 Certificate Preview"
                   class="hidden relative z-10 w-full h-full border-0"
                   allow="autoplay"
@@ -2356,7 +2108,7 @@
       </section>
 
       <!-- ============================================================
-           7. EDUCATION & QUALIFICATIONS (md:col-span-12)
+           6. EDUCATION & QUALIFICATIONS (md:col-span-12)
            ============================================================ -->
       <section aria-labelledby="heading-education-qualifications" class="bento-card md:col-span-12 rounded-3xl p-6 sm:p-7 flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
@@ -2412,138 +2164,143 @@
       </section>
 
       <!-- ============================================================
-           8. BEYOND WORK / INTERESTS (4 Bento Cards across 12 cols)
+           7. BEYOND WORK / INTERESTS (Semantic Landmark + 4 Cards)
            ============================================================ -->
-      <!-- Endurance Running — 11km PR -->
-      <section class="bento-card md:col-span-3 rounded-3xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 text-[11px] font-mono text-saffronLight">
-            11km PR
-          </span>
-          <span class="text-saffron font-mono text-xs inline-flex items-center gap-1">
-            <svg class="w-6 h-6 overflow-visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line class="anim-wind-1" x1="2" y1="6.5" x2="7.5" y2="6.5" stroke="#FB923C" stroke-width="1.4"></line>
-              <line class="anim-wind-2" x1="1" y1="10.5" x2="6" y2="10.5" stroke="#FF9933" stroke-width="1.4"></line>
-              <line class="anim-wind-3" x1="2.5" y1="14.5" x2="7" y2="14.5" stroke="#FB923C" stroke-width="1.3"></line>
-              <line class="anim-track-line" x1="3" y1="21.5" x2="21" y2="21.5" stroke="#FF9933" stroke-width="1.4" stroke-opacity="0.65"></line>
-              <g class="anim-runner-body">
-                <g class="anim-shoulder-b">
-                  <path d="M12.2 8.2 L12.2 11.4 L14.8 10.6" stroke="#FB923C" stroke-opacity="0.5"></path>
-                </g>
-                <g class="anim-hip-b">
-                  <line x1="11" y1="13" x2="11" y2="17" stroke="currentColor" stroke-opacity="0.5"></line>
-                  <g class="anim-knee-b">
-                    <line x1="11" y1="17" x2="11" y2="20.6" stroke="currentColor" stroke-opacity="0.5"></line>
+      <section aria-labelledby="heading-beyond-work" class="md:col-span-12">
+        <h2 id="heading-beyond-work" class="sr-only">Beyond Work &amp; Interests</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
+          <!-- Endurance Running — 11km PR -->
+          <article class="bento-card rounded-3xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 text-[11px] font-mono text-saffronLight">
+                11km PR
+              </span>
+              <span class="text-saffron font-mono text-xs inline-flex items-center gap-1">
+                <svg class="w-6 h-6 overflow-visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line class="anim-wind-1" x1="2" y1="6.5" x2="7.5" y2="6.5" stroke="#FB923C" stroke-width="1.4"></line>
+                  <line class="anim-wind-2" x1="1" y1="10.5" x2="6" y2="10.5" stroke="#FF9933" stroke-width="1.4"></line>
+                  <line class="anim-wind-3" x1="2.5" y1="14.5" x2="7" y2="14.5" stroke="#FB923C" stroke-width="1.3"></line>
+                  <line class="anim-track-line" x1="3" y1="21.5" x2="21" y2="21.5" stroke="#FF9933" stroke-width="1.4" stroke-opacity="0.65"></line>
+                  <g class="anim-runner-body">
+                    <g class="anim-shoulder-b">
+                      <path d="M12.2 8.2 L12.2 11.4 L14.8 10.6" stroke="#FB923C" stroke-opacity="0.5"></path>
+                    </g>
+                    <g class="anim-hip-b">
+                      <line x1="11" y1="13" x2="11" y2="17" stroke="currentColor" stroke-opacity="0.5"></line>
+                      <g class="anim-knee-b">
+                        <line x1="11" y1="17" x2="11" y2="20.6" stroke="currentColor" stroke-opacity="0.5"></line>
+                      </g>
+                    </g>
+                    <circle cx="13.6" cy="4.2" r="1.85" fill="#FB923C" stroke="none"></circle>
+                    <line x1="12.5" y1="7" x2="11" y2="13" stroke="#F4F4F6" stroke-width="2.2"></line>
+                    <g class="anim-hip-a">
+                      <line x1="11" y1="13" x2="11" y2="17" stroke="#F4F4F6"></line>
+                      <g class="anim-knee-a">
+                        <line x1="11" y1="17" x2="11" y2="20.6" stroke="#F4F4F6"></line>
+                      </g>
+                    </g>
+                    <g class="anim-shoulder-a">
+                      <path d="M12.2 8.2 L12.2 11.4 L15 10.4" stroke="#FB923C"></path>
+                    </g>
                   </g>
-                </g>
-                <circle cx="13.6" cy="4.2" r="1.85" fill="#FB923C" stroke="none"></circle>
-                <line x1="12.5" y1="7" x2="11" y2="13" stroke="#F4F4F6" stroke-width="2.2"></line>
-                <g class="anim-hip-a">
-                  <line x1="11" y1="13" x2="11" y2="17" stroke="#F4F4F6"></line>
-                  <g class="anim-knee-a">
-                    <line x1="11" y1="17" x2="11" y2="20.6" stroke="#F4F4F6"></line>
+                </svg>
+              </span>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-white">Endurance Running</h3>
+              <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                Dedicated runner with an <span class="text-zinc-200 font-medium">11 km personal record</span>—building stamina and daily discipline.
+              </p>
+            </div>
+          </article>
+
+          <!-- Hindi & Urdu Shayari -->
+          <article class="bento-card rounded-3xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Shayari</span>
+              <div class="flex items-end gap-1 h-5 px-2 py-1 rounded-lg bg-saffron/10" aria-hidden="true">
+                <span class="w-1 bg-saffron rounded-full eq-bar-1"></span>
+                <span class="w-1 bg-saffron rounded-full eq-bar-2"></span>
+                <span class="w-1 bg-saffron rounded-full eq-bar-3"></span>
+                <span class="w-1 bg-saffron rounded-full eq-bar-4"></span>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-white">Hindi &amp; Urdu Shayari</h3>
+              <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                Rain outside, lo-fi &amp; ghazals on, capturing quiet verses and midnight reflections.
+              </p>
+            </div>
+          </article>
+
+          <!-- Tactical Chess & Anime -->
+          <article class="bento-card rounded-3xl p-5 flex flex-col justify-between group">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08]">
+                <svg class="anim-knight-jump w-4 h-4 text-saffronLight" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 15.5 5.5l.5-2.5-2.6 1.3A7.94 7.94 0 0 0 10.5 4C7.46 4 5 6.46 5 9.5c0 1.48.59 2.82 1.54 3.8L5 18h14l-1.36-5.44c.74-.85 1.19-1.96 1.19-3.16 0-.4-.06-.78-.17-1.14M10 8.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
+                </svg>
+                <svg class="anim-chess-piece w-3.5 h-3.5 text-zinc-200" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 22H5v-2h14v2M13 2h-2v2H9v2h2v2.09A5.002 5.002 0 0 0 7 13c0 1.63.78 3.07 2 3.98V18h6v-1.02c1.22-.91 2-2.35 2-3.98a5.002 5.002 0 0 0-4-4.91V6h2V4h-2V2Z"/>
+                </svg>
+              </div>
+              <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-saffron/10 border border-saffron/25 text-saffron">
+                <svg class="w-4 h-4 overflow-visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M9 4 12 7l3-3" stroke="#FB923C"></path>
+                  <rect x="3" y="7" width="18" height="13" rx="2.8" fill="#121215" stroke="currentColor"></rect>
+                  <circle class="anim-tv-rec" cx="18.2" cy="9.6" r="1" fill="#10B981" stroke="none"></circle>
+                  <g class="anim-tv-eyes">
+                    <path d="M8 13.5c.8-1.2 2.2-1.2 3 0" stroke="#F4F4F6" stroke-width="1.8"></path>
+                    <path d="M13 13.5c.8-1.2 2.2-1.2 3 0" stroke="#F4F4F6" stroke-width="1.8"></path>
                   </g>
-                </g>
-                <g class="anim-shoulder-a">
-                  <path d="M12.2 8.2 L12.2 11.4 L15 10.4" stroke="#FB923C"></path>
-                </g>
-              </g>
-            </svg>
-          </span>
-        </div>
-        <div>
-          <h2 class="font-display font-bold text-base text-white">Endurance Running</h2>
-          <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
-            Dedicated runner with an <span class="font-sans text-zinc-200 font-medium">11 km personal record</span>—building stamina and daily discipline.
-          </p>
-        </div>
-      </section>
+                </svg>
+              </div>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-white">Tactical Chess &amp; Anime</h3>
+              <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                <span class="text-zinc-200 font-medium">Solo Leveling</span>, <span class="text-zinc-200 font-medium">Attack on Titan</span> &amp; late-night blitz chess matches.
+              </p>
+            </div>
+          </article>
 
-      <!-- Hindi & Urdu Shayari -->
-      <section class="bento-card md:col-span-3 rounded-3xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <span class="font-mono text-[11px] uppercase tracking-wider text-zinc-400">Shayari</span>
-          <div class="flex items-end gap-1 h-5 px-2 py-1 rounded-lg bg-saffron/10" aria-hidden="true">
-            <span class="w-1 bg-saffron rounded-full eq-bar-1"></span>
-            <span class="w-1 bg-saffron rounded-full eq-bar-2"></span>
-            <span class="w-1 bg-saffron rounded-full eq-bar-3"></span>
-            <span class="w-1 bg-saffron rounded-full eq-bar-4"></span>
-          </div>
-        </div>
-        <div>
-          <h2 class="font-display font-bold text-base text-white">Hindi &amp; Urdu Shayari</h2>
-          <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
-            Rain outside, lo-fi &amp; ghazals on, capturing quiet verses and midnight reflections.
-          </p>
-        </div>
-      </section>
-
-      <!-- Tactical Chess & Anime -->
-      <section class="bento-card md:col-span-3 rounded-3xl p-5 flex flex-col justify-between group">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.05] border border-white/[0.08]">
-            <svg class="anim-knight-jump w-4 h-4 text-saffronLight" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 15.5 5.5l.5-2.5-2.6 1.3A7.94 7.94 0 0 0 10.5 4C7.46 4 5 6.46 5 9.5c0 1.48.59 2.82 1.54 3.8L5 18h14l-1.36-5.44c.74-.85 1.19-1.96 1.19-3.16 0-.4-.06-.78-.17-1.14M10 8.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z"/>
-            </svg>
-            <svg class="anim-chess-piece w-3.5 h-3.5 text-zinc-200" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M19 22H5v-2h14v2M13 2h-2v2H9v2h2v2.09A5.002 5.002 0 0 0 7 13c0 1.63.78 3.07 2 3.98V18h6v-1.02c1.22-.91 2-2.35 2-3.98a5.002 5.002 0 0 0-4-4.91V6h2V4h-2V2Z"/>
-            </svg>
-          </div>
-          <div class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-saffron/10 border border-saffron/25 text-saffron">
-            <svg class="w-4 h-4 overflow-visible" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 4 12 7l3-3" stroke="#FB923C"></path>
-              <rect x="3" y="7" width="18" height="13" rx="2.8" fill="#121215" stroke="currentColor"></rect>
-              <circle class="anim-tv-rec" cx="18.2" cy="9.6" r="1" fill="#10B981" stroke="none"></circle>
-              <g class="anim-tv-eyes">
-                <path d="M8 13.5c.8-1.2 2.2-1.2 3 0" stroke="#F4F4F6" stroke-width="1.8"></path>
-                <path d="M13 13.5c.8-1.2 2.2-1.2 3 0" stroke="#F4F4F6" stroke-width="1.8"></path>
-              </g>
-            </svg>
-          </div>
-        </div>
-        <div>
-          <h2 class="font-display font-bold text-base text-white">Tactical Chess &amp; Anime</h2>
-          <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
-            <span class="font-sans text-zinc-200 font-medium">Solo Leveling</span>, <span class="font-sans text-zinc-200 font-medium">Attack on Titan</span> &amp; late-night blitz chess matches.
-          </p>
-        </div>
-      </section>
-
-      <!-- Web & Cloud Tinkering -->
-      <section class="bento-card md:col-span-3 rounded-3xl p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 text-[11px] font-mono text-saffronLight">
-            Side Builds
-          </span>
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-saffron/10 border border-saffron/25 text-saffron">
-            <svg class="w-5 h-5 overflow-visible" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <defs>
-                <linearGradient id="saffronCloudGrad" x1="2" y1="6" x2="22" y2="18" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stop-color="#FF9933" />
-                  <stop offset="55%" stop-color="#FB923C" />
-                  <stop offset="100%" stop-color="#FDBA74" />
-                </linearGradient>
-              </defs>
-              <path d="M6.8 17.5H6.2a3.7 3.7 0 0 1-.3-7.38A5.2 5.2 0 0 1 11.2 6.2a5.2 5.2 0 0 1 4.9 3.55A3.6 3.6 0 0 1 18.2 17.5H6.8Z" stroke="#FF9933" stroke-opacity="0.16" stroke-width="2"></path>
-              <path class="anim-gcloud-smooth" pathLength="100" d="M6.8 17.5H6.2a3.7 3.7 0 0 1-.3-7.38A5.2 5.2 0 0 1 11.2 6.2a5.2 5.2 0 0 1 4.9 3.55A3.6 3.6 0 0 1 18.2 17.5H6.8Z" stroke="url(#saffronCloudGrad)" stroke-width="2.2"></path>
-            </svg>
-          </span>
-        </div>
-        <div>
-          <h2 class="font-display font-bold text-base text-white">Web &amp; Cloud Tinkering</h2>
-          <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
-            Crafting lightweight single-file web apps, Firebase tools, and clean dark interfaces.
-          </p>
+          <!-- Web & Cloud Tinkering -->
+          <article class="bento-card rounded-3xl p-5 flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-saffron/10 border border-saffron/25 text-[11px] font-mono text-saffronLight">
+                Side Builds
+              </span>
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-saffron/10 border border-saffron/25 text-saffron">
+                <svg class="w-5 h-5 overflow-visible" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="saffronCloudGrad" x1="2" y1="6" x2="22" y2="18" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stop-color="#FF9933" />
+                      <stop offset="55%" stop-color="#FB923C" />
+                      <stop offset="100%" stop-color="#FDBA74" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M6.8 17.5H6.2a3.7 3.7 0 0 1-.3-7.38A5.2 5.2 0 0 1 11.2 6.2a5.2 5.2 0 0 1 4.9 3.55A3.6 3.6 0 0 1 18.2 17.5H6.8Z" stroke="#FF9933" stroke-opacity="0.16" stroke-width="2"></path>
+                  <path class="anim-gcloud-smooth" pathLength="100" d="M6.8 17.5H6.2a3.7 3.7 0 0 1-.3-7.38A5.2 5.2 0 0 1 11.2 6.2a5.2 5.2 0 0 1 4.9 3.55A3.6 3.6 0 0 1 18.2 17.5H6.8Z" stroke="url(#saffronCloudGrad)" stroke-width="2.2"></path>
+                </svg>
+              </span>
+            </div>
+            <div>
+              <h3 class="font-display font-bold text-base text-white">Web &amp; Cloud Tinkering</h3>
+              <p class="font-sans text-xs text-zinc-400 mt-1.5 leading-relaxed">
+                Crafting lightweight single-file web apps, Firebase tools, and clean dark interfaces.
+              </p>
+            </div>
+          </article>
         </div>
       </section>
 
       <!-- ============================================================
-           9. SAY HELLO CONTACT CARD (md:col-span-12)
+           8. SAY HELLO CONTACT CARD (md:col-span-12)
            ============================================================ -->
       <section
+        id="contact"
         aria-labelledby="heading-say-hello"
-        onclick="if(!event.target.closest('button, a')){window.location.href='mailto:guptasahil.200628@gmail.com';}"
-        class="bento-card md:col-span-12 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group cursor-pointer"
+        class="bento-card md:col-span-12 rounded-3xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 group"
       >
         <div class="flex items-center gap-4">
           <div class="w-11 h-11 rounded-2xl bg-saffron/15 border border-saffron/25 flex items-center justify-center text-saffron group-hover:bg-saffron group-hover:text-obsidian transition shrink-0">
@@ -2569,7 +2326,7 @@
             type="button"
             id="copyEmailBadge"
             aria-label="Copy email address guptasahil.200628@gmail.com to clipboard"
-            onclick="event.stopPropagation(); copyEmailWithBadge(this);"
+            onclick="copyEmailWithBadge(this)"
             class="tactile-press px-4 py-2 rounded-full bg-[#1A1A20] hover:bg-saffron/20 border border-white/12 hover:border-saffron/45 text-xs font-mono text-zinc-300 hover:text-saffronLight transition cursor-pointer"
           >
             Copy Email
@@ -2577,10 +2334,9 @@
           <a
             href="mailto:guptasahil.200628@gmail.com"
             aria-label="Send an email to Sahil Gupta at guptasahil.200628@gmail.com"
-            onclick="event.stopPropagation();"
-            class="tactile-press px-4 py-2 rounded-full bg-saffron text-obsidian font-display font-bold text-xs group-hover:bg-saffronLight transition inline-flex items-center gap-1"
+            class="tactile-press px-4 py-2 rounded-full bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition inline-flex items-center gap-1"
           >
-            <span class="font-display font-bold">Send Mail</span>
+            <span>Send Mail</span>
             <span class="anim-arrow-ne font-mono" aria-hidden="true">↗</span>
           </a>
         </div>
@@ -2590,7 +2346,7 @@
 
     <!-- Minimal Footer Matching Site Typography -->
     <footer class="mt-8 border-t border-white/[0.08] pt-5 text-center font-sans text-xs text-zinc-400">
-      <p class="font-sans">
+      <p>
         &copy; 2026 <span class="font-display font-semibold text-white">Sahil Gupta</span> — (<span class="font-mono text-saffronLight">@sahio2803</span>) &bull; <span class="font-mono text-zinc-300">Mumbai, India</span>
       </p>
     </footer>
@@ -2603,14 +2359,14 @@
     aria-live="polite"
     class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300"
   >
-    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1A1A22] border border-saffron/40 shadow-2xl shadow-black/70 text-xs sm:text-sm font-sans font-medium text-white">
-      <span class="w-2 h-2 rounded-full bg-saffron"></span>
-      <span id="toastMessage" class="font-sans">Copied to clipboard!</span>
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-[#1A1A22] border border-saffron/40 shadow-2xl text-xs sm:text-sm font-sans font-medium text-white">
+      <span class="w-2 h-2 rounded-full bg-saffron" aria-hidden="true"></span>
+      <span id="toastMessage">Copied to clipboard!</span>
     </div>
   </div>
 
   <script>
-    // Live Mumbai (IST) Clock & Smart Time-of-Day Status Dot
+    // Live Mumbai (IST) Clock & Deterministic 0–23 Time-of-Day Status Dot
     function updateMumbaiTime() {
       try {
         const now = new Date();
@@ -2627,7 +2383,7 @@
           new Intl.DateTimeFormat('en-US', {
             timeZone: 'Asia/Kolkata',
             hour: 'numeric',
-            hour12: false
+            hourCycle: 'h23'
           }).format(now)
         );
         const isLateNight = hour24 >= 23 || hour24 < 6;
@@ -2654,11 +2410,12 @@
     updateMumbaiTime();
     setInterval(updateMumbaiTime, 15000);
 
-    // Reliable Clipboard Copy + Toast Feedback (Modern Async API + Legacy Fallback)
+    // Reliable Clipboard Copy + Toast Feedback (readonly prevents mobile keyboard flash)
     let toastTimeout;
     function fallbackCopyText(text, message) {
       const textarea = document.createElement('textarea');
       textarea.value = text;
+      textarea.setAttribute('readonly', '');
       textarea.style.position = 'fixed';
       textarea.style.opacity = '0';
       document.body.appendChild(textarea);
@@ -2740,34 +2497,34 @@
       }, 2400);
     }
 
-    // Smoothly scroll an opened certificate drawer into comfortable viewport focus
+    // Gentle scroll into view without jumping past the card header
     function scrollCertDrawerIntoView(box) {
       if (!box) return;
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       setTimeout(() => {
         box.scrollIntoView({
           behavior: prefersReducedMotion ? 'auto' : 'smooth',
-          block: 'center'
+          block: 'nearest'
         });
       }, prefersReducedMotion ? 0 : 120);
     }
 
-    // Unified Global Certificate Drawer Coordinator (Smooth Accordion + Active "Viewing" Cue + Single-Open + Esc)
+    // Unified Global Certificate Drawer Coordinator (Inert + 8s Timeout Fallback + Single-Open + Esc)
     const CERT_DRAWERS = {
       citymax: {
         boxId: 'citymaxCertBentoBox',
         iframeId: 'citymaxCertIframe',
         loaderId: 'citymaxCertLoader',
         btnId: 'citymaxCardBtn',
+        label: 'Citymax Hotel Certificate',
         defaultUrl: 'https://drive.google.com/file/d/1ouuHXE7AgMnaSWJs3L2Gr7QPqtJ4whxC/preview'
       },
       naps: {
         boxId: 'napsCertBentoBox',
         iframeId: 'napsCertIframe',
         loaderId: 'napsCertLoader',
-        fallbackId: 'napsCertFallback',
-        fullViewId: 'napsCertFullViewLink',
         btnId: 'napsCardBtn',
+        label: 'NAPS Certificate',
         defaultUrl: 'https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview'
       },
       eom: {
@@ -2775,6 +2532,7 @@
         iframeId: 'eomCertIframe',
         loaderId: 'eomCertLoader',
         btnId: 'eomCardBtn',
+        label: 'Employee of the Month Certificate',
         defaultUrl: 'https://drive.google.com/file/d/1Ji4R_td_GotsH_pc6m3a5NImzj2Ic_p6/preview'
       },
       awardsNaps: {
@@ -2782,6 +2540,7 @@
         iframeId: 'awardsNapsCertIframe',
         loaderId: 'awardsNapsCertLoader',
         btnId: 'awardsNapsCardBtn',
+        label: 'NAPS Completion Certificate',
         defaultUrl: 'https://drive.google.com/file/d/118O_8gtQ1ewjWG4m7d9Sf1c8hyJtH719/preview'
       },
       claude: {
@@ -2789,9 +2548,36 @@
         iframeId: 'claudeCertIframe',
         loaderId: 'claudeCertLoader',
         btnId: 'claudeCardBtn',
+        label: 'Claude 101 Certificate',
         defaultUrl: 'https://drive.google.com/file/d/12WzHTl5SP3uAS3VL5VOQR4sEQYyTVxs2/preview'
       }
     };
+
+    function renderCertFallback(loader, certUrl, label) {
+      if (!loader) return;
+      const viewUrl = certUrl.replace(/\/preview(?:\?.*)?$/, '/view');
+      loader.classList.remove('hidden', 'pointer-events-none');
+      loader.textContent = '';
+
+      const title = document.createElement('p');
+      title.className = 'font-display font-bold text-sm text-white';
+      title.textContent = 'Preview Unavailable Inline';
+
+      const desc = document.createElement('p');
+      desc.className = 'font-mono text-xs text-zinc-400 max-w-md leading-relaxed';
+      desc.textContent = label + ' took too long to embed or was blocked by browser privacy settings.';
+
+      const link = document.createElement('a');
+      link.href = viewUrl;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'mt-2 px-4 py-2 rounded-full bg-saffron hover:bg-saffronLight text-obsidian font-display font-bold text-xs transition inline-flex items-center gap-1';
+      link.textContent = 'Open PDF Directly ↗';
+
+      loader.appendChild(title);
+      loader.appendChild(desc);
+      loader.appendChild(link);
+    }
 
     function setCertCardVisualState(cardBtn, isOpen) {
       if (!cardBtn) return;
@@ -2816,29 +2602,42 @@
       const shouldOpen = typeof forceState === 'boolean' ? forceState : !isCurrentlyOpen;
 
       if (shouldOpen) {
-        // Close any other open certificate drawer globally so only one preview stays open
         Object.keys(CERT_DRAWERS).forEach((otherKey) => {
           if (otherKey !== key) toggleCertDrawer(otherKey, false);
         });
 
         const certUrl = (iframe.dataset && iframe.dataset.src) || cfg.defaultUrl;
-        if (cfg.fullViewId) {
-          const fullViewLink = document.getElementById(cfg.fullViewId);
-          if (fullViewLink) fullViewLink.href = certUrl.replace(/\/preview(?:\?.*)?$/, '/view');
-        }
-        if (cfg.fallbackId) {
-          const fallback = document.getElementById(cfg.fallbackId);
-          if (fallback) fallback.classList.add('hidden');
-        }
 
         if (!iframe.getAttribute('src') && certUrl) {
+          iframe.dataset.loaded = '0';
           if (loader) loader.classList.remove('hidden');
+
+          iframe.addEventListener('load', () => {
+            clearTimeout(iframe._loadTimer);
+            iframe.dataset.loaded = '1';
+            iframe.classList.remove('hidden');
+            if (loader) loader.classList.add('hidden');
+          }, { once: true });
+
+          iframe.addEventListener('error', () => {
+            clearTimeout(iframe._loadTimer);
+            renderCertFallback(loader, certUrl, cfg.label);
+          }, { once: true });
+
           iframe.setAttribute('src', certUrl);
-        } else {
+
+          clearTimeout(iframe._loadTimer);
+          iframe._loadTimer = setTimeout(() => {
+            if (iframe.dataset.loaded !== '1') {
+              renderCertFallback(loader, certUrl, cfg.label);
+            }
+          }, 8000);
+        } else if (iframe.dataset.loaded === '1') {
           iframe.classList.remove('hidden');
           if (loader) loader.classList.add('hidden');
         }
 
+        box.inert = false;
         box.classList.add('is-open');
         box.setAttribute('aria-hidden', 'false');
         setCertCardVisualState(cardBtn, true);
@@ -2846,6 +2645,7 @@
       } else {
         box.classList.remove('is-open');
         box.setAttribute('aria-hidden', 'true');
+        box.inert = true;
         setCertCardVisualState(cardBtn, false);
       }
     }
@@ -2909,7 +2709,7 @@
       cards.forEach((card) => animObserver.observe(card));
     })();
 
-    // OPT-04: Draggable & Auto-Hiding Saffron % Pill
+    // Desktop-Only Draggable & Auto-Hiding Saffron % Pill (Native scrollbar preserved < 1024px)
     (function initOpt4ScrollTracker() {
       const rail = document.getElementById('opt4ScrollRail');
       const pill = document.getElementById('opt4MovingPill');
@@ -2931,7 +2731,7 @@
       }
 
       function hasRightGutterSpace() {
-        if (!mainEl) return false;
+        if (!mainEl || window.innerWidth < 1024) return false;
         const rect = mainEl.getBoundingClientRect();
         const rightGutterSpace = Math.max(0, window.innerWidth - rect.right);
         return rightGutterSpace >= 52;
@@ -2961,18 +2761,14 @@
         const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
         const maxScroll = getMaxScroll();
 
-        let rightGutterSpace = 0;
-        if (mainEl) {
-          const rect = mainEl.getBoundingClientRect();
-          rightGutterSpace = Math.max(0, window.innerWidth - rect.right);
-        }
-
-        if (rightGutterSpace < 52 || maxScroll <= 4) {
+        if (!hasRightGutterSpace() || maxScroll <= 4) {
           if (isDragging) endDrag();
           setRailVisible(false);
           return;
         }
 
+        const rect = mainEl.getBoundingClientRect();
+        const rightGutterSpace = Math.max(0, window.innerWidth - rect.right);
         rail.style.right = `${Math.max(8, Math.round((rightGutterSpace - rail.offsetWidth) / 2))}px`;
 
         let ratio = 0;
@@ -3020,7 +2816,6 @@
         showRailTemporarily();
       }
 
-      // Mouse drag & track click
       rail.addEventListener('mousedown', (e) => {
         e.preventDefault();
         startDrag(e.clientY);
@@ -3031,11 +2826,8 @@
       window.addEventListener('mouseup', endDrag);
       window.addEventListener('blur', endDrag);
 
-      // Touch drag & tap
       rail.addEventListener('touchstart', (e) => {
-        if (e.touches && e.touches[0]) {
-          startDrag(e.touches[0].clientY);
-        }
+        if (e.touches && e.touches[0]) startDrag(e.touches[0].clientY);
       }, { passive: true });
       window.addEventListener('touchmove', (e) => {
         if (isDragging && e.touches && e.touches[0]) {
@@ -3046,7 +2838,6 @@
       window.addEventListener('touchend', endDrag);
       window.addEventListener('touchcancel', endDrag);
 
-      // Reveal on hover near rail or on scroll, then auto-hide when idle
       rail.addEventListener('mouseenter', () => {
         clearTimeout(hideTimer);
         setRailVisible(true);
@@ -3064,16 +2855,17 @@
       updateScrollPill();
     })();
 
-    // Subtle Staggered Scroll-Reveal for Bento Cards (with Reduced-Motion Support)
+    // LCP-Safe Scroll-Reveal (Excludes Hero + Social Stack; Strips .bento-reveal after entrance)
     (function initBentoScrollReveal() {
-      const cards = document.querySelectorAll('.bento-card');
+      const cards = Array.from(document.querySelectorAll('.bento-card')).filter(
+        (card) =>
+          card.id !== 'heroProfileCard' &&
+          !card.closest('#socialStackContainer')
+      );
       if (!cards.length) return;
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (prefersReducedMotion || !('IntersectionObserver' in window)) {
-        cards.forEach((card) => card.classList.add('is-visible'));
-        return;
-      }
+      if (prefersReducedMotion || !('IntersectionObserver' in window)) return;
 
       let batchIndex = 0;
       let batchResetTimer = null;
@@ -3084,7 +2876,7 @@
             if (!entry.isIntersecting) return;
 
             const card = entry.target;
-            const delay = Math.min(batchIndex * 65, 390);
+            const delay = Math.min(batchIndex * 60, 300);
             card.style.setProperty('--reveal-delay', `${delay}ms`);
             batchIndex += 1;
 
@@ -3092,10 +2884,11 @@
               card.classList.add('is-visible');
             });
 
-            // Clear reveal delay after entrance completes so hover transitions remain snappy
+            // Remove reveal classes once settled so will-change releases & hover stays snappy
             setTimeout(() => {
+              card.classList.remove('bento-reveal', 'is-visible');
               card.style.removeProperty('--reveal-delay');
-            }, delay + 650);
+            }, delay + 620);
 
             obs.unobserve(card);
           });
@@ -3106,8 +2899,8 @@
           }, 120);
         },
         {
-          threshold: 0.08,
-          rootMargin: '0px 0px -24px 0px',
+          threshold: 0.01,
+          rootMargin: '0px 0px -16px 0px'
         }
       );
 
@@ -3118,43 +2911,42 @@
     })();
   </script>
 
-  <!-- Silent Search, AI Bot & Human Visitor Recorder (100% Free Spark Tier • Zero Page-Speed Impact) -->
+  <!-- Human Visitor Recorder: Owns 100% of Human Visits (Zero Bot Race Condition / Zero Double-Logging) -->
   <script type="module">
-    (async function recordSiteVisit() {
+    (async function recordHumanVisit() {
       try {
-        if (window.__botHeadLogged) return;
         const ua = navigator.userAgent || '';
         const botPatterns = [
-          { name: 'Bingbot', regex: /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i },
-          { name: 'Googlebot', regex: /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i },
-          { name: 'OpenAI / GPTBot', regex: /gptbot|oai-searchbot|chatgpt-user/i },
-          { name: 'PerplexityBot', regex: /perplexitybot|perplexity-user/i },
-          { name: 'ClaudeBot', regex: /claudebot|claude-web|claude-user|anthropic-ai/i },
-          { name: 'Applebot', regex: /applebot|applebot-extended/i },
-          { name: 'DuckDuckBot', regex: /duckduckbot|duckassistbot/i },
-          { name: 'YandexBot', regex: /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i },
-          { name: 'Bytespider', regex: /bytespider|tiktokspider/i },
-          { name: 'Meta / FacebookBot', regex: /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i },
-          { name: 'PetalBot', regex: /petalbot/i },
-          { name: 'Other Crawler', regex: /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i }
+          /bingbot|msnbot|msnbot-media|adidxbot|bingpreview|binget|microsoftpreview/i,
+          /googlebot|google-inspectiontool|storebot-google|googleother|adsbot-google|apis-google|mediapartners-google|google-read-aloud|feedfetcher-google|google-extended|google-cloudvertexbot|gemini-deep-research/i,
+          /gptbot|oai-searchbot|chatgpt-user/i,
+          /perplexitybot|perplexity-user/i,
+          /claudebot|claude-web|claude-user|anthropic-ai/i,
+          /applebot|applebot-extended/i,
+          /duckduckbot|duckassistbot/i,
+          /yandexbot|yandeximages|yandexmobilebot|yandexrenderresourcesbot/i,
+          /bytespider|tiktokspider/i,
+          /meta-externalagent|meta-externalfetcher|facebookexternalhit|facebookbot/i,
+          /petalbot/i,
+          /bot|crawler|spider|slurp|lighthouse|pagespeed|chrome-lighthouse|headlesschrome|puppeteer|playwright|phantomjs|amazonbot|youbot|cohere-ai|cohere-training-data-crawler|diffbot|baiduspider|sogou|qwantify|seznambot|bravebot|ccbot|omgili|timpibot|webzio-extended|ai2bot|mistralai-user|devin|manus-user|archive\.org_bot|ia_archiver|twitterbot|linkedinbot|whatsapp|telegrambot|discordbot|slackbot/i
         ];
 
-        const matched = botPatterns.find((b) => b.regex.test(ua));
+        const isBot = botPatterns.some((regex) => regex.test(ua));
         const hasEmptyLangs = Array.isArray(navigator.languages) && navigator.languages.length === 0;
-        const isStealthBot = !matched && (navigator.webdriver === true || hasEmptyLangs);
-        const isHuman = !matched && !isStealthBot;
+        const isStealthBot = !isBot && (navigator.webdriver === true || hasEmptyLangs);
+        const isHuman = !isBot && !isStealthBot;
+
+        // Split ownership: <head> REST beacon handles 100% of bots & stealth bots
+        if (!isHuman) return;
 
         // Skip your own browser visits once you've unlocked bot-logs.html
         try {
-          if (isHuman && localStorage.getItem('sahio_ignore_own_visits') === '1') return;
+          if (localStorage.getItem('sahio_ignore_own_visits') === '1') return;
         } catch (_) {}
 
         const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
-        const visitorLabel = matched
-          ? matched.name
-          : (isStealthBot ? 'Headless / Stealth Bot' : (isMobile ? 'Human • Mobile' : 'Human • Desktop'));
+        const visitorLabel = isMobile ? 'Human • Mobile' : 'Human • Desktop';
 
-        // Prevent duplicate logs within the same browser session (with safe fallback if sessionStorage is blocked)
         const rawHost = (location.hostname || 'sahio2803.neocities.org').toLowerCase().replace(/^www\./, '');
         const currentSiteUrl = ('https://' + rawHost).slice(0, 120);
         const pagePath = (location.pathname || '/').slice(0, 200);
@@ -3167,7 +2959,7 @@
         } catch (_) {}
         window.__seenBotKeys[sessionKey] = 'pending';
 
-        const MANUAL_FIREBASE_CONFIG = {
+        const FIREBASE_CONFIG = {
           apiKey: "AIzaSyDZSLyu8Yb5OouSNA6KPSZOgUxq4-aGCM0",
           authDomain: "bot-crawler-dd58c.firebaseapp.com",
           projectId: "bot-crawler-dd58c",
@@ -3175,47 +2967,32 @@
           messagingSenderId: "480962214314",
           appId: "1:480962214314:web:9d719a2f5c216627cf93d3"
         };
-
-        const firebaseConfig = typeof __firebase_config !== 'undefined'
-          ? JSON.parse(__firebase_config)
-          : (window.FIREBASE_CONFIG || MANUAL_FIREBASE_CONFIG);
-        if (!firebaseConfig || !firebaseConfig.apiKey) {
-          delete window.__seenBotKeys[sessionKey];
-          return;
-        }
+        const APP_ID = 'sahio2803-hub';
 
         const { initializeApp } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
-        const { getAuth, signInAnonymously, signInWithCustomToken } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+        const { getAuth, signInAnonymously } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
         const { getFirestore, collection, doc, getDoc, addDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : (window.APP_ID || 'sahio2803-hub');
-        const app = initializeApp(firebaseConfig, 'bot-beacon');
+        const app = initializeApp(FIREBASE_CONFIG, 'human-beacon');
         const auth = getAuth(app);
         const db = getFirestore(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
+        await signInAnonymously(auth);
         if (!auth.currentUser) {
           delete window.__seenBotKeys[sessionKey];
           return;
         }
 
         // Respect global Human Tracking ON/OFF switch from bot-logs.html
-        if (isHuman) {
-          try {
-            const cfgSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', 'bot_settings', 'config'));
-            if (cfgSnap.exists() && cfgSnap.data().humanTrackingEnabled === false) {
-              delete window.__seenBotKeys[sessionKey];
-              return;
-            }
-          } catch (_) {}
-        }
+        try {
+          const cfgSnap = await getDoc(doc(db, 'artifacts', APP_ID, 'public', 'data', 'bot_settings', 'config'));
+          if (cfgSnap.exists() && cfgSnap.data().humanTrackingEnabled === false) {
+            delete window.__seenBotKeys[sessionKey];
+            return;
+          }
+        } catch (_) {}
 
-        await addDoc(collection(db, 'artifacts', appId, 'public', 'data', 'bot_crawls'), {
+        await addDoc(collection(db, 'artifacts', APP_ID, 'public', 'data', 'bot_crawls'), {
           botName: visitorLabel,
           host: currentSiteUrl,
           userAgent: ua.slice(0, 500),
@@ -3229,7 +3006,7 @@
           sessionStorage.setItem(sessionKey, '1');
         } catch (_) {}
       } catch (_) {
-        // Fail silently so visitors and crawlers never see console errors
+        // Fail silently so visitors never see console errors
       }
     })();
   </script>

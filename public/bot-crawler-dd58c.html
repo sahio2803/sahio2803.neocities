@@ -222,7 +222,7 @@
     .kpi-value { font-size: 1.85rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-top: 0.35rem; line-height: 1.1; }
     .kpi-sub { font-size: 0.72rem; color: var(--muted); margin-top: 0.3rem; }
 
-    /* Expandable Sections (7-Day Chart & Beacon Generator) */
+    /* Expandable Sections (Beacons & 7-Day Chart) */
     .accordion-body {
       display: grid;
       grid-template-rows: 0fr;
@@ -564,7 +564,7 @@
       </div>
 
       <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;">
-        <button type="button" id="toggleBeaconsBtn" class="btn btn-primary" aria-expanded="true" aria-controls="beaconPanel">
+        <button type="button" id="toggleBeaconsBtn" class="btn btn-primary" aria-expanded="false" aria-controls="beaconPanel">
           Copy Beacons (2)
         </button>
         <button type="button" id="exportCsvBtn" class="btn">Export CSV</button>
@@ -597,7 +597,59 @@
       </div>
     </section>
 
-    <!-- Controls & Custom Domains Row -->
+    <!-- ============================================================
+         DEFAULT-COLLAPSED, EXPANDABLE SPLIT COPY BEACONS PANEL
+         ============================================================ -->
+    <section class="bento" style="margin-bottom:1rem;">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+        <button
+          type="button"
+          id="toggleBeaconHeaderBtn"
+          aria-expanded="false"
+          aria-controls="beaconPanel"
+          style="flex:1 1 260px;background:none;border:0;padding:0;text-align:left;cursor:pointer;"
+        >
+          <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+            <h2 class="font-display" style="font-size:1.05rem;font-weight:700;">Zero-Read Anonymous Beacons (Split Ownership)</h2>
+            <span id="beaconChevron" class="badge badge-bot">Expand ▾</span>
+          </div>
+          <p class="font-mono" style="font-size:0.73rem;color:var(--muted);margin:0.25rem 0 0;">
+            Paste Beacon 1 inside &lt;head&gt; (100% Bots) and Beacon 2 before &lt;/body&gt; (100% Humans) — zero double-logging, zero anonymous reads.
+          </p>
+        </button>
+
+        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+          <button type="button" id="copyHeadBeaconBtn" class="btn btn-primary">Copy &lt;head&gt; Bot Beacon</button>
+          <button type="button" id="copyBodyBeaconBtn" class="btn btn-emerald">Copy &lt;body&gt; Human Beacon</button>
+        </div>
+      </div>
+
+      <div id="beaconPanel" class="accordion-body" aria-hidden="true" inert>
+        <div class="accordion-inner">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.65rem;">
+            <div class="beacon-tabs" style="margin-bottom:0;" role="tablist" aria-label="Beacon Preview Tabs">
+              <button type="button" id="tabHeadBeacon" class="beacon-tab is-active" role="tab" aria-selected="true">
+                1. &lt;head&gt; Bot Beacon (REST + keepalive)
+              </button>
+              <button type="button" id="tabBodyBeacon" class="beacon-tab" role="tab" aria-selected="false">
+                2. &lt;body&gt; Human Beacon (ES Module • Zero-Read)
+              </button>
+            </div>
+
+            <label class="font-mono" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.72rem;color:var(--muted);">
+              <span>Fallback Host:</span>
+              <select id="beaconHostSelect" class="input font-mono" style="width:auto;padding:0.32rem 0.65rem;font-size:0.72rem;"></select>
+            </label>
+          </div>
+
+          <pre id="beaconPreviewCode" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         HUMAN TRACKING, IGNORE THIS BROWSER & CUSTOM DOMAINS BOX
+         ============================================================ -->
     <section class="bento" style="margin-bottom:1rem;">
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1rem;">
         <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1.25rem;">
@@ -629,46 +681,6 @@
     </section>
 
     <!-- ============================================================
-         UPDATED SPLIT COPY BEACONS PANEL (Head Bot + Body Human)
-         ============================================================ -->
-    <section class="bento" style="margin-bottom:1rem;">
-      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
-        <div>
-          <h2 class="font-display" style="font-size:1.05rem;font-weight:700;">Zero-Read Anonymous Beacons (Split Ownership)</h2>
-          <p class="font-mono" style="font-size:0.73rem;color:var(--muted);margin:0.2rem 0 0;">
-            Paste Beacon 1 inside &lt;head&gt; (100% Bots) and Beacon 2 before &lt;/body&gt; (100% Humans) — zero double-logging, zero anonymous reads.
-          </p>
-        </div>
-        <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
-          <button type="button" id="copyHeadBeaconBtn" class="btn btn-primary">Copy &lt;head&gt; Bot Beacon</button>
-          <button type="button" id="copyBodyBeaconBtn" class="btn btn-emerald">Copy &lt;body&gt; Human Beacon</button>
-        </div>
-      </div>
-
-      <div id="beaconPanel" class="accordion-body is-open">
-        <div class="accordion-inner">
-          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.65rem;">
-            <div class="beacon-tabs" style="margin-bottom:0;" role="tablist" aria-label="Beacon Preview Tabs">
-              <button type="button" id="tabHeadBeacon" class="beacon-tab is-active" role="tab" aria-selected="true">
-                1. &lt;head&gt; Bot Beacon (REST + keepalive)
-              </button>
-              <button type="button" id="tabBodyBeacon" class="beacon-tab" role="tab" aria-selected="false">
-                2. &lt;body&gt; Human Beacon (ES Module • Zero-Read)
-              </button>
-            </div>
-
-            <label class="font-mono" style="display:inline-flex;align-items:center;gap:0.45rem;font-size:0.72rem;color:var(--muted);">
-              <span>Fallback Host:</span>
-              <select id="beaconHostSelect" class="input font-mono" style="width:auto;padding:0.32rem 0.65rem;font-size:0.72rem;"></select>
-            </label>
-          </div>
-
-          <pre id="beaconPreviewCode" class="code-box"></pre>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============================================================
          DEFAULT-COLLAPSED, EXPANDABLE 7-DAY TREND CHART
          ============================================================ -->
     <section class="bento" style="margin-bottom:1rem;">
@@ -688,7 +700,7 @@
         <span id="trendChevron" class="badge badge-bot">Expand ▾</span>
       </button>
 
-      <div id="trendAccordion" class="accordion-body" aria-hidden="true">
+      <div id="trendAccordion" class="accordion-body" aria-hidden="true" inert>
         <div class="accordion-inner">
           <div style="display:flex;align-items:center;gap:1rem;font-size:0.72rem;font-family:'JetBrains Mono',monospace;color:var(--muted);">
             <span style="display:inline-flex;align-items:center;gap:0.35rem;"><span style="width:10px;height:10px;border-radius:3px;background:var(--saffron);"></span> Bots</span>
@@ -1167,6 +1179,21 @@
         : buildBodyHumanBeacon(state.selectedBeaconHost);
     }
 
+    function toggleBeaconPanel(forceOpen) {
+      const panel = document.getElementById('beaconPanel');
+      const topBtn = document.getElementById('toggleBeaconsBtn');
+      const headerBtn = document.getElementById('toggleBeaconHeaderBtn');
+      const chevron = document.getElementById('beaconChevron');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('is-open');
+
+      panel.classList.toggle('is-open', shouldOpen);
+      panel.setAttribute('aria-hidden', String(!shouldOpen));
+      panel.inert = !shouldOpen;
+      topBtn.setAttribute('aria-expanded', String(shouldOpen));
+      headerBtn.setAttribute('aria-expanded', String(shouldOpen));
+      chevron.textContent = shouldOpen ? 'Collapse ▴' : 'Expand ▾';
+    }
+
     // --- Dashboard Rendering ---
     function getFilteredLogs() {
       const q = state.search.trim().toLowerCase();
@@ -1606,9 +1633,11 @@
 
     // --- Dashboard Interactions ---
     document.getElementById('toggleBeaconsBtn').addEventListener('click', () => {
-      const panel = document.getElementById('beaconPanel');
-      const open = panel.classList.toggle('is-open');
-      document.getElementById('toggleBeaconsBtn').setAttribute('aria-expanded', String(open));
+      toggleBeaconPanel();
+    });
+
+    document.getElementById('toggleBeaconHeaderBtn').addEventListener('click', () => {
+      toggleBeaconPanel();
     });
 
     document.getElementById('tabHeadBeacon').addEventListener('click', () => {
@@ -1642,6 +1671,7 @@
       const body = document.getElementById('trendAccordion');
       const open = body.classList.toggle('is-open');
       body.setAttribute('aria-hidden', String(!open));
+      body.inert = !open;
       document.getElementById('toggleTrendBtn').setAttribute('aria-expanded', String(open));
       document.getElementById('trendChevron').textContent = open ? 'Collapse ▴' : 'Expand ▾';
     });

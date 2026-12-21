@@ -473,7 +473,7 @@
       <form id="adminLoginForm" autocomplete="on">
         <div style="margin-bottom:0.85rem;">
           <label class="field-label" for="adminEmail"><span>Admin ID (Email)</span></label>
-          <input id="adminEmail" class="input" type="email" required autocomplete="username" placeholder="admin@example.com" />
+          <input id="adminEmail" class="input" type="text" required autocomplete="username" placeholder="Enter Admin ID" />
         </div>
 
         <div style="margin-bottom:0.85rem;">
@@ -1529,7 +1529,7 @@
       btn.disabled = true;
       btn.textContent = 'Verifying...';
 
-      const email = document.getElementById('adminEmail').value.trim();
+      const email = ((id) => id.includes('@') ? id : `${id}@botcrawler.com`)(document.getElementById('adminEmail').value.trim());
       const password = document.getElementById('adminPassword').value;
       const totpCode = document.getElementById('adminTotp').value.trim();
 
